@@ -1,4 +1,4 @@
-# 如何在 OpenBSD 与 FreeBSD 之间做选择
+# 在 OpenBSD 和 FreeBSD 之间选择的区别
 
 - 原地址：<https://unixsheikh.com/articles/choosing-between-openbsd-and-freebsd.html>
 - 译者：ykla & ChatGPT
