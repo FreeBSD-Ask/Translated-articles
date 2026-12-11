@@ -269,8 +269,9 @@ CPU 支持的 C 状态（此 CPU 支持 C1 和 C2）。
 
 CPU C -states 使用统计（仅使用了 C1 状态）。
 
-**dev.cpu.0.cx_usage_counters: 16549 0
-dev.cpu.0.cx_usage: 100.00% 0.00% last 1489us**
+**dev.cpu.0.cx_usage_counters: 16549 0**
+
+**dev.cpu.0.cx_usage: 100.00% 0.00% last 1489us**
 
 CPU 启用的最最深的 C 状态。
 

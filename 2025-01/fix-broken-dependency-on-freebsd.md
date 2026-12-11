@@ -453,7 +453,7 @@ Checking dependencies: zsh
        将指定依赖项的 Port 来源从 oldorigin 修改为 neworigin。
        这对应于该包最初来源的 Port 目录。通常，仅在升级已被 MOVED 的库或包，或者主要 Port 依赖的默认版本发生变化时才需要使用此功能。（已弃用）通常相关说明会在 /usr/ports/UPDATING 中给出。
        另请参见 pkg-updating(8) 和示例。
-  ```
+```
 
 
 在我们的例子中，可以使用以下命令：`pkg set -o www/libxul19:www/libxul`
