@@ -142,7 +142,7 @@ OK? (yes/no): yes
 pkg install -y sudo python37
 visudo
 /wheel (press Enter)
-j0xxZZ (on first search of wheel, j goes down a line, 0 to the start of a line, xx to delete comment, ZZ to save and quit)
+j0xxZZ（搜索到 wheel 后，j 向下移动一行，0 移到行首，xx 删除注释，ZZ 保存并退出）
 su ansible
 cd
 sudo -H python3.7 -m ensurepip

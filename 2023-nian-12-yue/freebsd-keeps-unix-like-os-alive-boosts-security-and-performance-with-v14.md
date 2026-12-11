@@ -1,4 +1,4 @@
-# FreeBSD v14：恪守类 Unix 操作系统传统，提升安全性与性能
+# FreeBSD v14：延续类 Unix 操作系统，提升安全性与性能
 
 - 原文链接：<https://www.sdxcentral.com/articles/analysis/freebsd-keeps-unix-like-os-alive-boosts-security-and-performance-with-v14/2023/11/>
 - 作者：Sean Michael Kerner
