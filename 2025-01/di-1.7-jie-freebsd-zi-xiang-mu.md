@@ -121,7 +121,7 @@ Doug 还撰写了一篇 [文章](https://freebsdfoundation.org/freebsd-container
     * **[D44288](https://reviews.freebsd.org/D44288)：** 实现了 VOP\_UNP\_\*，并移除了对 VSOCK vnode 的特殊处理。
     * **[D44601](https://reviews.freebsd.org/D44601)：** 解决了对 vnode 私有数据的非法访问问题，并提出了强制卸载的测试方案。
     * **[D44788](https://reviews.freebsd.org/D44788)：** 修复了 unionfs\_rename 中的多个锁定问题，确保变更最小化以保证稳定性。
-    * * *[D45398](https://reviews.freebsd.org/D45398)：** 重新设计了锁方案，使其仅锁定一个 vnode，经过多轮审查后，最终提交于 7 月 13 日。
+    * * **[D45398](https://reviews.freebsd.org/D45398)：** 重新设计了锁方案，使其仅锁定一个 vnode，经过多轮审查后，最终提交于 7 月 13 日。
 
 4. **咨询：**
 
@@ -184,7 +184,7 @@ OpenZFS 尤为适合大规模和高要求的应用程序，如虚拟化和容器
 
 有多个项目已将 FreeBSD 转化为面向桌面的系统，其中 GhostBSD 就是个重要的例子，它提供了图形化安装程序。然而，GhostBSD 的安装程序依赖于由 Python 编写的 Gtk+ 界面，如果将其整合到 FreeBSD 常规的镜像生成过程中，可能会大幅增加安装介质的体积。此外，这一方法还需要在 Ports 中引入、维护新的项目。
 
-为了解决这个问题，提出了一个 BSD 许可证下 man: Xdialog [1] 的替代方案，并借鉴了现有的 man: bsdinstall [8] 和 man: bsdconfig [8] 工具的知识。这个新工具名为 man: gbsddialog [1]，将提供图形化安装功能，同时与当前的安装程序基础设施共享资源。与 2006 年发布的，过时的 Xdialog 不同，gbsddialog 提供了一个现代化、高效的替代方案，确保占用最小的空间并保持 FreeBSD 的精简镜像生成流程。
+为了解决这个问题，提出了一个 BSD 许可证下的 `Xdialog`(1) 替代方案，并借鉴了现有的 `bsdinstall`(8) 和 `bsdconfig`(8) 工具的知识。这个新工具名为 `gbsddialog`(1)，将提供图形化安装功能，同时与当前的安装程序基础设施共享资源。与 2006 年发布的，过时的 Xdialog 不同，gbsddialog 提供了一个现代化、高效的替代方案，确保占用最小的空间并保持 FreeBSD 的精简镜像生成流程。
 
 在 FreeBSD 14.0 版本发布后，完成了概念验证原型。FreeBSD 基金会随后用两个月的时间完成了一个可用的实现。该项目最终在 2024 年 AsiaBSDCon 大会的 WIP（半成品）环节中展示了功能齐全的图形化安装程序，标志着 FreeBSD 安装过程在用户友好性和视觉吸引力方面的重大进展。
 
@@ -228,7 +228,7 @@ FreeBSD/RISC-V 项目旨在为 [RISC-V 指令集架构](https://riscv.org/) 提�
 
 ## 改进音频
 
-**正在进行** 中
+**正在进行**
 
 ### 加强 FreeBSD 的音频堆栈，以改善对现代音频硬件和软件应用程序的支持
 
@@ -238,11 +238,11 @@ FreeBSD/RISC-V 项目旨在为 [RISC-V 指令集架构](https://riscv.org/) 提�
 
 近期开发中已经取得了几项重大改进。FreeBSD 14.1-RELEASE 和 14-STABLE 现已支持异步音频设备分离，提供了更灵活的音频设备管理。过时的“snd_clone”框架已被 DEVFS_CDEVPRIV(9) 取代，该框架也随 FreeBSD 14.1-RELEASE 和 14-STABLE 一同发布，使设备管理框架现代化。
 
-音频系统进行了多次崩溃和 bug 修复，并且在笔记本电脑上，对 man: snd_hda [4] 的支持得到了改善，确保了更稳定可靠的音频性能。OSS API 的增强改善了 SNDCTL_AUDIOINFO 和 SNDCTL_ENGINEINFO IOCTL 的实现，从而提高了兼容性和功能。
+音频系统进行了多次崩溃和 bug 修复，并且在笔记本电脑上，对 `snd_hda`(4) 的支持得到了改善，确保了更稳定可靠的音频性能。OSS API 的增强改善了 SNDCTL_AUDIOINFO 和 SNDCTL_ENGINEINFO IOCTL 的实现，从而提高了兼容性和功能。
 
-新实现包括启动 man: audio [3]，一个 OSS 音频和 MIDI 库，以及接管 man: virtual_oss [8] 的维护：这两者都为扩展 FreeBSD 音频堆栈的功能作出了贡献。
+新实现包括启动 `audio`(3)，一个 OSS 音频和 MIDI 库，以及接管 `virtual_oss`(8) 的维护：这两者都为扩展 FreeBSD 音频堆栈的功能作出了贡献。
 
-展望未来，该项目计划开发新的 man: audio [8] 工具和蓝牙管理工具，进一步改善用户体验。还计划对 man: mixer [3] 和 man: mixer [8] 进行增强。此外，项目将改进文档和测试套件，以确保全面的测试和用户指导。还在进行一项实验尝试，以自动化 man: snd_hda [4] 引脚补丁，如果成功，将显著简化音频配置。
+展望未来，该项目计划开发新的 `audio`(8) 工具和蓝牙管理工具，进一步改善用户体验。还计划对 `mixer`(3) 和 `mixer`(8) 进行增强。此外，项目将改进文档和测试套件，以确保全面的测试和用户指导。还在进行一项实验尝试，以自动化 `snd_hda`(4) 引脚补丁，如果成功，将显著简化音频配置。
 
 这些努力旨在全面提升 FreeBSD 的音频能力，确保更好的用户支持和功能，并巩固 FreeBSD 在高质量音频性能方面的声誉。
 
@@ -262,8 +262,7 @@ FreeBSD/RISC-V 项目旨在为 [RISC-V 指令集架构](https://riscv.org/) 提�
 
 关键成就包括使用来自退役机器的零件升级测试虚拟机的磁盘和内存，将 stable/13 任务的构建环境更新为 13.3-RELEASE，并将主分支上的 i386 构建过渡为使用 amd64 的交叉构建。
 
-**正在进行** 的努力包括合并关键审查，向 CI 集群添加新硬件，以及设计预提交 CI 系统和拉取/合并请求系统。团队还在致力于利用 CI 集群构建发布工件，简化 CI/测试环境设置，以及重新设计硬件测试实验室。
-
+**正在进行** 的努力包括合并关键审查，向 CI 集群添加新硬件，以及设计预提交 CI 系统和拉取/合并请求系统。团队还在致力于利用 CI 集群构建发布工件、简化 CI/测试环境设置，以及重新设计硬件测试实验室。
 未来计划包括收集 CI 任务和想法，为虚拟机客机测试设置公共网络访问，实现裸金属硬件测试套件，添加针对 -CURRENT 的 DRM Port 构建测试，以及运行 ztest 测试。团队的目标是改善 FreeBSD 在 CI 流水线中的支持，并与托管的 CI 提供商合作。
 
 **更多信息：**  **[持续集成 (GitHub)](https://github.com/Jehops/freebsd-doc/blob/2024q2_ff/website/content/en/status/report-2024-01-2024-03/ci.adoc)**
@@ -280,7 +279,7 @@ Cloud-init 现已成为在云中设置服务器的标准。在过去一年半的
 
 为此，FreeBSD 必须在 LXD（和 Incus）的控制下运行，并由 lxd-agent（或 incus-agent）管理。最近，已经取得了一些可见的改进。一个小型测试框架在 sh 中开发，正在逐步迁移到 OpenTofu/Terraform。该框架安装测试了 cloud-init-devel 和 cloud-init 的最新版本。为支持这一点，创建了专用的公共代码库，包含 FreeBSD 13 和 14 在 amd64 和 aarch64 上的 cloud-init-devel 和 cloud-init 的最新版本。
 
-此外，Linux vsock 测试框架也已移植到 FreeBSD。基于 HyperV Socket 驱动程序创建了 VirtIO Socket 驱动程序的驱动程序框架，导致 HyperV 套接字的多个改进。这些改进已部分接受，但仍需更多工作。
+此外，Linux vsock 测试框架也已移植到 FreeBSD。基于 HyperV Socket 驱动创建了 VirtIO Socket 驱动框架，由此带来了 HyperV 套接字的多项改进。这些改进已部分被接受，但仍需更多工作。
 
 最新的 cloud-init 24.1 系列经过测试并发布，修复了长期存在的错误，例如将 /run/cloud-init 移动到 BSD 上的 /var/run/cloud-init，并纠正了 user_groups 的参数 homedir。此次发布还包括社区贡献的 OpenBSD 代码路径的多个修复。
 
@@ -298,7 +297,7 @@ Cloud-init 现已成为在云中设置服务器的标准。在过去一年半的
 
 **第一季度：**
 
-在 2024 年第一季度，该项目取得了重大进展。提交了 BSDCan 2024 的提案，团队参加了 AsiaBSDCon 2024，分享了移植经验并收集了有价值的反馈，这帮助完善了项目的方向。第一阶段的任务进行了审查，进行了必要的调整，并将第二和第三阶段的计划与长期目标进行了对齐。一项关键技术成就是验证了 bhyve 串口控制台通过 TCP 的功能。还制作了个演示视频，展示了项目的进展和特性。
+在 2024 年第一季度，该项目取得了重大进展。提交了 BSDCan 2024 的提案，团队参加了 AsiaBSDCon 2024，分享了移植经验并收集了有价值的反馈，这帮助完善了项目的方向。第一阶段的任务进行了审查，进行了必要的调整，并将第二和第三阶段的计划与长期目标进行了对齐。一项关键技术成就是验证了 bhyve 串口控制台通过 TCP 的功能。还制作了一个演示视频，展示了项目的进展和特性。
 
 **第二季度：**
 
@@ -439,7 +438,7 @@ FreeBSD clusteradm 团队在新集群的集成阶段发挥了关键作用。
 * [rtprio(2)](https://man.freebsd.org/cgi/man.cgi?query=rtprio&sektion=2&format=html)：将每个运行队列的队列数量从 64 升级到 256。
 * **Vnode 回收/ZFS ARC 回收：** 审查了 [bug #275594](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=275594) 的修复，与上游沟通以获取和测试回移，并发出了一份 EN 并作为 13.3-RELEASE-p2 应用，同时开始了长期工作以改进 vnode 回收机制，并确保 ZFS 传递正确的信息。
 * **ULE 调度器：** 更新为在单个运行队列上工作，而不是为满足 POSIX 合规性而使用 3 个运行队列，以处理 SCHED\_FIFO/SCHED\_RR 优先级级别的数量。
-* * *杂项：** 进行了多达 26 项评审、软件包更新，并调查了 DRM 问题。
+* **杂项：** 进行了多达 26 项评审、软件包更新，并调查了 DRM 问题。
 * 在 FreeBSD Journal 发布了 [EuroBSDCon 2023 大会报告](https://freebsdfoundation.org/eurobsdcon-2023/)。
 
 ## FreeBSD 14 CIS 基准（互联网安全中心）

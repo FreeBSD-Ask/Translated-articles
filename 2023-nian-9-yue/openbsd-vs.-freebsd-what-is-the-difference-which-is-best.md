@@ -4,7 +4,7 @@
 
 - 原文链接：[OpenBSD vs. FreeBSD: What Is the Difference, Which Is Best?](https://www.makeuseof.com/openbsd-vs-freebsd-what-is-the-difference/)
 - 作者：[DAVID DELONY](https://www.makeuseof.com/author/david-delony/)
-- 发布时间：2023.9.22
+- 发布时间：2023-9-22
 - 译者：ykla & ChatGPT
 
 >**主要要点**
@@ -77,7 +77,7 @@ FreeBSD 的文档方式更加精致。FreeBSD 有写得很好的 man 页，但�
 
 ## 防火墙实现
 
-OpenBSD 和 FreeBSD 都强调安全性，它们提供了防火墙作为提高安全性的一种方式。
+OpenBSD 和 NetBSD 都强调安全性（译注：原文此处误作 NetBSD，按上下文应为 FreeBSD），它们提供了防火墙作为提高安全性的一种方式。
 
 忠实于 OpenBSD 对安全性的强调，该项目开发了自己的防火墙程序，即 Packet Filter（PF）。与其他组件一样，PF 已经广泛移植到其他系统中。PF 是 macOS 的一部分，而 macOS 的一部分又是基于 FreeBSD 的。
 
@@ -91,13 +91,13 @@ OpenBSD 和 FreeBSD 都强调安全性，它们提供了防火墙作为提高安
 
 ![image](https://github.com/FreeBSD-Ask/Translated-articles/assets/10327999/f5d28a60-db86-4693-99d3-5af922706e2a)
 
-OpenBSD 可以安装 X 服务器和基本的 FVWM 窗口管理器环境【译者注：这里表述有点问题，OpenBSD 的文件集是有 X 的，不需要也不能通过包管理器安装】。从视觉上看，与其他内容一样，它也带有上世纪 90 年代的风格。你可以通过软件包管理器安装其他桌面环境。
+OpenBSD 可以安装 X 服务器和基本的 FVWM 窗口管理器环境。从视觉上看，与其他内容一样，它也带有上世纪 90 年代的风格。你可以通过软件包管理器安装其他桌面环境。
 
 ![image](https://github.com/FreeBSD-Ask/Translated-articles/assets/10327999/95846a9f-0233-4c92-b86e-3d756743a80c)
 
 FreeBSD 提供了许多与 Linux 发行版相同的窗口管理器和桌面环境。
 
-在这两个系统上安装图形用户界面（GUI）需要一些较为复杂的步骤，类似于在 Arch 或 Gentoo 上安装 GUI。在这方面，FreeBSD 可能是赢家，因为你可以安装像 TrueOS【译者注：2020 年该系统就已经停止开发了】或 MidnightBSD 这样的完整桌面系统，它们已经默认包含了桌面环境。
+在这两个系统上安装图形用户界面（GUI）需要一些较为复杂的步骤，类似于在 Arch 或 Gentoo 上安装 GUI。在这方面，FreeBSD 可能是赢家，因为你可以安装像 TrueOS 或 MidnightBSD 这样的完整桌面系统，它们已经默认包含了桌面环境。
 
 ## 硬件支持：OpenBSD 与 FreeBSD
 
@@ -125,7 +125,7 @@ FreeBSD 的软件包命令称为 "pkg"，并且所有操作都在一个程序中
 
 ## 哪个更安全？OpenBSD 还是 FreeBSD
 
-OpenBSD 和 FreeBSD 都强调它们对安全性的承诺。FreeBSD 是一个更通用的系统，但显然可以看出，OpenBSD 在编码和系统设计方面非常专注。那些真正关心安全性的人可能会选择后者。
+OpenBSD 和 FreeBSD 都强调它们对安全性的承诺。FreeBSD 是一个更通用的系统，但显然可以看出，OpenBSD 在编码和系统设计方面非常专注（译注：原文此处误重复为 FreeBSD，按上下文应为 OpenBSD）。那些真正关心安全性的人可能会选择后者。
 
 ## 知名度
 

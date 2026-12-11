@@ -1,19 +1,13 @@
 # 聚集在开放领域工作的公益和慈善基金会
 
 - 译者：ykla/chatgpt
-- 旧金山 - 2023 年 7 月 12 日
+- 旧金山——2023 年 7 月 12 日——开放源代码促进会（[Open Source Initiative](https://opensource.org/)，简称 OSI）的公共政策团队启动了开放政策联盟（[Open Policy Alliance](https://opensource.org/programs/open-policy-alliance/)，简称 OPA），这是一个新项目，旨在建立并支持一个由公益和慈善基金会中代表不足的声音组成的联盟。OPA 是为了回应开源软件社区以及与之相邻的开放内容、研究、人工智能和数据等领域对公共对话和利益相关方参与日益增长的需求而创建的。
 
-FreeBSD 基金会加入了 OSI 的开放政策联盟
-
-本基金会很高兴地宣布我们参与了开放政策联盟（[Open Policy Alliance](https://opensource.org/programs/open-policy-alliance/)，简称 OPA），这是开放源代码倡议（[Open Source Initiative](https://opensource.org/)，简称 OSI）的一个新项目。根据 OSI 的说法，“OPA 是一个旨在建立并支持一个由公益和慈善基金会中代表不足的声音组成的联盟。”
-
-开放源代码倡议（Open Source Initiative，简称 OSI）的公共政策团队已经推出了开放政策联盟（Open Policy Alliance，简称 OPA）计划，旨在建立并支持一个由公益和慈善基金会中代表不足的声音组成的联盟。OPA 是针对开源软件社区以及与之相关的开放内容、研究、人工智能和数据等领域中，对公共对话和利益相关方参与日益增长的需求而创建的。
-
-开源生态系统的资深人士 Deborah Bryant 将领导这个计划，她是 OSI 美国政策总监。Bryant 表示：“尽管开源活动是一项全球性、无国界的活动，但公共政策是在本地制定的。OPA 将专注于在美国进行教育工作，同时与全球志同道合的组织进行交流和信息共享。OPA 旨在赋予这些声音权力，使其能够积极参与教育和影响与开源软件、内容、研究和教育相关的美国公共政策决策。”
+开源生态系统资深人士 Deborah Bryant，OSI 的美国政策总监，将领导这个计划。Bryant 表示：“尽管开源是一项全球性、无国界的活动，但公共政策是在本地制定的。OPA 将专注于在美国进行教育工作，同时与全球志同道合的组织进行交流和信息共享。OPA 旨在赋予这些声音权力，使其能够积极参与教育和影响与开源软件、内容、研究和教育相关的美国公共政策决策。”
 
 由于全球范围内软件行业和相关开放领域的新法规出现，创建这样一个计划的需求如今更加紧迫。网络安全、人工智能的社会影响、数据和隐私是全球立法者关注的重要问题。与此同时，COVID-19 疫情推动了协作开发达到了前所未有的水平，并将开源软件、开放研究、开放内容和数据从边缘带到了主流舞台。在推进这些重要公共政策的同时，又不损害生态系统，需要理解开源生态系统的运作方式。确保那些历史上未被代表的利益相关方参与到这些讨论中变得非常重要。
 
-OPA 将专注于向公共政策制定者进行开源教育，以便在制定和审议新的政策概念时能够获得信息支持。缺乏对开放协作实践方式的了解会导致意想不到的后果。OPA 将解决这个问题，同时还将解决历史上少数群体贡献不足的问题。OPA 社区的兴趣领域将与 Digitable Public Goods Alliance 相互补充，后者是联合国儿童基金会（UNICEF）{今年早些时候加入的](https://blog.opensource.org/osi-joins-digital-public-goods-alliance/) 一个多利益相关方倡议，旨在加速低收入和中等收入国家实现可持续发展目标。
+OPA 将专注于向公共政策制定者进行开源教育，以便在制定和审议新的政策概念时能够获得信息支持。缺乏对开放协作实践方式的了解会导致意想不到的后果。OPA 将解决这个问题，同时还将解决历史上少数群体贡献不足的问题。OPA 社区的兴趣领域将与 Digitable Public Goods Alliance 相互补充，后者是联合国儿童基金会（UNICEF）多利益相关方倡议（[今年早些时候加入的](https://blog.opensource.org/osi-joins-digital-public-goods-alliance/)），旨在加速低收入和中等收入国家实现可持续发展目标。
 
 **开放政策联盟创始组织的引述**
 
@@ -43,7 +37,7 @@ OPA 将专注于向公共政策制定者进行开源教育，以便在制定和�
 - Open Source Hong Kong
 - OpenStreetMap Foundation
 
-OSI 执行主任 Stefano Maffulli 将于 7 月 15 日在俄勒冈州波特兰举办的 [FOSSY 2023 会议](https://2023.fossy.us/schedule/presentation/63/) 上讨论全球政策环境以及 OPA 在其中的作用。有关 OPA 的更多信息，请访问 [其网页](https://opensource.org/programs/open-policy-alliance/)。
+OSI 执行主任 Stefano Maffulli 将于 7 月 15 日在俄勒冈州波特兰举办的 FOSSY 2023 上讨论全球政策环境以及 OPA 在其中的作用。有关 OPA 的更多信息，请访问其网页。
 
 原文地址：
 

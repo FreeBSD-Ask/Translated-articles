@@ -37,7 +37,7 @@ cd debootstrap_devuan/
 tar xf debootstrap_1.0.123+devuan3_all.deb
 tar xf data.tar.gz
 
-# 我们需要 chimaera（最新版本，符号链接）和 ceres（源始版本）。
+# 我们需要 chimaera（最新版本，即符号链接）和 ceres（原始版本）
 
 cp usr/share/debootstrap/scripts/ceres usr/share/debootstrap/scripts/chimaera /usr/local/share/debootstrap/scripts/
 ```
@@ -89,7 +89,7 @@ cd /usr/local/jails/devuan0/etc/
 echo "root::0:0::0:0:Charlie &:/root:/bin/bash" > master.passwd
 pwd_mkdb -d ./ -p master.passwd
 
-# 存储 Linux passwd 文件
+# 恢复 Linux passwd 文件
 
 cp passwd- passwd
 ```
@@ -103,7 +103,7 @@ cp -a /rescue /usr/local/jails/devuan0/native
 现在我们还需要一个 Jail 配置文件，我们可以将其放在 `/etc/jail.conf.d/devuan0.conf` 中。（假设你的网络配置类似于 [“VNET Jail HowTo Part 2: Networking”](https://weblog.antranigv.am/posts/2021/04/2021-04-20-07-02/)）
 
 ```
-# vim：设置 syntax=sh:
+# vim: set syntax=sh:
 
 exec.clean;
 allow.raw_sockets;

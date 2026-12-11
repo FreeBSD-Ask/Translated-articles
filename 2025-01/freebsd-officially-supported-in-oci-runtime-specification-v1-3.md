@@ -27,8 +27,3 @@ FreeBSD 基金会借此机会感谢 Samuel Karp 与 Doug Rabson 在推动此项�
 ## 展望将来
 
 随着官方 OCI 运行时规范支持的确立，FreeBSD 比以往任何时候都更有能力满足现代基础设施与应用开发的需求。我们期待看到社区如何利用这一能力，在 FreeBSD 上构建创新解决方案。
-
-确保最新动态：
-
-- [加入 FreeBSD jail 邮件列表，获取云原生容器相关更新](https://lists.freebsd.org/subscription/freebsd-jail)
-- [加入工作组，为 FreeBSD 云原生容器技术的开发作出贡献](https://wiki.freebsd.org/Containers#Working_Groups)

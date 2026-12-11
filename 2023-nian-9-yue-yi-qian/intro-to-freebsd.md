@@ -86,7 +86,7 @@ visudo (this command launches the vi text editor).
 输入回车键或点击回车键，然后输入
 
 ```
-j0xxZZ (once you hit the first search term, j goes down, 0 goes to the beginning of the line, xx deletes the comment, ZZ saves and quits vi)
+j0xxZZ（定位到第一个搜索词后，j 向下移动一行，0 移到行首，xx 删除该注释，ZZ 保存并退出 vi）
 ```
 
 ```

@@ -4,7 +4,7 @@
 - 译者：ykla & ChatGPT
 
   
-在学术界，FreeBSD 拥有丰富的历史。它源自于加州大学伯克利分校（University of California at Berkeley）计算机系统研究小组在 20 世纪 70 年代中期至 1990 年代期间开发的 4.4-Lite 版本的伯克利软件发行版（Berkeley Software Distribution）。在过去的 30 年里，FreeBSD 操作系统持续为学术界提供稳定的基石，供他们进行研究，并为工业界的采用铺平了道路，这是通过广泛使用的基于或整合了 FreeBSD 的产品而实现的。
+在学术界，FreeBSD 拥有丰富的历史。它源自于加州大学伯克利分校（University of California at Berkeley）计算机系统研究小组（Computer Systems Research Group，CSRG）在 20 世纪 70 年代中期至 1990 年代期间开发的 4.4BSD-Lite 版本的伯克利软件发行版（Berkeley Software Distribution）。在过去的 30 年里，FreeBSD 操作系统持续为学术界提供稳定的基石，供他们进行研究，并为工业界的采用铺平了道路，这是通过广泛使用的基于或整合了 FreeBSD 的产品而实现的。
 
 ## FreeBSD 作为研究平台的卓越之处是什么？
 
@@ -48,7 +48,7 @@ FreeBSD 已广泛应用于商业产品中，通过上游合并提供明确的技
 
 目前在 FreeBSD 上的努力覆盖了文件系统、网络和安全等多个领域，包括以下内容：
 
-DIFFUSE——Lawrence Stewart、Grenville Armitage、斯威本理工大学（Swinburne University of Technology）CAIA 开发了一些利用机器学习（ML）技术基于流统计对网络流量进行分类的系统。
+DIFFUSE——Lawrence Stewart、Grenville Armitage、斯威本科技大学（Swinburne University of Technology）CAIA 开发了一些利用机器学习（ML）技术基于流统计对网络流量进行分类的系统。
 
 Nigel Williams、Grenville Armitage、斯威本理工大学（Swinburne University of Technology）适用于 FreeBSD 的多路径 TCP
 

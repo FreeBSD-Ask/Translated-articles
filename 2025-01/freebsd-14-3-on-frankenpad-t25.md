@@ -502,7 +502,7 @@ hw.usb.no_pf=1
 
 # 启动和关闭时不等待 USB 设备枚举
 
-hw.usb.no_boot_wait=0
+hw.usb.no_boot_wait=1
 hw.usb.no_shutdown_wait=1
 
 # 禁用 hwpstate_intel(4) 驱动

@@ -4,7 +4,7 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2020/09/07
 
-我本来真的想把这篇文章写得不那么长……但我彻底失败了。但我至少尽力把它组织得井井有条，这样读者在略读之后可以回过头来复习，因为它并不是一堂速成课。我本想将它命名为 *Why FreeBSD?*，但当你在自己喜欢的 搜索引擎 **duck.com**中输入这个标题时，会出现很多类似的文章。我希望它有个独特且与众不同的名字，于是我使用了拉丁语中的“为什么”——*quare*。
+我本来真的想把这篇文章写得不那么长……但我彻底失败了。但我至少尽力把它组织得井井有条，这样读者在略读之后可以回过头来复习，因为它并不是一堂速成课。我本想将它命名为 *Why FreeBSD?*，但当你在自己喜欢的搜索引擎 **duck.com** 中输入这个标题时，会出现很多类似的文章。我希望它有个独特且与众不同的名字，于是我使用了拉丁语中的“为什么”——*quare*。
 
 <img width="650" height="650" alt="image" src="https://github.com/user-attachments/assets/d40aa447-366c-4646-978a-90cd8d8facdb" />
 
@@ -145,7 +145,7 @@ nextcloud {
 ```sh
 FreeBSD # service jail onestart nextcloud
 Starting jails: nextcloud.
-````
+```
 
 瞧！你的 FreeBSD Jail 已经跑起来了。
 

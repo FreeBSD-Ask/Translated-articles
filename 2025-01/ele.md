@@ -113,7 +113,7 @@ PREFETCH_TIMESTAMP=     1582793516
 
 简单来说，这三个特性将 `npm install` 过程拆分为三个阶段，使其适用于 port 构建流程。  
 
-最后一个特性与应用程序的打包有关，它会生成可分发的应用程序形式。根据 [官方文档](https://www.electronjs.org/docs/tutorial/application-distribution)，常见的打包工具包括：  
+最后一个特性与应用程序的打包有关，它会生成可分发的应用程序形式。根据其网站，常见的打包工具包括：
 
 - [electron-forge](https://www.electronforge.io/)  
 - [electron-builder](https://www.electron.build/)  

@@ -23,7 +23,7 @@
 
 ## 较旧的 FreeBSD 版本
 
-在 FreeBSD 10 之前，如果要使用新的 **pkg(8)** 工具，非旧的 **pkg_*** 工具，则需要在 **/etc/make.conf** 文件中加入 **WITH_PKGNG=yes**。
+在 FreeBSD 10 之前，如果要使用新的 **pkg(8)** 工具而不是旧的 **pkg_*** 工具，则需要在 **/etc/make.conf** 文件中加入 **WITH_PKGNG=yes**。
 
 目前受支持的 FreeBSD RELEASE 版本只有最近发布的 12.0 以及更加稳定和完善的 11.2，因此无需在 **/etc/make.conf** 文件中加入某些内容来使用 **pkg(8)** 框架。
 
@@ -350,7 +350,7 @@ FreeBSD 的 **periodic** 脚本正在执行它们的工作。
 /usr/local/etc/periodic/weekly/400.status-pkg:weekly_status_pkgng_enable
 ```
 
-例如，如果你想禁用 **/usr/local/etc/periodic/daily/490.status-pkg-changes** 的执行，你需要在 **/etc/periodic.conf** 文件中添加 **daily_status_pkgng_changes_enable=no**。
+例如，如果你想禁用 **/usr/local/etc/periodic/daily/490.status-pkg-changes** 的执行，你需要在 **/etc/periodic.conf** 文件中添加 **daily_status_pkgng_changes_enable=no**（译注：原文此处误写作 yes）。
 
 接下来再检查一次 **ps(1)** 输出。
 
@@ -617,7 +617,7 @@ www/libxul  libxul      10.0.12     104
 sqlite> .quit
 ```
 
-现在 **portmaster** 感到满意，不会再命令依赖缺失了。
+现在 **portmaster** 满意了，不再抱怨任何缺失的依赖。
 
 ```sh
 # portmaster --check-depends
