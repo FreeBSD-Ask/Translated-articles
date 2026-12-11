@@ -100,7 +100,7 @@ Swap:
 
 DHCP 节点 `DHCPs1` 和 `DHCPs2` 的 `/etc/rc.conf` 文件是相同的（除了主机名和地址不同）。
 
-``sh
+```sh
 root@DHCPs1:/ # cat /etc/rc.conf
 hostname=DHCPs1
 ifconfig_em0="inet 10.0.10.251/24 up"

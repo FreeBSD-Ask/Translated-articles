@@ -1,14 +1,14 @@
 # 认识 2023 年参与 FreeBSD 谷歌编程之夏项目的学生：Aymeric Wibo
 
-- 原文链接：[Meet the 2023 FreeBSD  Google Summer of CodeStudents: Aymeric Wibo](https://freebsdfoundation.org/blog/meet-the-2023-freebsd-google-summer-of-code-students-aymeric-wibo/)
+- 原文链接：[Meet the 2023 FreeBSD Google Summer of Code Students: Aymeric Wibo](https://freebsdfoundation.org/blog/meet-the-2023-freebsd-google-summer-of-code-students-aymeric-wibo/)
 - 发布日期：2023-8-29
 - 译者：ykla & ChatGPT
 
-自从 2005 年谷歌编程之夏项目创立以来，FreeBSD 项目很自豪地参与其中。随着 2023 年季节即将结束，基金会请几位我们的谷歌编程之夏学生分享更多关于他们自己以及他们与该项目合作经验的信息。
+自从 2005 年谷歌编程之夏项目创立以来，FreeBSD 项目很自豪地参与其中。随着 2023 年季节即将结束，基金会请我们的一些谷歌编程之夏学生分享更多关于他们自己以及他们与该项目合作经验的信息。
 
 **问：请简单介绍一下你自己，以及你在教育旅程中的进展。**
 
-嗨！我叫 Aymeric Wibo，目前正在比利时鲁汶天主教大学攻读计算机科学学士学位。
+嗨！我叫 Aymeric Wibo，目前正在比利时新鲁汶的鲁汶天主教大学攻读计算机科学学士学位。
 
 **问：你以前有参与过谷歌编程之夏项目吗？**
 
@@ -30,7 +30,7 @@
 
 更具体地说，我对 Linux 和 FreeBSD 网络堆栈的内部了解更多，现在更加熟悉浏览它们各自的源代码并跟踪与网络相关的问题。我还学会了如何使用 FreeBSD 提供的出色内核调试工具（kgdb，dtrace，以及最重要的 printf ;))。
 
-总体而言，在短时间内作为开发者取得了很大的进步，并获得了很多可迁移的经验！
+总体而言，我觉得自己作为开发者在很短时间内取得了很大进步，并获得了很多可迁移的经验！
 
 **问：与 FreeBSD 项目合作的经历如何？**
 

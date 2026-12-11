@@ -21,7 +21,7 @@ host # mkdir -p /jail/minecraft /jail/BASE
 
 host # VER=$( freebsd-version | awk -F '-' '{print $1 "-" $2}' )
 
-host # fetch -o /jail/BASE/${VER}-base.txz https://download.freebsd.org/releases/amd64/14.2-RELEASE/base.txz
+host # fetch -o /jail/BASE/${VER}-base.txz https://download.freebsd.org/releases/amd64/${VER}/base.txz
 ```
 
 接下来我们将创建专用的 Minecraft FreeBSD Jail，并为其填充独立的 **基本系统** 内容。
@@ -29,7 +29,7 @@ host # fetch -o /jail/BASE/${VER}-base.txz https://download.freebsd.org/releases
 我们还会复制 **/var/run/dmesg.boot**，因为 Minecraft 服务器需要使用它。
 
 ```sh
-host # tar -C /jail/minecraft --unlink -xvf /jail/BASE/14.2-RELEASE-base.txz
+host # tar -C /jail/minecraft --unlink -xvf /jail/BASE/${VER}-base.txz
 
 host # cp /var/run/dmesg.boot /jail/minecraft/var/run/
 ```
@@ -157,10 +157,10 @@ games/minecraft-client         Client for the block building game
 现在安装其他所需的包，因为 Minecraft 服务器需要通过 FreeBSD Ports 构建：
 
 ```sh
-minecraft # pkg install gitup bsddialog ccache portconfig openjdk21 tmux jless
+minecraft # pkg install gitup bsddialog ccache4 portconfig openjdk21 tmux jless
 ```
 
-由于需要通过 FreeBSD Ports 构建 Minecraft 服务器，并且许可需要手动接受（或忽略）（**译注：并不需要**），因此接下来使用 **gitup** 工具获取 FreeBSD Ports 树。
+由于 Minecraft 服务器需要从 FreeBSD Ports 构建、且其许可必须手动接受（或忽略），我们必须用 **gitup** 工具获取 FreeBSD Ports 树。
 
 在 **make config** 阶段选择选项 **DAEMON** 。
 
@@ -251,7 +251,7 @@ procfs on /proc (procfs, local)
 devfs on /dev (devfs)
 ```
 
-我们不会修改 Minecraft Jail 的主 **/etc/rc.conf** 配置文件来添加所需的 Minecraft 服务器选项。
+现在我们将在 Minecraft Jail 的主 **/etc/rc.conf** 配置文件中配置所需的 Minecraft 服务器选项（译注：原文此处写作 “We will not configure”，与紧随其后的写入命令相矛盾，应为笔误）。
 
 同时，我们将“接受”EULA，并在 **/usr/local/etc/minecraft-server/server.properties** 文件中创建基本的 Minecraft 服务器配置。
 

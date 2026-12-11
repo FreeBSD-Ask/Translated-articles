@@ -139,17 +139,17 @@ Bostic 怀着自豪感拿着清单来到 Mike Karels 和我办公室，问我们
 
 从 Networking Release 2 到一个功能完整的系统进展迅速。发行六个月内，Bill Jolitz 编写了那 6 个缺失文件的替代品，迅速发布了基于 386 架构 PC 的完整编译和可启动系统，称为 386/BSD。Jolitz 几乎完全通过网络发布 386/BSD，他将其放在匿名 FTP 上，任何人均可免费下载，数周内获得大量追随者。
 
-不幸的是，Jolitz 因需全职工作，无法投入足够时间维护不断涌入的修复和改进。386/BSD 发布数月后，一群热衷用户成立了 NetBSD 组织，共同维护和改进系统。NetBSD 发行版以网络分发为主，强调支持尽可能多的平台，并延续 CSRG 的研究式开发模式。直至 1998 年，NetBSD 仍仅通过网络分发，无实体介质。该组织主要面向技术深度用户。更多信息可见 \*[http://www.netbsd.org\*。](http://www.netbsd.org*。)
+不幸的是，Jolitz 因需全职工作，无法投入足够时间维护不断涌入的修复和改进。386/BSD 发布数月后，一群热衷用户成立了 NetBSD 组织，共同维护和改进系统。NetBSD 发行版以网络分发为主，强调支持尽可能多的平台，并延续 CSRG 的研究式开发模式。直至 1998 年，NetBSD 仍仅通过网络分发，无实体介质。该组织主要面向技术深度用户。更多信息可见 [netbsd.org](http://www.netbsd.org)。
 
 FreeBSD 团队在 NetBSD 组建数月后成立，专注于 PC 架构，目标用户群较大且技术门槛较低，类似 Linux 的路线。他们开发了复杂的安装脚本，并通过低成本 CD-ROM 发行系统。安装便捷性结合在网络和 Comdex 等大型展会的广泛宣传，使其用户快速增长。目前 FreeBSD 拥有所有基于 Release 2 衍生系统中最大的装机基数。
 
-FreeBSD 还借助 Linux 流行热潮，添加了 Linux 模拟模式，使 Linux 二进制文件能在 FreeBSD 上运行。此功能让用户既能使用日益丰富的 Linux 应用，又能享受 FreeBSD 系统的稳定、可靠和高性能。FreeBSD 团队最近建立了 FreeBSD Mall（\*[http://www.freebsdmall.com\*），汇聚社区的咨询服务、衍生产品、书籍和新闻通讯。](http://www.freebsdmall.com*），汇聚社区的咨询服务、衍生产品、书籍和新闻通讯。)
+FreeBSD 还借助 Linux 流行热潮，添加了 Linux 模拟模式，使 Linux 二进制文件能在 FreeBSD 上运行。此功能让用户既能使用日益丰富的 Linux 应用，又能享受 FreeBSD 系统的稳定、可靠和高性能。FreeBSD 团队最近建立了 FreeBSD Mall（[www.freebsdmall.com](http://www.freebsdmall.com)），汇聚社区的咨询服务、衍生产品、书籍和新闻通讯。
 
 1990 年代中期，OpenBSD 从 NetBSD 分离出来，专注提升系统安全性，市场策略则是提高易用性和广泛普及。他们开始销售 CD-ROM，借鉴了 FreeBSD 的简易安装理念。更多信息可见 <http://www.openbsd.org>
 
 ## 诉讼案
 
-除了那些围绕 Networking Release 2 发行版组建的自由再分发组织外，还有一家公司，Berkeley Software Design, Incorporated（BSDI），成立以开发和发行商业支持版本的代码。（更多关于 BSDI 的信息可见 <http://www.bsdi.com> 和其他组织一样，他们从 Bill Jolitz 为其 386/BSD 发行版编写的六个缺失文件开始。BSDI 于 1992 年 1 月开始出售包含源码和二进制文件的系统，售价为 995 美元。他们开始投放广告，宣传其价格比 System V 源码加二进制系统低 99%。有兴趣的人被告知拨打电话 1-800-ITS-Unix。
+除了那些围绕 Networking Release 2 发行版组建的自由再分发组织外，还有一家公司，Berkeley Software Design, Incorporated（BSDI），成立以开发和发行商业支持版本的代码。（更多关于 BSDI 的信息可见 <http://www.bsdi.com>。其他组织一样，他们从 Bill Jolitz 为其 386/BSD 发行版编写的六个缺失文件开始。BSDI 于 1992 年 1 月开始出售包含源码和二进制文件的系统，售价为 995 美元。他们开始投放广告，宣传其价格比 System V 源码加二进制系统低 99%。有兴趣的人被告知拨打电话 1-800-ITS-Unix。
 
 BSDI 开展销售活动不久后，Unix System Laboratories（USL，Unix 系统实验室；AT\&T 的主要子公司，负责开发和销售 Unix）寄来一封信，要求他们停止将产品宣传为 Unix，尤其是停止使用误导性的电话号码。尽管 BSDI 立即取消了该电话号并修改广告声明该产品非 Unix，但 USL 仍不满意，并提起诉讼，要求禁止 BSDI 销售其产品。诉讼称 BSDI 产品含有 USL 的专有代码和商业机密。USL 寻求禁令，阻止 BSDI 销售，声称如果发行继续，将导致其商业机密不可弥补的损失。
 

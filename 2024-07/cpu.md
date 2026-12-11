@@ -10,7 +10,7 @@
 
 这个指定方式基本上是不断追加的，因此我打算针对每个操作系统版本，调查 `bsd.cpu.mk` [1] 的差异。为了便于参考，这里也列出我已经研究过的版本。另外，区分大小写。
 
-如果你正在使用最新的 CPU，而表中没有列出该型号，请指定最接近的一代 `CPUTYPE`。因为大多数 CPU 都继承了旧架构的功能 [2]，所以应该不会生成报错信息。
+如果你正在使用最新的 CPU，而表中没有列出该型号，请指定最接近的一代 `CPUTYPE`。因为大多数 CPU 都继承了旧架构的功能 [2]，所以应该不会生成糟糕的代码。
 
 那么，`CPUTYPE` 是什么呢？它是在 `/etc/make.conf` 中使用的变量，用于指定你当前所使用的 CPU，这样在编译时就可以生成针对该 CPU 优化的代码。对于使用软件包系统管理的人来说，这个设置基本没有关系 [3]。
 
@@ -69,7 +69,7 @@
 | 10.0        | `westmere`                  | Intel Westmere         |                                     |
 | 10.0        | `nehalem`（`corei7`）         | Intel Nehalem          |                                     |
 | 10.0        | `yonah`                     | Intel Yonah            |                                     |
-| 10.0        | `prescott`（`core`）          | Intel Prescott         |                                     |
+| 10.0        | `prescott`（`core`）          | Intel Prescott         | 原文表格作 “Intel Prescot”（译注）              |
 | 10.0        | `nocona`（`prescott`）        | Intel Nocona           | 在 amd64 环境中，`prescott` 被视为 `nocona` |
 | 10.0        | `pentium4`（`p4`）            | Intel Pentium 4        |                                     |
 | 10.0        | `pentium4m`（`p4m`）          | Intel Pentium 4M       |                                     |

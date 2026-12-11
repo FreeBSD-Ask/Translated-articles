@@ -49,7 +49,7 @@ Linux 的音频处理系统 ALSA 大多自动调整所有参数，因此启用�
 
 ## FreeBSD 与音频子系统配置
 
-接下来介绍 FreeBSD 及其音频子系统的参数配置。本文所述设置基于最新版本 FreeBSD 14.2，自 2024 年以降，经过数年停滞后，FreeBSD 的音频栈迎来了许多新特性。按 FreeBSD 基金会的说法，[相关工作仍在持续推进](https://www.freebsd.org/status/report-2024-01-2024-03/#_audio_stack_improvements)。
+接下来介绍 FreeBSD 及其音频子系统的参数配置。本文所述设置基于最新版本 FreeBSD 14.2，自 2024 年起，经过数年停滞后，FreeBSD 的音频栈迎来了许多新特性。按 FreeBSD 基金会的说法，[相关工作仍在持续推进](https://www.freebsd.org/status/report-2024-01-2024-03/#_audio_stack_improvements)。
 
 音频服务器和播放器由 [MPD](https://www.musicpd.org/)（音乐播放器守护进程，Linux 中命名为 `mpd`，FreeBSD 中为 `musicpd(1)`）承担。MPD 服务器的接口工具包括 `ncmpcpp(1)` 和 `mpc`（FreeBSD 中为 `musicpc(1)`）。
 
@@ -57,21 +57,21 @@ Linux 的音频处理系统 ALSA 大多自动调整所有参数，因此启用�
 
 - **电脑**：HP t540 瘦客户机，AMD Ryzen，4GB DDR4 内存，16GB SSD
 - **存储**：Seagate Expansion 2TB USB SSD
-- **DAC**：Cambridge Audio DacMagic Plus（新电容线路：松下 FM，ELNA 音频专用；Tomanek 电源），Presonus AudioBox iOne
+- **DAC**：Cambridge Audio DacMagic Plus（新电容线路：松下 FM，ELNA 音频专用；Tomanek 电源），Presonus AudioBox iOne，Focusrite Scarlet Solo 4th Gen
 - **USB 线缆**：WireWorld ULTRAVIOLET 8
 - **耳机放大器**：Forum608 IV 双单声道（A 类）
 - **RCA 连接线**：Audioquest Goldengate 0.6 米
-- **耳机**：Beyerdynamic 990 Pro 250 欧姆，990 Edition 600 欧姆
+- **耳机**：Beyerdynamic DT 900 Pro X，Beyerdynamic DT 990 Pro 250 欧姆，Beyerdynamic DT 990 Edition 600 欧姆
 
 **最常听的专辑：**
 
-- Iron Maiden – Fear Of The Dark（铁娘子乐队 - 恐惧黑暗）
-- McIntosh Audiophile Test Reference 发烧友测试参考
-- Alan Parsons Project – Stereotomy（亚伦派森实验乐团-Stereotomy）
-- The WHO – Quadrophenia（谁人乐队 - 四重人格）
-- Depeche Mode – Violator（赶时髦乐队-Violator）
-- HD Audiophile Speaker Set-Up 高清发烧音箱设置（192-24）
-- TOOL – Lateralus（工具乐队-Lateralus）
+- Iron Maiden – Fear Of The Dark
+- McIntosh Audiophile Test Reference
+- Alan Parson Project – Stereotomy
+- The WHO – Quadrophenia
+- Depeche Mode – Violator
+- HD Audiophile Speaker Set-Up (192-24)
+- TOOL – Lateralus
 
 ### FreeBSD 配置文件
 
@@ -293,7 +293,7 @@ hw.snd.report_soft_formats: 1
 # sysctl dev.pcm.5
 ```
 
-以下输出确认了多项信息，其中包括比特完美模式已明确启用（该模式的正确参数为：`dev.pcm.%d.bitperfect=1`、`dev.pcm.%d.play.vchans=0`），且当前处理的数据频率为 44098 MHz：
+以下输出确认了多项信息，其中包括比特完美模式已明确启用（该模式的正确参数为：`dev.pcm.%d.bitperfect=1`、`dev.pcm.%d.play.vchans=0`），且当前处理的数据频率为 44098 MHz（译注：原文如此，据上下文及日志应为 44098 Hz）：
 
 ```sh
 dev.pcm.5.feedback_rate: 44098
@@ -488,7 +488,7 @@ FFmpeg 项目中的 [libavfilter](https://ffmpeg.org/ffmpeg-filters.html) 库提
 
 利用 FFmpeg 及其 libavfilter 库作为 MPD 播放器的图形均衡器，我们主要关注以下滤镜：[bass](https://ffmpeg.org/ffmpeg-filters.html#bass_002c-lowshelf)、[treble](https://ffmpeg.org/ffmpeg-filters.html#treble_002c-highshelf) 和 [anequalizer](https://ffmpeg.org/ffmpeg-filters.html#anequalizer)。这样不仅能在 FreeBSD 实现高品质的软件均衡器，也能在 Linux 中同样使用。此外，FFmpeg 滤镜还适合基于 MPD 的流媒体系统。
 
-启用滤镜时，需要在 MPD 配置文件 `musicpd.conf` 中添加一个新的 `filter {}` 区块，用于定义滤镜（或多个滤镜），并在 `audio_output {}` 区块中添加滤镜。同时确保 `mixer_type` 和 `replay_gain_handler` 参数设置正确，适合比特完美模式。系统配置方面保持之前 **配置 FreeBSD 与音频子系统** 中描述的方案。
+启用滤镜时，需要在 MPD 配置文件 `musicpd.conf` 中添加一个新的 `filter {}` 区块，用于定义滤镜（或多个滤镜），并在 `audio_output {}` 区块中添加滤镜。同时确保 `mixer_type` 和 `replay_gain_handler` 参数设置正确，适合比特完美模式。系统配置方面保持之前 **FreeBSD 与音频子系统配置** 中描述的方案。
 
 ### FFmpeg —— bass 与 treble 滤镜示例
 

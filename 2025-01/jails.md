@@ -141,8 +141,12 @@ sysrc jail_list+=${new}
 
 ## 扩展 Jail
 
-这只是有关关于如何快速启动 jail 的简单介绍。手册文档里有更多细节，包括如何 [管理资源限制](https://docs.freebsd.org/en/books/handbook/jails/#jail-resource-limits)（比如限制内存和 CPU）。如果你想进一步扩展，运行更多的 jail，你可能需要看看手册中列出的一些工具，或者参考 [社区的 Ansible 剧本](https://git.sr.ht/~dch/ansible-jails)。
+这只是关于如何快速启动 jail 的简单介绍。手册文档里有更多细节，包括如何 [管理资源限制](https://docs.freebsd.org/en/books/handbook/jails/#jail-resource-limits)（比如限制内存和 CPU）。如果你想进一步扩展，运行更多的 jail，你可能需要看看手册中列出的一些工具，或者参考 [社区的 Ansible 剧本](https://git.sr.ht/~dch/ansible-jails)。
 
 正如我们博客文章中常做的那样，我们把本文用到的一些资源放在了 [我们的 GitHub 仓库](https://github.com/FreeBSDFoundation/blog/tree/main/easy-jail-setup)，并制作了视频：
 
 <https://www.youtube.com/embed/vVpd34bWCJA>
+
+## 联系我们
+
+我们会定期发布新的技术主题文章和视频，因此请务必订阅 YouTube 频道，并在你喜欢的 RSS 阅读器中关注此订阅源。如果你希望通过电子邮件接收更新，也可以订阅我们的通讯。

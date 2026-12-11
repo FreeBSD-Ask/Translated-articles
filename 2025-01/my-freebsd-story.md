@@ -16,7 +16,7 @@
 
 这台设备只用来玩电子游戏。
 
-后来我拥有了 [AMIGA 600](https://en.wikipedia.org/wiki/Amiga_600) 电脑（或者说是父母为我买的），这次它不仅可以玩游戏，还能干其他事。*AMIGA* 对我影响最大，因为这是我第一次学习 *Amiga Workbench* 操作系统的书籍，并在 *Amiga Shell* 终端学习命令。我特别喜欢桌面上 *Ram Disk* 图标/目录的概念，它能让我透明地将任何东西放入系统内存。如今的桌面系统中仍然没有这个概念，我仍然记得看到 [Amiga Deathbed Vigil](http://www.amigahistory.plus.com/vigil.html) 电影时的那份落寞。
+后来我拥有了 [AMIGA 600](https://en.wikipedia.org/wiki/Amiga_600) 电脑（或者说是父母为我买的），这次它不仅可以玩游戏，还能干其他事。*AMIGA* 对我影响最大，因为这是我第一次学习 *Amiga Workbench* 操作系统的书籍，并在 *Amiga Shell* 终端学习命令。我特别喜欢桌面上 *Ram Disk* 图标/目录的概念，它能让我透明地将任何东西放入系统内存。我仍然怀念当今桌面系统上的这个概念，也仍然记得看到 [Amiga Deathbed Vigil](http://www.amigahistory.plus.com/vigil.html) 电影时的那份落寞。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2018/09/amiga-600.png?w=960)
 
@@ -42,7 +42,7 @@
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2018/09/gentoo-fly.png?w=960)
 
-当然，我选择了最硬核的版本——自建 Stage 1（编译器和工具链），当时这是个坏主意，因为在缓慢的单核机器上编译几乎耗时无穷……但经过若干小时，我终于安装好了 *Gentoo*。接下来我必须决定使用哪个桌面环境。当时我读到很多关于 *Fluxbox* 的好评，所以我尝试了它。这是一次非常奇特的体验（从零在 GUI 中创建一切），但也很愉快。这让我回想起 *AMIGA* 的时光……但 *Linux* 经常让事情变得复杂。越深入 *Gentoo Linux*，我越发现很多 *Gentoo* 特性都是基于 *FreeBSD* 的解决方案。*Gentoo Portage* 就是 *FreeBSD Ports* 的仿制品。而那个“中央”的 ·/etc/rc.conf· 系统配置文件概念也是从 *FreeBSD* 借鉴而来。所以我开始收集关于 *FreeBSD* 的信息。那个时候的 *FreeBSD* 网站或 *FreeBSD Ports* 网站（至今）显得有些过时，但这并没有让我气馁。
+当然，我选择了最硬核的版本——自建 Stage 1（编译器和工具链），当时这是个坏主意，因为在缓慢的单核机器上编译几乎耗时无穷……但经过若干小时，我终于安装好了 *Gentoo*。接下来我必须决定使用哪个桌面环境。当时我读到很多关于 *Fluxbox* 的好评，所以我尝试了它。这是一次非常奇特的体验（从零在 GUI 中创建一切），但也很愉快。这让我回想起 *AMIGA* 的时光……但 *Linux* 经常让事情变得复杂。越深入 *Gentoo Linux*，我越发现很多 *Gentoo* 特性都是基于 *FreeBSD* 的解决方案。*Gentoo Portage* 就是 *FreeBSD Ports* 的仿制品。而那个“中央”的 **/etc/rc.conf** 系统配置文件概念也是从 *FreeBSD* 借鉴而来。所以我开始收集关于 *FreeBSD* 的信息。那个时候的 *FreeBSD* 网站或 *FreeBSD Ports* 网站（至今）显得有些过时，但这并没有让我气馁。
 
 大约在 2005 年，我在电脑上安装了 *FreeBSD 5.4*。起步维艰，就像之前使用 *Gentoo* 时一样，但同样像 *Gentoo*，*FreeBSD* 项目提供了大量优秀的文档。*Gentoo* 的文档主要集中在各种 *Gentoo Wiki* 网站上，而 *FreeBSD* 项目提供了“官方”文档，如 *手册* 和 *FAQ*。我还记得在现已不存在的 *BSDForums.org* 网站上提的第一个问题——例如其中一个最早的问题是如何在普通终端中滚动输出。现在我知道需要按 Scroll Lock 键，但对我来说那完全是新鲜事物。
 

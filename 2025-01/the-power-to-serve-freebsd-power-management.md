@@ -45,7 +45,7 @@ FreeBSD 在电源管理领域有许多机制：
 
 ### 电池
 
-要获取电池信息，你可以使用工具 **acpiconf(8)**。以下是 **acpiconf(8)** 在我的主电池（ThinkPad T420s 笔记本）接通电源源时的输出。
+要获取电池信息，你可以使用工具 **acpiconf(8)**。以下是 **acpiconf(8)** 在我的主电池（ThinkPad T420s 笔记本）接通电源时的输出。
 
 ```sh
 % acpiconf -i 0
@@ -68,7 +68,7 @@ Present rate:           0 mW
 Present voltage:        12495 mV
 ```
 
-……在接入电源适配器后：
+……在拔掉电源后：
 
 ```sh
 % acpiconf -i 0
@@ -116,7 +116,7 @@ Present rate:           0 mW
 Present voltage:        12082 mV
 ```
 
-……在接入电源适配器后：
+……在拔掉电源后：
 
 
 ```sh
@@ -1082,5 +1082,15 @@ esac
 ```
 
 遗憾的是，我目前没有搭载 Intel Speed Shift CPU 的笔记本，所以不确定为前两个线程分别设置 **0** 和 **50** 是否最佳。也许将所有线程都设为 **100** 以节省更多电力会更好。当我将来拥有这样的笔记本时，会再做更新 🙂
+
+## 更新 5 – Intel CPU 功耗包络
+
+看来管理 CPU 速度和电源管理的方式实在太少，于是 Intel 又推出了另一种……它叫 Intel RAPL。
+
+幸运的是，FreeBSD 驱动位于 https://github.com/spagu/intel_rapl 这个 Microslop GitHub 仓库。
+
+我没有需要这套玩意儿的笔记本——所以如果你运气不如我——请按照那个 Microslop GitHub 页面上的说明操作。
+
+保重，vermaden
 
 

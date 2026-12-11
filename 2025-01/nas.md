@@ -1,7 +1,7 @@
 # FreeBSD 爱好者团结起来支持新兴项目 zVault——社区分支继 TrueNAS CORE 之后继续发展
 
 - 原文：[FreeBSD fans rally round zVault upstart](https://www.theregister.com/2025/05/12/second_preview_zvault/)
-- 作者：iconLiam Proven
+- 作者：Liam Proven
 - 2025 年 5 月 12 日
 
 TrueNAS 依然活跃健康，但 iXsystems 已将重点转向基于 Linux 的 SCALE 版本。对于仍然坚持使用 CORE 的 FreeBSD 忠实用户来说，新的竞争者正在崛起：zVault。

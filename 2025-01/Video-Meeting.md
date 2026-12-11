@@ -78,7 +78,7 @@ FreeBSD 的软件包非常易用，并包含了预构建好的 Galene 包。我�
 
 ## 添加有效的 SSL 证书
 
-虽然我们没有将其加入 [Ansible playbook](https://github.com/FreeBSDFoundation/blog/tree/main/how-to-install-and-configure-the-galene-video-meeting-server-on-freebsd)，但添加一份来自 `letsencrypt.org` 的有效 SSL 证书相对简单。简要步骤如下：
+虽然我们没有将其加入 [Ansible playbook](https://github.com/FreeBSDFoundation/blog/tree/main/how-to-install-and-configure-the-galene-video-meeting-server-on-freebsd)，但添加一份来自 `letsencrypt.org` 的有效 SSL 证书相对简单。这部分就留给亲爱的读者作为练习了。简要步骤如下：
 
 ```sh
 pkg install py311-certbot
@@ -91,7 +91,7 @@ service galene restart
 
 ## Galene 启动配置
 
-Galene 包在安装二进制文件的同时也安装了启动脚本，位于 `/usr/local/etc/rc.d`。要让 Galene 随系统启动，在 `/etc/rc.conf` 中加入以下内容：
+Galene 包在安装二进制文件的同时也安装了启动脚本，位于 `/usr/local/etc/rc.d`。要让 Galene 随系统启动，可使用 `service` 向 `/etc/rc.conf` 写入以下内容：
 
 ```sh
 # service galene enable

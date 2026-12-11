@@ -29,7 +29,7 @@
   (BE) # pkg upgrade                            # 使用 pkg(8) 升级所有软件包
   (BE) # freebsd-update install                 # 移除旧的库和文件
   (BE) # exit                                   # 退出 chroot(8) 环境
-(host) # umount -f /var/tmp/BE-13/dev           # 卸载该 BE 中的 devfs(8)
+(host) # umount /var/tmp/BE-13/dev              # 卸载该 BE 中的 devfs(8)
 (host) # beadm activate 13                      # 激活新的 '13' BE
        Activated successfully
 ```
@@ -50,7 +50,7 @@
        /mnt/efi/boot
        /mnt/efi/boot/bootx64.efi                      # 更新 bootx64.efi 文件
 (host) # cp /boot/boot1.efi /mnt/efi/boot/bootx64.efi # 从 /boot/boot1.efi 文件复制
-(host) # umount -f /mnt                               # 卸载 /mnt 文件系统
+(host) # umount /mnt                                  # 卸载 /mnt 文件系统
 ```
 
 有小概率你无法挂载 **efi** 分区。即使使用 **fsck(8)** 也无法解决此问题。
@@ -80,7 +80,7 @@
 (host) # mount_msdosfs /dev/ada0p1 /mnt                # 挂载到 /mnt 下
 (host) # mkdir -p /mnt/efi/boot                        # 创建所需目录
 (host) # cp /boot/loader.efi /mnt/efi/boot/bootx64.efi # 从 /boot/loader.efi 复制文件
-(host) # umount -f /mnt                                # 卸载 /mnt 文件系统
+(host) # umount /mnt                                   # 卸载 /mnt 文件系统
 ```
 
 现在你应该已经有了新的“可用” **efi** 分区。

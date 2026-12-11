@@ -95,7 +95,7 @@ BIOS/UEFI 界面显示两个 *Enclosures*，实际上是两块 Broadcom SAS3008 
 
 ## FreeBSD 系统
 
-我选择了最新的 FreeBSD 12.0-RELEASE 来进行安装。安装过程多“默认”，系统盘使用两块 SSD 做 ZFS 镜像，没有特别配置。
+我选择了最新的 FreeBSD 12.0-RELEASE 来进行安装。这是非常“默认”的安装方式，系统盘使用两块 SSD 做 ZFS 镜像，没有特别配置。
 
 ![logo-freebsd.jpg](https://vermaden.wordpress.com/wp-content/uploads/2019/06/logo-freebsd.jpg?w=960)
 
@@ -259,7 +259,7 @@ DISKS  CONTENT
 (ATA TOSHIBA MG07ACA1 0101)        at scbus4 target 125 lun 0 (da3,pass4)
 ```
 
-有人可能会问，当硬盘出现故障时如何识别是哪一块……这时 FreeBSD 的 **<sesutil(8)>** 命令就非常有用了。
+有人可能会问，当硬盘出现故障时如何识别是哪一块……这时 FreeBSD 的 **sesutil(8)** 命令就非常有用了。
 
 ```sh
 # sesutil locate all off
@@ -997,9 +997,9 @@ blogbench -d .  299.08s user 5415.04s system 1900% cpu 5:00.68 total
 
 压缩效果不大，但确实有一定帮助。
 
-为了对比，我们将在系统 ZFS 池上运行相同的测试——两个 Intel SSD DC S3500 240 GB 镜像驱动，其性能如下：
+为了对比，我们将在系统 ZFS 池上运行相同的测试——该池由两块 Intel SSD DC S3500 240 GB 硬盘组成镜像，其性能如下：
 
-**Intel SSD DC S3500 240 GB 驱动特性：**
+**Intel SSD DC S3500 240 GB 硬盘特性：**
 
 - 顺序读取（最大）**500 MB/s**
 - 顺序写入（最大）**260 MB/s**

@@ -70,7 +70,17 @@ wg genpsk > iphone_preshared.key
 创建服务器配置：
 
 ```
-https://herrbischoff.com/2023/04/freebsd-how-to-set-up-a-simple-and-actually-working-wireguard-server/#:~:text=%23%20/usr/local/etc/wireguard/wg0.conf%0A%0A%5BInterface%5D%0AAddress%20%3D%2010.10.10.1/32%20%23%20address%20the%20server%20will%20bind%20to%0AListenPort%20%3D%2051820%0APrivateKey%20%3D%20your%2Dprivate%2Dserver%2Dkey%2Dhere%0A%0A%5BPeer%5D%0AAllowedIPs%20%3D%2010.10.10.2/32%0APreSharedKey%20%3D%20your%2Dpreshared%2Dclient%2Dkey%0APublicKey%20%3D%20your%2Dpublic%2Dclient%2Dkey
+# /usr/local/etc/wireguard/wg0.conf
+
+[Interface]
+Address = 10.10.10.1/32 # address the server will bind to
+ListenPort = 51820
+PrivateKey = your-private-server-key-here
+
+[Peer]
+AllowedIPs = 10.10.10.2/32
+PreSharedKey = your-preshared-client-key
+PublicKey = your-public-client-key
 ```
 
 创建客户端配置：
@@ -99,7 +109,7 @@ PersistentKeepalive = 30
 qrencode -t ansi < wg_iphone.conf
 ```
 
-开启 Wireguard 服务：
+启动 Wireguard 服务：
 
 ```
 service wireguard start

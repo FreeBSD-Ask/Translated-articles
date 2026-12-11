@@ -2,7 +2,7 @@
 
 - 原文：[Realtek RTL8188CUS – USB 802.11n WiFi Review](https://vermaden.wordpress.com/2020/10/30/realtek-usb-wifi-review/)
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
-- 发布时间：2020/11/18
+- 发布时间：2020/10/30
 
 在新款笔记本上使用 FreeBSD 时，有时你会发现自带的 WiFi 芯片不受支持……或者在 RELEASE 版本中尚未支持，而支持仅存在于你不想使用的开发版本 CURRENT 中。
 

@@ -1,10 +1,10 @@
 # 认识 2023 年夏季滑铁卢大学合作学生：Naman Sood
 
 - 原文链接：[Meet The Summer 2023 University of Waterloo Co-Op Student: Naman Sood](https://freebsdfoundation.org/blog/meet-the-summer-2023-university-of-waterloo-co-op-student-naman-sood/)
-- 发布日期：2023.9.7
+- 发布日期：2023-9-7
 - 译者：ykla & ChatGPT
 
-FreeBSD 基金会继续与滑铁卢大学合作项目成功合作。自 2017 年以来，我们已经招募了 15 名实习生，其中一些人已经回来做过多次实习。我们还有两名实习生成为了正式的贡献者，许多人继续为项目做出贡献。今年夏季合作学生生是 Naman Sood，我们坐下来与他聊了聊，了解他以及他选择为 FreeBSD 工作的原因。
+FreeBSD 基金会继续与滑铁卢大学合作项目成功合作。自 2017 年以来，我们已经招募了 15 名实习生，其中一些人已经回来做过多次实习。我们还有两名实习生成为了正式的贡献者，许多人继续为项目做出贡献。今年夏季合作学生是 Naman Sood，我们坐下来与他聊了聊，了解他以及他选择为 FreeBSD 工作的原因。
 
 **姓名：** Naman Sood
 

@@ -138,7 +138,7 @@ nameserver 1.1.1.1
 nameserver 1.1.1.1
 ```
 
-现在我们将把软件包源从 **'quarterly'** 切换到 **'latest'**。
+现在我们将把软件包源从 **“quarterly”** 切换到 **“latest”**。
 
 ```sh
 host # for I in 1 2; do sed -i '' s/quarterly/latest/g /jail/rabbit${I}/etc/pkg/FreeBSD.conf; done
@@ -148,9 +148,9 @@ host # for I in 1 2; do grep latest /jail/rabbit${I}/etc/pkg/FreeBSD.conf; done
   url: "pkg+http://pkg.FreeBSD.org/${ABI}/latest",
 ```
 
-## 安装 RabbitMQ 安装
+## 安装 RabbitMQ
 
-现在我们可以安装包 RabbitMQ 了。
+现在我们可以安装 RabbitMQ 包了。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} env ASSUME_ALWAYS_YES=yes pkg install -y rabbitmq; echo; done
@@ -230,7 +230,7 @@ host # cat /jail/rabbit?/etc/hosts | grep 192.168.43 | sort -n | uniq -c
 2 192.168.43.102 rabbit2
 ```
 
-由于我们已经安装了包 RabbitMQ，现在需要启用并启动它。
+由于已经安装了 RabbitMQ 包，现在需要启用并启动它。
 
 ```sh
 host # jexec rabbit1 /usr/local/etc/rc.d/rabbitmq rcvar
@@ -325,7 +325,7 @@ started 3 plugins.
 
 现在我们已经在每个 RabbitMQ FreeBSD Jail 中启用了 Web 界面插件。
 
-大写的 ‘**E**’ 表示这是我们主动启用的插件，而小写的 ‘**e**’ 表示该插件仅作为其他我们请求启用的插件的依赖而被启用。
+大写的 “**E**” 表示这是我们主动启用的插件，而小写的 “**e**” 表示该插件仅作为其他我们请求启用的插件的“依赖”而被启用。
 
 ```sh
 rabbit1 # rabbitmq-plugins list

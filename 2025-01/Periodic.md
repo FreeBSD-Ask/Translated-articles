@@ -47,7 +47,7 @@ monthly_output=/var/log/monthly.log
 
 ## 添加自定义 periodic 脚本
 
-下面的自定义脚本用于检查系统中所有 ZFS 池的容量是否达到 80%。如果达到阈值，会输出当前容量和对应的池名称：
+下面的自定义脚本用于检查系统中所有 ZFS 池的容量是否达到 80%。如果达到阈值，它会输出一条警告信息，给出超过阈值的当前容量数值及对应的池名称：
 
 ```sh
 #!/bin/sh
@@ -92,15 +92,15 @@ zfs_pool_usage_enable="YES"
 zfs_pool_usage_threshold="75"
 ```
 
-如果没有 `zfs_pool_usage_threshold` 这行，脚本会使用默认值 80%。`daily_show_success` 用于在日志文件中查看脚本输出。如果在测试中将其设为 `NO`，你将看不到日志输出，而手动执行脚本则正常。
+如果没有 `zfs_pool_usage_threshold` 这行，脚本会使用默认值 80%。`daily_show_success` 用于在日志文件中查看脚本输出。如果在测试中将其设为 `NO`，你将看不到任何日志输出，而手动执行脚本则一切正常——这会让人大伤脑筋。
 
 要测试脚本，以 root 权限运行：
 
-```ini
+```sh
 periodic daily
 ```
 
-该命令会遍历每个 daily 脚本以确定哪些需要运行。完成后，你会在 `/var/log/daily.log` 文件末尾看到新的输出行。
+该命令会遍历每个 daily 脚本以确定哪些需要运行（因为我们在配置中要求它这样做）。这可能需要一段时间。完成后，你会在 `/var/log/daily.log` 文件末尾看到新的输出行。
 
 示例输出：
 

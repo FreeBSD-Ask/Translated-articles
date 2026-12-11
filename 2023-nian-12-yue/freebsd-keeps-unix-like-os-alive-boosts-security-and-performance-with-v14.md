@@ -1,4 +1,4 @@
-# FreeBSD v14：恪守类 Unix 操作系统传统，提升安全性与性能
+# FreeBSD v14：延续类 Unix 操作系统，提升安全性与性能
 
 - 原文链接：<https://www.sdxcentral.com/articles/analysis/freebsd-keeps-unix-like-os-alive-boosts-security-and-performance-with-v14/2023/11/>
 - 作者：Sean Michael Kerner
@@ -48,7 +48,7 @@ Juniper 的 Junos 网络操作系统基于 FreeBSD。Maste 指出，商业友好
 
 “因此，我们看到很多 FreeBSD 作为专门用途的安全、网络和工业控制设备的基础；SaaS 解决方案；以及平台，”他说。
 
-Maste 还指出，FreeBSD 支持几个领先的支付处理网络，包括 DeepStack（现为加利福尼亚银行的一部分），Modirum 等。企业级存储是 FreeBSD 受欢迎的另一个市场，有助于支持 Avere Systems（现为 Microsoft 的一部分），EMC Isilon 和 NetApp 的解决方案。
+Maste 还指出，FreeBSD 支持几个领先的支付处理网络，包括 DeepStack（现为 Banc of California 的一部分），Modirum 等。企业级存储是 FreeBSD 受欢迎的另一个市场，有助于支持 Avere Systems（现为 Microsoft 的一部分），EMC Isilon 和 NetApp 的解决方案。
 
 展望未来，Maste 表示，FreeBSD 核心团队正在开始规划过程，以确定社区的发展重点。FreeBSD 基金会是一个独立的实体，但这些重点将有助于指导基金会的软件开发工作。
 

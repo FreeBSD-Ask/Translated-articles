@@ -1,4 +1,4 @@
-# 2023 年全球开放大会报告
+# All Things Open 2023 大会报告
 
 - 原文链接：<https://freebsdfoundation.org/blog/all-things-open-2023-conference-report/>
 - 作者：Drew Gurkowski
