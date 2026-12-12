@@ -196,11 +196,11 @@ OpenZFS 尤为适合大规模和高要求的应用程序，如虚拟化和容器
 
 ### 为 64 位 RISC-V 架构提供支持的项目
 
-**联系人：** [Mitchell Horne](mhorne@FreeBSD.org)
+**联系人：** [Mitchell Horne](mailto:mhorne@FreeBSD.org)
 
-**联系人：** [Ruslan Bukin](br@FreeBSD.org)
+**联系人：** [Ruslan Bukin](mailto:br@FreeBSD.org)
 
-**联系人：** [Jari Sihvola](jsihv@gmx.com)
+**联系人：** [Jari Sihvola](mailto:jsihv@gmx.com)
 
 FreeBSD/RISC-V 项目旨在为 [RISC-V 指令集架构](https://riscv.org/) 提供 FreeBSD 的支持。
 
@@ -212,7 +212,7 @@ FreeBSD/RISC-V 项目旨在为 [RISC-V 指令集架构](https://riscv.org/) 提�
 
 ### 为盲人、低视力和色盲用户提供子系统的项目
 
-**联系人：** [Joe Mingrone](jrm@freebsdfoundation.org)
+**联系人：** [Joe Mingrone](mailto:jrm@freebsdfoundation.org)
 
 该项目是为盲人、低视力和色盲用户提供“视觉辅助子系统”的开端。新功能将包括盲文刷新显示框架、虚拟终端控制台的通信通道、语音合成器、高对比度 TUI 工具和一本文档化 FreeBSD 上可用辅助技术的辅助技术书籍。
 
@@ -343,7 +343,7 @@ Cloud-init 现已成为在云中设置服务器的标准。在过去一年半的
 
 对 FreeBSD 虚拟机监视器的各种改进
 
-**联系人：** [Chris Moerz](freebsd@ny-central.org)
+**联系人：** [Chris Moerz](mailto:freebsd@ny-central.org)
 
 ### I/O 性能测量
 
