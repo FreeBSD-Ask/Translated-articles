@@ -1,4 +1,4 @@
-# 敬请留意：2023 年 11 月 FreeBSD 供应商峰会
+# 留意日期：2023 年 11 月的自由软件组织厂商峰会
 
 - 原文链接：<https://freebsdfoundation.org/blog/save-the-date-november-2023-freebsd-vendor-summit/>
 - 译者：ykla & ChatGPT

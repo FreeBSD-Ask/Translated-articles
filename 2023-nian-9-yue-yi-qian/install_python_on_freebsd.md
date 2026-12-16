@@ -1,4 +1,4 @@
-# 我如何在 FreeBSD 上安装 Python，并把它准备好跟着在线教程操作
+# 如何在 FreeBSD 上安装 Python
 
 - 原文链接：<https://github.com/possnfiffer/bsd-pw/blob/gh-pages/docs/Install_Python_on_Freebsd.md>
 - 作者：Roller Angel

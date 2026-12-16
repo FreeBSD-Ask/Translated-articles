@@ -1,4 +1,4 @@
-# 为什么选择 FreeBSD？Metify 展示迁移到 FreeBSD 如何增强两款新产品
+# 为什么选择 FreeBSD？Metify 展示迁移到 FreeBSD 如何对两个新产品进行增强
 
 - 原文链接：<https://freebsdfoundation.org/blog/why-freebsd-metify-to-showcase-how-moving-to-freebsd-enhanced-two-new-products/>
 - 译者：Canvis-Me & ChatGPT
