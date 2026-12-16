@@ -5,24 +5,24 @@
 - 发布时间：2023 年 8 月 1 日
 - 译者：basebit
 
-两年前，我写了一篇名为 ["VoidLinux in FreeBSD Jail; with init"](https://weblog.antranigv.am/posts/2021/08/2021-08-21-00-37/) 的博文，在文中我们在一个 FreeBSD Jail 环境里安装并“启动”了 VoidLinux。我认为现在是时候对那篇博文进行修订了。
+两年前，我写了一篇博文[“VoidLinux in FreeBSD Jail; with init”](https://weblog.antranigv.am/posts/2021/08/2021-08-21-00-37/)，文章里我们在 FreeBSD Jail 中安装并“启动”了 VoidLinux。我觉得该把那篇文章修订一下了。
 
-这次，我们将使用 [Devuan GNU+Linux](https://www.devuan.org/) 以及用 [OpenRC](https://wiki.gentoo.org/wiki/Project:OpenRC) 来启动系统，并在 Linux Jail 中放置一些本地的 FreeBSD 二进制程序。
+这次我们改用 [Devuan GNU+Linux](https://www.devuan.org/)，用 [OpenRC](https://wiki.gentoo.org/wiki/Project:OpenRC) 启动系统，并在 Linux Jail 里放一些 FreeBSD 原生二进制程序。
 
-以下是我这次运行的操作系统版本：
+以下是我目前使用的环境：
 
 ```
 root@srv0:~ # uname -v
 FreeBSD 13.2-RELEASE releng/13.2-n254617-525ecfdad597 GENERIC
 ```
 
-为了引导启动 Devuan 系统，我们需要使用一个叫 [debootstrap](https://wiki.debian.org/Debootstrap) 的软件，确切地说，是 [Devuan Chimaera 版本的 debootstrap 工具](https://pkginfo.devuan.org/cgi-bin/package-query.html?c=package&q=debootstrap=1.0.123+devuan3) 。我们可以从 ports/packages 中安装 `debootstrap`，然后再进行其余的修改。
+要引导 Devuan 系统，需要用到 [debootstrap](https://wiki.debian.org/Debootstrap)，确切地说，是 [Devuan Chimaera 自带的 debootstrap 工具](https://pkginfo.devuan.org/cgi-bin/package-query.html?c=package&q=debootstrap=1.0.123+devuan3)。先从 ports/packages 安装 `debootstrap`，再改动其余部分。
 
 ```
 pkg install -y debootstrap
 ```
 
-现在我们需要获取 Devuan 的 `debootstrap` 工具，并将其解压缩，将一些文件放入我们的 `debootstrap` 中，并设置一些符号链接。
+现在获取 Devuan 的 `debootstrap`，解压，把一些文件放进我们的 `debootstrap` 里，再设置几个符号链接。
 
 ```
 # 路径可能会随着时间变化，请访问 https://pkginfo.devuan.org/ 获取确切的链接。
@@ -42,7 +42,7 @@ tar xf data.tar.gz
 cp usr/share/debootstrap/scripts/ceres usr/share/debootstrap/scripts/chimaera /usr/local/share/debootstrap/scripts/
 ```
 
-现在我们可以引导启动我们的系统了。我将使用 ZFS 文件系统，但这也可以在不使用 ZFS 文件系统的情况下完成。
+现在可以引导系统了。我会用 ZFS 文件系统，不过不用 ZFS 也能做。
 
 请记住，我的 Jail 路径将是 `/usr/local/jails/devuan0` ，请根据需要修改此路径。🙂
 
@@ -63,7 +63,7 @@ W: Failure while configuring required packages.
 W: See /usr/local/jails/devuan0/debootstrap/debootstrap.log for details (possibly the package package is at fault)
 ```
 
-不要慌张！这没事儿。🙂 我们只需要进入 chroot 环境，手动修复这个问题，并安装 OpenRC 程序。
+不要慌张！没关系。🙂 我们只要 chroot 进去，手动修好这个问题，再安装 OpenRC 就行。
 
 ```
 chroot /usr/local/jails/devuan0 /bin/bash
@@ -82,7 +82,7 @@ apt update
 apt install openrc
 ```
 
-我们几乎已经准备好了所有东西。我们只需要创建一个 password 数据库文件，供 jail(8) 命令在内部使用。
+万事俱备，只差一个 password 数据库文件，供 jail(8) 命令内部使用。
 
 ```
 cd /usr/local/jails/devuan0/etc/
@@ -100,7 +100,7 @@ cp passwd- passwd
 cp -a /rescue /usr/local/jails/devuan0/native
 ```
 
-现在我们还需要一个 Jail 配置文件，我们可以将其放在 `/etc/jail.conf.d/devuan0.conf` 中。（假设你的网络配置类似于 [“VNET Jail HowTo Part 2: Networking”](https://weblog.antranigv.am/posts/2021/04/2021-04-20-07-02/)）
+现在还需要 Jail 配置文件，可以放在 `/etc/jail.conf.d/devuan0.conf`。（假设你的网络配置与 [“VNET Jail HowTo Part 2: Networking”](https://weblog.antranigv.am/posts/2021/04/2021-04-20-07-02/) 类似）
 
 ```
 # vim: set syntax=sh:
@@ -147,7 +147,7 @@ devuan0 {
 }
 ```
 
-正如你所猜到的，我们还需要一个 fstab 文件，应该放在 `/etc/jail.conf.d/devuan0.fstab` 中。
+如你所料，我们还需要一个 fstab 文件，它要放在 `/etc/jail.conf.d/devuan0.fstab`。
 
 ```
 devfs       /usr/local/jails/devuan0/dev      devfs     rw                   0 0
@@ -172,7 +172,7 @@ kldload netlink
 jail -c -f /etc/jail.conf.d/devuan0.conf
 ```
 
-它正在运行吗？
+它跑起来了吗？
 
 ```
 # jls -N
@@ -181,9 +181,9 @@ JID             IP Address      Hostname                      Path
 devuan0                         devuan0.bsd.am                /usr/local/jails/devuan0
 ```
 
-是的，它已经在运行了！
+是的，已经跑起来了！
 
-现在我们可以使用 `jexec` 进入其中并运行一些命令！
+现在可以用 `jexec` 进去跑点命令了！
 
 ```
 root@srv0:~ # jexec -l devuan0 /bin/bash
@@ -191,7 +191,7 @@ root@devuan0:~# uname -a
 Linux devuan0.bsd.am 4.4.0 FreeBSD 13.2-RELEASE releng/13.2-n254617-525ecfdad597 GENERIC x86_64 GNU/Linux
 ```
 
-进程树看起来也很整洁！
+进程树也很清爽！
 
 ```
 root@devuan0:~# ps f
@@ -202,7 +202,7 @@ root@devuan0:~# ps f
 41190 ?        Ss     0:00 /usr/sbin/rsyslogd
 ```
 
-让我们进行一些网络设置吧！设置网络并安装 OpenSSH。（假设你的网络配置类似于 [“VNET Jail HowTo Part 2: Networking”](https://weblog.antranigv.am/posts/2021/04/2021-04-20-07-02/)）
+来弄弄网络吧！配置好网络并安装 OpenSSH。（假设你的网络配置与 [“VNET Jail HowTo Part 2: Networking”](https://weblog.antranigv.am/posts/2021/04/2021-04-20-07-02/) 类似）
 
 ```
 # 设置网卡
@@ -230,7 +230,7 @@ PING  (37.252.73.34) 56(84) bytes of data.
 rtt min/avg/max/mdev = 2.603/2.603/2.603/0.000 ms
 ```
 
-为了使网络配置持久化，我们可以使用 `rc.local` 文件，在 OpenRC 启动时该文件会被执行。
+为了让网络配置在重启后仍然有效，可以用 `rc.local`，OpenRC 启动时会执行它。
 
 ```
 chmod +x /etc/rc.local
@@ -239,11 +239,11 @@ echo '/native/ifconfig epair0b inet 10.0.0.10/24 up' >> /etc/rc.local
 echo '/native/route add default 10.0.0.1' >> /etc/rc.local
 ```
 
-你知道这意味着什么吗？这意味着你现在可以在 Linux 上使用正确的 ZFS、DTrace 和 pf 防火墙了。恭喜你，现在你拥有了一片净土。
+你知道这意味着什么吗？这意味着你现在可以在 Linux 上用上正宗的 ZFS、DTrace 和 pf 防火墙了。恭喜你，现在你拥有一片净土。
 
-就是这样了，朋友们……
+就这些了，朋友们……
 
-PS：我想感谢我的导师 [norayr](http://norayr.am/) ，是他向我展示了如何手动启动/停止 OpenRC，还要感谢 [#devuan](https://www.devuan.org/os/community) 社区里那些了不起的人们，感谢他们的帮助。
+PS：感谢我的导师 [norayr](http://norayr.am/) 演示了如何手动启动/停止 OpenRC，也感谢 [#devuan](https://www.devuan.org/os/community) 社区的热心人们提供的帮助。
 
 ---
 

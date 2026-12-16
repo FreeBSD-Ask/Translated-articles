@@ -6,9 +6,9 @@
 - 校对整理：ykla
 
 
-## 目前，我正在努力将其转化为 `Ansible Playbook =D` ，我也刚刚从 mwl.io 订购了 *FreeBSD Mastery Jails* 一书，这将是非常有用的
+## 目前我正在把它改写成 `Ansible Playbook =D`，还刚从 mwl.io 订购了 *FreeBSD Mastery Jails* 一书，这本书会很有用
 
-### 在我的实验室里，我使用 OPNSense 防火墙，它也是我的 DHCP 服务器，默认网关设置为 172.16.28.1，它还充当我的 DNS。下面我们将使用 `zroot` 作为 zpool 的名称
+### 在我的实验环境里，我用的是 OPNSense 防火墙；它同时也是我的 DHCP 服务器（默认网关为 172.16.28.1），还充当我的 DNS。下面我们用 `zroot` 作为 zpool 的名称
 
 
 在主机上执行：
@@ -27,7 +27,7 @@ security.jail.allow_raw_sockets=1
 security.jail.chflags_allowed=1
 ```
 
-执行以下内容：
+执行以下命令：
 
 ```
 sysctl security.jail.allow_raw_sockets=1
@@ -48,7 +48,7 @@ vi /boot/loader.conf
 kern.racct.enable=1
 ```
 
-运行以下内容：
+运行以下命令：
 
 ```
 zfs create -o mountpoint=/jail zroot/jail
@@ -83,7 +83,7 @@ ansible0 {
 }
 ```
 
-运行以下内容：
+运行以下命令：
 
 ```
 sysrc jail_enable=YES
@@ -99,7 +99,7 @@ vi /etc/resolv.conf
 nameserver 172.16.28.1
 ```
 
-执行以下内容：
+执行以下命令：
 
 ```
 ping -c 3 bsd.pw
@@ -159,7 +159,7 @@ vi hosts
 127.0.0.1 ansible_python_interpreter=/usr/local/bin/python3.7 ansible_connection=local
 ```
 
-运行以下内容：
+运行以下命令：
 
 ```
 pipenv install ansible
@@ -168,7 +168,7 @@ ansible local -i hosts -m setup
 ansible local -i hosts -m pkgng -a "name=git-lite state=present" -bK
 ```
 
-奇怪的是......上面的操作在我的 jail 机器里失败了，但当我在真实的硬件设置上设置同样的东西时，它可以正常工作并添加软件包...... jail 得到一个错误，说“Could not update catalogue”（无法更新目录）。
+奇怪的是……上面这些在我的 jail 里会失败，但在真实硬件上做同样的设置却一切正常，还能装好软件包……jail 则会报错，提示“Could not update catalogue”。
 
 我应该把我的 jail 设置成 Ansible 的 target：
 
@@ -179,13 +179,13 @@ service sshd start
 vi /etc/ssh/sshd_config
 ```
 
-将 ListenAddress 改为 jaill 的 IP。同时在文件末尾添加一个新行，显示以下配置：
+将 ListenAddress 改为 jail 的 IP。同时在文件末尾添加一个新行，写入以下配置：
 
 ```
 AllowUsers ansible
 ```
 
-执行以下内容：
+执行以下命令：
 
 ```
 service sshd restart
@@ -194,7 +194,7 @@ mkdir .ssh
 vi .ssh/authorized_keys
 ```
 
-`authorized_keys` 应该包括 `cat ansible.pub` 的输出（不管你给你的 ssh 密钥对起什么名字）在它自己的一行中。
+`authorized_keys` 里应当单独一行写入 `cat ansible.pub` 的输出（你的 ssh 密钥对叫什么名字都行）。
 
 从这里开始，我就在我的普通 FreeBSD 笔记本上执行命令：
 
@@ -212,7 +212,7 @@ remote_user = ansible
 
 不需要一直输入 `-i hosts`。
 
-回到 jail 中（我们可能不再需要把 `ansible` 放在 `wheel` 组中......这需要考虑。）
+回到 jail（也许不必再把 `ansible` 放在 `wheel` 组里了……这一点值得考虑）
 
 ```
 pw groupadd sudo
@@ -226,9 +226,9 @@ visudo
 %sudo ALL=(ALL) NOPASSWD: ALL
 ```
 
-不需要一直输入  `-K` 和 sudo 密码，只需使用按键即可。
+不必再反复输入 `-K` 和 sudo 密码，直接用密钥即可。
 
-我在我的主机上添加了一个 `[jails]` 部分，其中有 jail 的 IP，像以下这样：
+我在 hosts 里加了一个 `[jails]` 段，写上 jail 的 IP，如下：
 
 ```
 [jails]
@@ -238,7 +238,7 @@ visudo
 ansible_python_interpreter=/usr/local/bin/python3.7
 ```
 
-现在我可以成为 sudo，而不必输入密码了：
+现在我可以切到 sudo，而不必再输入密码了：
 
 ```
 ansible jails -m package -a "name=git-lite state=present" -b

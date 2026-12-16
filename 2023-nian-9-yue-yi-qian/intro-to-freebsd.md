@@ -2,62 +2,62 @@
 
 ## 必要条件
 
-- VirtualBox（5+ 是我们使用的版本，但任何版本都应该可以。（在 2020 年使用 6.1 版，仍然可以正常工作）此程序适用于大多数电脑，请确保在你的电脑 BIOS 中启用 VT-x）
-- 有网络接入
+- VirtualBox（我们用的是 5+，不过任何版本应该都行。2020 年用的是 6.1 版，现在仍然正常。这个程序适用于大多数电脑；请务必在电脑 BIOS 中启用 VT-x）
+- 能访问互联网
 
 ## 研讨会
 
 ### 上午
 
-首先，我们可以简单地说：
+我们先从简单的步骤开始：
 
-- 在工作电脑上访问 [FreeBSD.org](https://FreeBSD.org)
-- 在小恶魔的 logo 旁边寻找 `Download FreeBSD` 这个大按钮。
-- 进入下载页面后，点击 Installer 镜像下的 `amd64`。
+- 在一台可用的电脑上访问 [FreeBSD.org](https://FreeBSD.org)
+- 在酷酷的小恶魔标志旁边寻找 `Download FreeBSD` 这个大按钮。
+- 进入下载页面后，在 `Installer Images` 列表中挑选合适的镜像，我们选 `amd64`。
 - 接下来，在列表中点击 `FreeBSD-13.1-RELEASE-amd64-disc1.iso` 这个镜像文件。
-  - 因为它是最新版的 FreeBSD
+  - 因为这是 FreeBSD 最新的 RELEASE 版本
 
-我强烈建议你关注 `CHECKSUM.SHA512-FreeBSD-13.1-RELEASE-amd64` 这个文件，并在你下载完文件后自己进行 SHA512 校验，看它们是否匹配。只有这样，你才能知道你下载的文件是否能正常工作 . 安装镜像文件下载完成后，就可以用虚拟机来启动了。
+我强烈建议你也留意 `CHECKSUM.SHA512-FreeBSD-13.1-RELEASE-amd64` 这个文件，下载完成后自己核对 SHA512 校验和，看两者是否一致。这样就能确认下载没有问题。安装镜像下载完成后，就可以用它启动虚拟机了。
 
 ### 如果你不想或者不能使用 VirtualBox，那么你可以用 [Vultr](https://www.vultr.com/?ref=9386224) 或者 [Digital Ocean](https://m.do.co/c/42ca15dcb41e)
 
-在 VirtualBox 中，单击“新建”按钮启动向导，该向导将引导你创建虚拟机。需要注意的重要选项如下：
+在 VirtualBox 中，单击“新建”按钮启动向导，跟着向导创建虚拟机。需要留意的选项如下：
 
 - 操作系统类型为 `FreeBSD 64 bit`,
-- 以及用于虚拟机的内存大小。使用大于 512MB 的内存，小于这个数值会使 virtualbox 向导“滑块”变红。将你的“滑块”保持在绿色中，你就可以为虚拟机提供足够的内存。
-- 接受其它的默认设置。
+- 以及分配给虚拟机的内存大小。请取大于 512MB、又不至于让 VirtualBox 向导“滑块”变红的数值。让“滑块”保持在绿色区域，给虚拟机足够的内存即可。
+- 接受其他默认设置。
 
 向导完成后，即可启动虚拟机。此时将出现另一个向导，要求你将 VirtualBox 指向新虚拟机的安装程序镜像。如果你想避免第二个向导，只需在首次启动前编辑虚拟机设置即可：
 
-- 点击 `存储` 链接，
-- 然后点击 `空白 Disc` ,
-- 然后你就可以挂在这个虚拟镜像了。
+- 点击 `Storage`（存储）链接，
+- 然后点击 `Empty Disc`（空白光盘），
+- 然后就可以在这个界面挂载虚拟镜像了。
 
-在 VirtualBox 中，所有这些步骤都相当于组装硬件和插入安装光盘。在 VirtualBox 中按“开始”键就像按“电源”键启动一台真正的机器。第一次启动安装光盘时，FreeBSD 会显示欢迎你，并询问你是否要开始安装。
+在 VirtualBox 中，这些步骤相当于组装硬件并插入安装光盘；按“开始”就像按真机的“电源”键。第一次启动安装光盘时，FreeBSD 会显示欢迎信息，并询问你是否开始安装。
 
-按键盘上的“回车”键选择 `Install` 。此时，你会注意到 VirtualBox 试图解释它正在捕获你的鼠标和键盘以便在虚拟机中使用。请忽略这些信息。要再次在虚拟机外使用鼠标和键盘，你需要按下主机键。VirtualBox 会在窗口右下方显示当前的主机键。该安装显示 "Right Ctrl" ，这意味着你需要先按键盘上的右控制键，以从虚拟机中重新获得对鼠标和键盘的控制。
+按“回车”键选择 `Install`。此时 VirtualBox 会提示说，它正在捕获你的鼠标和键盘供虚拟机使用，忽略这些提示即可。要回到虚拟机外使用鼠标和键盘，需要按主机键。VirtualBox 会在窗口右下方显示当前的主机键。这个安装程序显示的是 “Right Ctrl”，意思是先按键盘右侧的 Ctrl 键，才能把鼠标和键盘的控制权从虚拟机收回来。
 
 #### 用户账号
 
-为系统的 root 账户设置密码。当输入 root 密码时没有出现 `****` 时不要着急。请放心，你的键盘输入都被记录下来了，只是没有显示在屏幕上而已。
+为系统的 root 账户设置密码。输入 root 密码时如果没看到 `***`，不要着急。系统其实都接收了你的按键，只是没有显示在屏幕上。
 
 继续执行安装程序，注意以下事项：
 
-在安装过程中，我们将继续使用默认的 US 键盘布局，将计算机命名为 `getting-started-with-freebsd`，并在 `Distribution Select` 屏幕上选择默认设置（如果有的话，这取决于你下载的.iso 版本），只需按下 `ok` 即可。在 `Network Configuration` 部分，我们在虚拟机上使用 `em0` 接口，因为我们知道 VirtualBox 使用的是 intel 网络驱动程序，它有 `em0` 的名称。在某些机器上，你会发现 `re0` 接口是 Realtek 网络驱动程序。
+安装过程中，我们沿用默认的美式（US）键盘布局，把计算机命名为 `getting-started-with-freebsd`，并在 `Distribution Select` 屏幕（如果有的话，取决于你下载的 `.iso` 版本）上直接按 `ok`，保留默认设置。在 `Network Configuration` 部分，我们选用虚拟机的 `em0` 接口，因为 VirtualBox 用的是 Intel 网络驱动，名称就是 `em0`。在某些机器上，你会看到 `re0` 接口，那是 Realtek 网络驱动。
 
-是，配置 IPv4。是，使用 DHCP。是，使用 IPv6。是，尝试 SLAAC。解析器配置中应至少填入一个 DNS 值。使用键盘上的 Tab 键移动到选择 "OK " 继续。对于 "镜像配置"，我们使用 "主站点"。接下来，我们需要决定如何对磁盘分区。在 "分区 " 屏幕上，有 "自动（ZFS）" 和 "自动（UFS）" 两个选项。选择自动 (ZFS)，选择条纹作为 ZFS 池类型，用空格键选择用于池的磁盘，为池命名，然后继续安装。最后，选择 "Yes " 以同意安装 FreeBSD。
+IPv4 选“是”。DHCP 选“是”。IPv6 选“是”。SLAAC 选“是”。Resolver（解析器）配置中至少应填一个 DNS 值。用键盘上的 Tab 键移到 `OK` 继续。“镜像配置”选“主站点”。接下来要决定如何给磁盘分区。在“分区”屏幕上有“自动（ZFS）”和“自动（UFS）”两个选项。选“自动（ZFS）”，ZFS 池类型选“条带”，用空格键选中要加入池的磁盘，给池命名，然后继续安装。最后选“Yes”，同意安装 FreeBSD。
 
-在 "时区 " 部分，我们选择了 "美国 - 北部和南部，美利坚合众国"、"山区（大部分地区）"、"时间和日期 " 屏幕上的 "跳过"。在 "系统配置 " 部分，我们取消选择 "sshd" ，选择 "powerd"，然后选择 "OK"。在下一个屏幕中，我们选择了 "9 secure_console"，以便在试图进入系统控制台的单用户模式时提示 root 密码。对添加新用户的提示说 "是"。使用全小写的用户名。输入用户的 "全名"。通过回答问题 " 登录组是......邀请......进入其他组？[]: ，然后按 Enter 键。wheel "组的用户可以运行 "特权 "命令。操作员 "组允许用户执行关机和重启计算机等操作，而无需调用 wheel 组的特殊权限。将打算使用 FreeBSD 作为桌面的用户加入 `video` 组是个好主意。我们选择 `` 作为 shell，其他字段使用默认值，最后提供一个账户密码。如果一切正常，则无需再创建任何用户帐户。
+在“时区”部分，我们选了“美国 - 北部和南部，美利坚合众国”、“山区（大部分地区）”，两个“时间和日期”屏幕都选“跳过”。在“系统配置”部分，取消选中 `sshd`，选中 `powerd`，然后按 `OK`。下一个屏幕选 `9 secure_console`，这样从系统控制台进入单用户模式时，就会要求输入 root 密码。询问是否添加新用户时选“是”。用户名全部用小写，并填入用户的“全名”。在提示 `Login group is .. Invite .. into other groups? []:` 后输入 `wheel operator video`，再按回车。`wheel` 组的用户可以运行“特权”命令；`operator`（操作员）组则允许用户执行关机、重启计算机等操作，而无需借助 `wheel` 组的特殊权限。如果打算把 FreeBSD 当桌面用，最好把用户加入 `video` 组。shell 我们选 `tcsh`，其他字段用默认值，最后设置账户密码。一切正常的话，就不用再创建其他用户账户了。
 
-在 "最终配置 " 部分，选择 "手册"。我们使用默认的 "en " 并选择 "ok" 。回到配置界面后，选择 "退出 " 完成配置，选择 "是 " 继续手动配置。我们需要做的唯一手动配置就是关闭机器，以便取出 CD。在虚拟机上，为了在取出 CD 时不出错，需要关闭电源，因此我们将发出下面的关机命令来关闭计算机。输入 `init 0` 或 `shutdown -p now` 关闭计算机。要从 VirtualBox 中的虚拟机中取出 CD，请单击虚拟机名称，单击 "设置"，单击 "存储"，然后单击小 CD 图标。注意在 "光驱 " 部分旁边还有一个小 CD 图标，下面有一个向下的小箭头。使用第二个 CD 图标 "从虚拟驱动器删除磁盘"。单击 "确定"。
+在“最终配置”部分，选择 `Handbook`（手册）。我们保留默认的 `en`，然后按 `ok`。回到配置界面后，选“退出”完成配置，再选“是”继续手动配置。唯一需要手动做的是关机，好把 CD 取出来。在虚拟机里必须先断电，取出 CD 才不会出错，所以我们执行下面的关机命令。输入 `init 0` 或 `shutdown -p now` 即可关机。在 VirtualBox 中取出 CD：点击虚拟机名称，依次点“设置”→“存储”，再点那个小 CD 图标。注意“光驱”部分旁边还有一个带向下小箭头的小 CD 图标，用第二个 CD 图标选择“从虚拟驱动器删除磁盘”，然后点“确定”。
 
 #### 克隆一个 VirtualBox 虚拟机
 
-使用 VirtualBox 中的 "快照 " 菜单来 "克隆 " 虚拟机。选中 "重新初始化所有网卡的 MAC 地址 " 复选框。我们可以选择 "完全克隆 " 或 "链接克隆"。我们将使用 "完全克隆 " 选项。稍后我们将使用该克隆虚拟机。
+使用 VirtualBox 的“快照”菜单“克隆”虚拟机。勾选“重新初始化所有网卡的 MAC 地址”复选框。可以选“完全克隆”或“链接克隆”，我们选“完全克隆”。稍后我们会用到这个克隆出来的虚拟机。
 
 ### 休息片刻后
 
-启动第一个虚拟机，使用 "Start" （开始）按钮启动机器，并以 root 用户身份登录。
+启动第一个虚拟机，点击 `Start`（开始）按钮启动机器，并以 root 用户身份登录。
 
 #### 软件包安装/文本配置
 
@@ -67,7 +67,7 @@
 pkg
 ```
 
-如果之前没有安装手册，请用 "y " 回复提示引导 pkg。我们正在安装 Xfce。你可以轻松安装 3 种桌面环境，即 lumina、xfce 和 kde。
+如果之前没装手册，请在提示时输入 y，以引导安装 pkg。我们这里安装 Xfce。你也可以轻松安装 3 种桌面环境：lumina、xfce 和 kde，只要把下面的 xfce 换成 `kde5` 或 `lumina` 即可。
 
 ```
 pkg install -y xorg sudo xfce virtualbox-ose-additions firefox vim-x11
@@ -83,7 +83,7 @@ visudo (this command launches the vi text editor).
 /wheel
 ```
 
-输入回车键或点击回车键，然后输入
+按回车键，然后输入
 
 ```
 j0xxZZ（定位到第一个搜索词后，j 向下移动一行，0 移到行首，xx 删除该注释，ZZ 保存并退出 vi）
@@ -101,7 +101,7 @@ reboot
 vim .xinitrc
 ```
 
-这次我们使用 vim 编辑器 VI iMproved，开始键入时需要处于 "插入模式"，必须按 `i` 键才能进入插入模式并开始键入文本。键入以下单行配置：
+这次用的是 vim 编辑器（VI iMproved）。要开始输入，需要先处于“插入模式”，按 `i` 键即可进入并开始输入。输入下面这一行配置：
 
 #### XFCE 桌面的 .xinitrc 设置
 
@@ -121,7 +121,7 @@ exec start-lumina-desktop
 exec startplasma-x11
 ```
 
-按键盘上的 "Esc " 键退出 vim，然后键 入 `ZZ` 或 `:wq`，接着键入 `Enter/Return`。此时，可以使用以下命令启动虚拟机桌面：
+按 `Esc` 键退出 vim，然后输入 `ZZ` 或 `:wq`，再按 `Enter/Return`。这时就可以用下面的命令启动虚拟机桌面：
 
 ```
 startx
@@ -130,31 +130,31 @@ startx
 ##### 已知的问题
 
 - 在 OSX 上，不要使用绿色按钮来放大窗口，而是从窗口的角落拖动来增大窗口。
-- 如果发现自己的鼠标有点慢，或者发现自己的屏幕很小，无法填满 VirtualBox 窗口，或者 startx 无法正常工作，或者加载了桌面但被冻结，请使用 "Machine" （机器）菜单关闭机器，然后选择 "ACPI Shutdown" （ACPI 关闭）选项，然后执行以下操作：
-  - 打开虚拟机的 "设置"-> "显示 " 选项卡
-  - 确认 `VBoxVGA` 被选中，忽略无效设置提示，因为我们需要使用该特定显示驱动程序
-  - 单击 "确定"，重新启动机器。
+- 如果觉得鼠标有点慢，或者屏幕很小、填不满 VirtualBox 窗口，或者 startx 无法正常工作，或者桌面加载后卡住，请用“Machine”（机器）菜单关闭机器，选择“ACPI Shutdown”（ACPI 关闭），然后执行以下操作：
+  - 打开虚拟机的“设置” → “显示”选项卡
+  - 确认选中了 `VBoxVGA`，忽略无效设置提示，因为必须用这个显示驱动
+  - 单击“确定”，重新启动机器。
 
 #### Lumina 桌面配置
 
-在桌面上单击右键 > `首选项' >` 所有桌面设置' 在 "外观 " 下单击 "主题"，然后从侧边栏中选择 "图标"，再选择 "材质设计（浅色）"，然后单击 "应用"。关闭 "主题设置 " 窗口。
+在桌面上单击右键 > “首选项” > “所有桌面设置”。在“外观”下单击“主题”，然后从侧边栏选择“图标”，再选“材质设计（浅色）”，单击“应用”。关闭“主题设置”窗口。
 
-返回 "桌面设置 " 窗口并选择 "窗口管理器"。在 "窗口主题 " 下拉菜单中，选择 "两次"。单击 "保存"。关闭 "窗口管理器设置 " 窗口。返回 "桌面设置 " 窗口并选择 "应用程序"。在这里，我们可以设置用于打开特定文件类型的默认应用程序。如果将 "电子邮件客户端 " 设置为 Firefox，就可以使用 Firefox 内置的 "mailto " 处理程序，在点击电子邮件地址链接时自动打开基于 Web 的电子邮件客户端，如 Gmail 或 Yahoo Mail。有关其他支持的网络邮件平台和其他可用配置设置，请参阅 Firefox 文档。在 "虚拟终端 " 部分，将默认设置设为 Sakura。关闭所有设置窗口。
+返回“桌面设置”窗口，选择“窗口管理器”。在“窗口主题”下拉菜单中选 `Twice`。单击“保存”。关闭“窗口管理器设置”窗口。再回到“桌面设置”窗口，选择“应用程序”。在这里可以为特定文件类型设置默认打开程序。如果把“电子邮件客户端”设为 Firefox，就能利用 Firefox 内置的 `mailto` 处理程序，在点击电子邮件地址链接时自动打开网页版邮件服务，如 Gmail 或 Yahoo Mail。其他支持的网页邮件平台和可用的配置项，请参阅 Firefox 文档。在“虚拟终端”部分，把默认程序设为 Sakura。关闭所有设置窗口。
 
-右键点击桌面，选择 "首选项"，然后选择 "壁纸"，点击 "+"，选择 "纯色"。我们选择红色。点击 "好"，然后点击 "保存"。
+右键点击桌面，选择“首选项”，再选“壁纸”，点击 `+`，选择“纯色”。我们选了红色。点击“好”，然后点击“保存”。
 
 #### FreeBSD 手册
 
-下面介绍如何打开我们在 "最终配置 " 中安装的手册的本地副本：
+下面介绍如何打开我们在“最终配置”中安装的本地手册副本：
 
 - 在应用程序菜单中查找 Firefox
 - 在 XFCE 中：
   - 点击 `应用程序` > `网络` > `Firefox 网络浏览器`
 - 在 Lumina 中：
   - 右键点击：`桌面` > `应用程序` > `网络` > `Firefox 网络浏览器`
-- 打开火狐浏览器并导航至以下 URL: `file:///usr/local/share/doc/freebsd/en/books/handbook/book.html`
+- 打开 Firefox，访问以下 URL：`file:///usr/local/share/doc/freebsd/en/books/handbook/book.html`
 
-这是 FreeBSD 手册的本地拷贝，由于不需要互联网连接，因此可以随时使用。这就是安装 FreeBSD 的全部过程。下一步建议选择并配置防火墙。如果你购买了《BSD Hacks》一书，你将会对 `` shell 更加熟悉，并掌握一些新的技能。
+这是 FreeBSD 手册的本地副本，不需要联网，所以随时都能查阅。安装 FreeBSD 的过程到此就全部结束了。下一步建议选一个防火墙并加以配置。如果你买了《BSD Hacks》一书，也会更熟悉 `tcsh` shell，并学到一些新技能。
 
 ### 返回到幻灯片
 
@@ -167,9 +167,9 @@ sudo -i
 env PAGER=cat freebsd-update fetch install
 ```
 
-我们使用 env PAGER = cat 来修改 Freebsd-update shell 脚本使用的 PAGER 变量的值。如果打开 shell 脚本，你会看到 PAGER 的默认值被设置为 `less`。输入 `which freebsd-update` 可以找到 freebsd-update shell 脚本的位置。将 PAGER 的值设置为 `cat` 后，`freebsd-update` 就不会停下来显示要更新的文件列表，相反， `cat` 命令只会显示文件列表，而不会停下来等你读取。如果你只键入 `freebsd-update fetch install`，你需要使用下面的命令来通过提示：
+我们用 `env PAGER=cat` 来修改 `freebsd-update` shell 脚本使用的 PAGER 变量。打开这个脚本，你会看到 PAGER 的默认值是 `less`。输入 `which freebsd-update` 可以找到脚本的位置。把 PAGER 设为 `cat` 后，`freebsd-update` 就不会停下来分页显示待更新的文件列表；`cat` 只是把列表输出，不会等你阅读。如果只输入 `freebsd-update fetch install`，就要用下面的办法通过提示：
 
-向下翻页和 q 应该可以让你通过提示。如果屏幕显示 "END" （结束），请按 q，然后在其他屏幕上使用 "Page Down" （向下翻页）。也可以在每个屏幕上都使用 q。
+用 Page Down 和 q 应该就能通过提示。如果屏幕显示“END”（结束），按 q；其他屏幕用“Page Down”（向下翻页）。其实每个屏幕都可以按 q。
 
 既然 FreeBSD 本身是最新的，我们也应该更新软件包。
 
@@ -188,21 +188,21 @@ pkg upgrade -y
 pkg install -y py39-iocage
 ```
 
-以下命令假定你的 zpool 名称为 zroot，必要时可进行调整。输入 `zpool status` 查看 zpool 的当前名称。
+以下命令假定你的 zpool 名称为 zroot，必要时可自行调整。输入 `zpool status` 查看 zpool 的当前名称。
 
 ```
 iocage activate zroot
 iocage list
 ```
 
-现在我们应该看到 iocage list 输出的是一个空表，下面我们将做一些额外的内务处理，以提高 iocage 的性能。要优化各种应用程序的性能，你可以做很多事情。学习新技巧和窍门的方法之一是阅读 https://MWL.io 上的 FreeBSD Mastery 系列丛书（事实上，下面的性能优化窍门就在 FreeBSD Mastery 一书中）：Jails）
+现在 `iocage list` 的输出应该是一个空表；下面再做些清理工作，以提高 iocage 的性能。优化各种应用性能的办法很多。想学各种技巧，可以读 https://MWL.io 上那套出色的 FreeBSD Mastery 丛书（事实上，下面这个性能优化技巧就出自《FreeBSD Mastery: Jails》一书。）
 
 ```
 mount -t fdescfs null /dev/fd
 vi /etc/fstab
 ```
 
-在文件中添加以下一行，完成后退出。键入 `j` 直到文件底部，键入 `o` 打开新行并开始键入，ESC 然后键入 `ZZ` 保存并退出文件。在 fstab 文件的每个字段之间按 TAB 键，而不是使用空格来分隔字段。
+在文件中添加以下一行，完成后退出。输入 `j` 直到文件末尾，输入 `o` 新起一行并开始输入，按 ESC，再输入 `ZZ` 保存并退出。fstab 的各字段之间用 TAB 分隔，不要用空格。
 
 ```
 fdescfs /dev/fd fdescfs rw 0 0
@@ -214,7 +214,7 @@ fdescfs /dev/fd fdescfs rw 0 0
 iocage fetch
 ```
 
-我们使用 [Enter] 来获取 iocage 希望提供的默认版本。使用以下命令验证下载
+我们按 [Enter]，获取 iocage 提供的默认 RELEASE 版本。用以下命令确认下载结果
 
 ```
 iocage list -r
@@ -226,7 +226,7 @@ iocage list -r
 iocage --help
 ```
 
-任何子命令都可以附加 --help 标记
+任何子命令都可以加上 `--help` 选项
 
 ```
 iocage create --help
@@ -256,7 +256,7 @@ iocage console JAILNAME
 iocage start JAILNAME
 ```
 
-同样地停止一个有问题的 jail
+同样，要停止 jail 就执行
 
 ```
 iocage stop JAILNAME
@@ -268,7 +268,7 @@ iocage stop JAILNAME
 pkg
 ```
 
-对 pkg bootstrap 提示点 "是"。
+在 pkg bootstrap 提示处选“是”。
 使用 `ctrl + d` 退出 jail 控制台。
 
 删除一个 jail
@@ -311,7 +311,7 @@ poudriere ports -cp head
 poudriere ports -l
 ```
 
-凑出一个要构建的软件包列表。我在笔记本电脑上运行了 `pkg query -e '%a=0' %o`，结果出现了一个很大的列表，而在我的虚拟机上运行的 pkg query 要短得多。要了解有关 `pkg query` 的更多信息，请执行命令 `pkg help query` 查看查询子命令的帮助文本。大多数命令都支持某种形式的帮助（-h、--help 或使用 `man PROGRAM` 阅读手册）。将系统上当前安装的软件包导出到名为 pkglist 的文件的命令是
+先整理出要构建的软件包列表。我在笔记本电脑上运行 `pkg query -e '%a=0' %o`，列出一大串；在虚拟机上运行，结果短得多。想进一步了解 `pkg query`，可以运行 `pkg help query`，查看查询子命令的帮助文本。大多数命令都提供某种帮助（`-h`、`--help`，或者用 `man PROGRAM` 阅读手册）。本教程只构建一个较短的软件包列表。把系统当前安装的软件包导出到名为 pkglist 的文件的命令是
 
 ```
 pkg query -e '%a=0' %o | tee pkglist
@@ -321,10 +321,10 @@ pkg query -e '%a=0' %o | tee pkglist
 editors/vim
 ```
 
-**注意**: `tee` 会将输出写入文件，也会写入 `stdout`。另外，以下两点信息对于本教程来说是可选的，目的是向你展示如何定制软件包。
+**注意**：`tee` 会把输出写入文件，同时写到 `stdout`。另外，以下两点对本教程并非必需，只是为了演示如何自定义软件包。
 
-为软件包配置自定义选项有两种方法：手动和使用正常的 make 配置屏幕，
-仅供参考：手动操作看起来像这样
+为软件包配置自定义选项有两种方法：手动配置，或使用常规的 make 配置界面。
+供参考：手动方式如下
 
 ```
 vim /usr/local/etc/poudriere.d/amd64-13-1-make.conf
@@ -335,22 +335,22 @@ OPTIONS_UNSET+= DOCS NLS X11 EXAMPLES IPV6 KERBEROS
 DEFAULT_VERSIONS+= ssl=openssl
 ```
 
-要自定义软件包，可以使用正常的软件包配置屏幕，该屏幕将在发出以下命令时显示
+要自定义软件包，也可以用常规的软件包配置界面，执行以下命令时就会显示
 
 ```
 poudriere options -j amd64-13-1 -p head -f pkglist
 ```
 
-在本教程中，我们将使用默认选项实际构建软件包，以便掌握 Poudriere 的使用方法，方法如下
+本教程先用默认选项实际构建软件包，好熟悉 Poudriere 的用法，命令如下：
 
 ```
 poudriere bulk -j amd64-13-1 -p head -f pkglist
 cd /usr/local/poudriere
 ```
 
-该目录包含与 Poudriere 生成相关的日志。在 `/data/logs/bulk/.html/` 中甚至还生成了几个不同的网站文件，其中包含有关构建的信息。你可以在火狐浏览器中使用网址 `file://data/logs/bulk/.html/index.html` 打开网站，查看当前 Poudriere 构建的状态。你也可以在命令行中按下 `ctrl + t` 来向 Poudriere 发送 SIGINFO，这样 Poudriere 就会在命令处理过程中打印出当前的 Poudriere 编译状态。这个小技巧也适用于许多其他命令，可以向你显示状态。例如，如果你正在使用 `scp` 下载一个大文件，并想知道下载进行到哪一步了，SIGINFO 就会在命令行上打印出状态信息。另一个例子是，如果你正在解压一个压缩文件，并想知道解压过程的状态。
+该目录里是与 Poudriere 构建相关的日志。`/data/logs/bulk/.html/` 下甚至还生成了几个网页文件，里面有构建信息。你可以在 Firefox 中用 `file:///data/logs/bulk/.html/index.html` 打开这个页面，查看当前 Poudriere 构建的状态。也可以在发出 `poudriere bulk` 命令的终端里按 `ctrl + t`，向 Poudriere 发送 SIGINFO；它会在命令仍在运行时打印当前构建状态。这个技巧对许多其他命令也管用，能显示当前状态。比如用 `scp` 下载大文件时想知道进度，SIGINFO 就会把状态打印在命令行上；再比如解压压缩文件时想知道解压进度，也一样。
 
-一旦 Poudriere 完成，所构建的软件包可从以下网址获取
+Poudriere 完成后，构建好的软件包位于
 
 ```
 /usr/local/poudriere/data/packages/amd64-13-1-head
@@ -362,7 +362,7 @@ cd /usr/local/poudriere
 mkdir -p /usr/local/etc/pkg/repos
 ```
 
-创建一个文件来覆盖 FreeBSD 软件源文件 `/etc/pkg/FreeBSD.conf` 中的默认设置，从而禁用主 FreeBSD 软件源。
+创建一个文件，覆盖默认 FreeBSD 软件源配置（`/etc/pkg/FreeBSD.conf`）中的设置，从而禁用主软件源。
 
 ```
 vim /usr/local/etc/pkg/repos/FreeBSD.conf
@@ -376,7 +376,7 @@ FreeBSD: {
 }
 ```
 
-为本地 Poudriere 软件包仓库新建一个配置文件，类似于 FreeBSD.conf 文件，用于保存仓库配置
+为本地 Poudriere 软件包仓库新建一个配置文件，用来保存仓库配置，写法类似 FreeBSD.conf
 
 ```
 vim /usr/local/etc/pkg/repos/amd64-13-1.conf
@@ -399,7 +399,7 @@ pkg upgrade -fy
 
 ## 升级 Poudriere
 
-注意：一个好的系统管理做法是在配置文件中添加注释，让未来的你知道配置选项的作用，以及为什么要把它们放在那里。这样，当你在一段时间后重新查看配置文件时，就会知道为什么要选择这些选项。
+注意：系统管理的好习惯是在配置文件中写注释，让未来的你知道各个选项的作用，以及当初为什么这样设置。这样，过一段时间再回来看配置文件时，就知道为什么选这些选项。
 
 ```
 vim /usr/local/etc/poudriere.conf
@@ -426,9 +426,9 @@ pkg update
 
 # Ansible
 
-Ansible 是一种配置管理系统，允许创建可重复使用的代码结构，在服务器组或单台服务器上执行多种操作。Ansible 将任务组织到 Ansible Playbooks 中，并支持将服务器分成多个称为角色的组。你可以将某些任务分配给各自的角色。Ansible 使用 `ssh` 从控制机器向 Ansible 主机文件中列出的机器发送命令。控制机器就是需要安装 Ansible 的地方。远程机器只需要安装 `ssh`。
+Ansible 是一种配置管理系统，可以把基础设施写成可复用的代码，在一组服务器或单台服务器上执行多种操作。Ansible 把任务组织进 Ansible Playbook，并支持把服务器分成多个称为“角色”的组。你可以把特定任务分配给对应的角色。Ansible 通过 `ssh`，从控制机器向 Ansible hosts 文件中列出的机器发送命令。Ansible 要装在控制机器上，远程机器只需配置好 `ssh`。
 
-我们将使用 Ansible 在远程服务器上安装 Poudriere，该服务器比我的本地机器强大许多倍，然后构建 pkglist 文件，最后将生成的软件包同步到本地机器上。
+我们会用 Ansible 在一台远程服务器上安装 Poudriere（它比我的本地机器强很多倍），构建 pkglist，最后把生成的软件包同步回本地。
 
 安装 Ansible
 
@@ -436,14 +436,14 @@ Ansible 是一种配置管理系统，允许创建可重复使用的代码结构
 pkg install -y py39-ansible
 ```
 
-获取研讨会的 Ansible 操作手册，并提取 Ansible 压缩文件的内容
+获取研讨会的 Ansible Playbook，并解压 Ansible 压缩包
 
 ```
 fetch http://bsd.pw/ansible-directory.tar.gz
 tar -xzvf ansible-directory.tar.gz
 ```
 
-创建 SSH 密钥对，在出现提示时为密钥添加口令，然后使用 `ssh-agent` 将新密钥加载到内存中，此时会提示你输入我们刚刚在密钥上设置的口令，以便将其加载到内存中。这样，我们在每个终端会话中只需输入一次 SSH 密钥的口令。
+创建 SSH 密钥对，出现提示时为密钥设置口令，然后用 `ssh-agent` 把新密钥载入内存；届时会提示输入刚设置的口令，才能完成载入。这样，每个终端会话只需要输入一次 SSH 密钥口令。
 
 ```
 cd ansible
@@ -458,25 +458,25 @@ ssh-add ansible
 cat ansible.pub
 ```
 
-创建另一台机器，选择新的 SSH 密钥，然后复制新机器的 IP 地址
+再创建一台机器，选中新的 SSH 密钥，然后复制它的 IP 地址
 
-用新机器 IP 更新主机文件
+用新机器的 IP 更新 hosts 文件
 
 ```
 vim hosts
 ```
 
-在运行游戏程序之前，请注意以下几点：
+运行 playbook 之前，请注意以下几点：
 
-ansible/roles/poudriere/tasks/poudriere.yml "中最后一项名为 " 下载编译好的软件包 "的任务被设置为下载到"/home/roller/packages "，所以你可能需要修改一下。
+`ansible/roles/poudriere/tasks/poudriere.yml` 中最后一个名为“下载编译好的软件包”的任务，默认下载到 `/home/roller/packages`，你可能需要改一下。
 
-你需要在本地计算机上安装 rsync，才能使用 syncronize 模块并同步软件包目录
+你需要在本地计算机上安装 rsync，才能使用 `synchronize` 模块（原文写作 syncronize）同步软件包目录
 
-你可以告诉 ansible 从某个特定任务开始。例如，使用 `--start-at-task="下载编译好的软件包"`，就会从最后一个任务开始，只使用 rsync 将软件包目录同步到本地机器上
+你可以让 Ansible 从某个特定任务开始。例如使用 `--start-at-task="下载编译好的软件包"`，就会从最后一个任务开始，只用 rsync 把软件包目录同步到本地机器
 
-你可以用 `--step` 命令 ansible 逐步执行每个任务，并询问你想做什么。`y` 将执行当前任务，`n` 将跳过该任务，`c` 将继续执行所有剩余任务
+你可以用 `--step` 让 Ansible 逐步执行每个任务，并询问你想做什么。`y` 执行当前任务，`n` 跳过该任务，`c` 继续执行所有剩余任务
 
-### 运行游戏手册
+### 运行 Playbook
 
 ```
 ansible-playbook -vv playbook.yml
@@ -484,18 +484,18 @@ ansible-playbook -vv playbook.yml
 
 ### VNC
 
-如果使用 Vultr 等软件在远程服务器上创建一个 FreeBSD 实例，只需再执行几个步骤即可访问桌面。以普通用户身份登录控制台，然后执行以下命令。确保你已经如上所述编辑了你的 `.xinitrc`，以使 `startx` 启动你喜欢的桌面。
+如果用 Vultr 之类的服务在远程服务器上创建 FreeBSD 实例，只需再执行几个步骤就能访问桌面。以普通用户身份登录控制台，然后执行以下命令。请确认已按上文编辑 `.xinitrc`，让 `startx` 启动你喜欢的桌面。
 
 ```
 sudo pkg install -y x11vnc
 startx
 ```
 
-然后在本地计算机上安装 RealVNC 或其他 VNC 客户端的 VNC Viewer，并使用以下命令创建 ssh 通道。
+然后在本地计算机上安装 RealVNC 或其他 VNC 客户端（如 VNC Viewer），并用以下命令创建 ssh 通道。
 
 ```
 ssh -t -L 5900:localhost:5900 roller@94.8(whatever your IP Address is use that here)
 x11vnc -localhost -shared -forever -ultrafilexfer -usepw -display :0
 ```
 
-系统会要求你设置 VNC 密码，然后按 Y 键保存密码文件。现在就可以使用 VNC 客户端进行连接了，只需将其指向 localhost: 5900，并使用刚才设置的 VNC 密码进行连接即可。尽情享受吧
+系统会要求你设置 VNC 密码，然后按 Y 键保存密码文件。现在就可以用 VNC 客户端连接了：指向 `localhost:5900`，输入刚才设置的 VNC 密码即可。尽情享受吧！

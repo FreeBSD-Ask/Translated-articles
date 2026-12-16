@@ -3,31 +3,31 @@
 - 原文：<https://unixsheikh.com/articles/technical-reasons-to-choose-freebsd-over-linux.html>
 - 最后更新日期：2023-10-27
 
->在我的主工作站和所有服务器上都将 FreeBSD 作为日常使用的操作系统，自 1999 年起我就一直在使用 FreeBSD，因为我认为它是“一款了不起的操作系统”。在本文中，我将讨论选择 FreeBSD 而非 GNU/Linux 发行版的若干技术原因。
+>我的主工作站和所有服务器都以 FreeBSD 为日常系统。我从大约 1999 年起使用 FreeBSD，因为我觉得它是个了不起的操作系统。本文讨论选择 FreeBSD 而非 GNU/Linux 发行版的若干技术原因。
 
 ## 完整的操作系统
 
-在 FreeBSD 上，你会立刻注意到，你面对的是“完整的操作系统”。所有不同的组件都是统一开发的。这意味着，如果一款组件的变动会影响整个系统，开发者可以更容易地在实施变更前考虑整体情况，并进一步规划和开发受影响的组件。BSD 内核、init 系统、用户空间工具、Ports 和包管理器，所有这些都是由项目成员开发并集成到一款系统中。例如，FreeBSD 上的 [top](https://www.freebsd.org/cgi/man.cgi?query=top) 命令（参见 ZFS ARC Stats 部分）就整合了 ZFS [ARC](https://en.wikipedia.org/wiki/Adaptive_replacement_cache)（自适应替换缓存）的信息。
+在 FreeBSD 上，你立刻就会注意到自己面对的是“完整的操作系统”：所有组件都由同一团队统一开发。这意味着，如果某个组件的改动会影响整个系统，开发者就能在动手前更容易地通盘考虑，同时规划并开发受影响的组件。BSD 内核、init 系统、用户空间工具、Ports 和包管理器，全都由项目成员开发，集成在同一个系统里。举例来说，FreeBSD 上的 [top](https://www.freebsd.org/cgi/man.cgi?query=top) 命令（参见 “ZFS ARC Stats” 部分）就集成了 ZFS [ARC](https://en.wikipedia.org/wiki/Adaptive_replacement_cache)（自适应替换缓存）的信息。
 
-内核和基本系统与第三方应用完全分离。基本系统配置放在 `/etc`，而所有第三方配置放在 `/usr/local/etc`。你可以配置和调优的一切内容，都在 man 手册中有详细记录。
+内核和基本系统与第三方应用完全分离。基本系统配置放在 `/etc`，第三方配置则全放在 `/usr/local/etc`。凡是能配置、能调优的内容，man 手册里都有说明。
 
-你拥有从 `rc` 工具（由 [init](https://www.freebsd.org/cgi/man.cgi?query=init) 调用以控制自动启动过程的命令脚本）、[命令脚本](https://www.freebsd.org/cgi/man.cgi?query=rc)、[sysctl](https://www.freebsd.org/cgi/man.cgi?query=sysctl) 内核管理工具，到所有不同的 [系统配置](https://www.freebsd.org/cgi/man.cgi?query=rc.conf) 等功能，这一切都被很好地整合和文档记载。
+从 `rc` 工具（被 [init](https://www.freebsd.org/cgi/man.cgi?query=init) 调用来控制自动启动过程的命令脚本），到各种[命令脚本](https://www.freebsd.org/cgi/man.cgi?query=rc)、[sysctl](https://www.freebsd.org/cgi/man.cgi?query=sysctl) 内核管理工具，再到各种[系统配置](https://www.freebsd.org/cgi/man.cgi?query=rc.conf)，所有东西都组织得很好，也有完善的文档。
 
-因为 FreeBSD 是完整的操作系统，而不是像 Linux 发行版那样“拼凑”而成，一切设计得井井有条，基于多年的经验，并且当系统发生变化时，这些变化对整个社区都是有利的，同时参考了大量真实的使用案例和行业问题反馈。
+FreeBSD 是完整的操作系统，不像 Linux 发行版那样是“拼凑”起来的，所以一切都经过深思熟虑，背后是多年的经验。发生变化时，也是为了整个社区变得更好，并且吸收了真实使用场景和行业中大量问题的反馈。
 
-作为对比，我最喜欢的 Linux 发行版之一 Debian GNU/Linux 有其特定的 [Debian 方式](https://wiki.debian.org/DontBreakDebian)。Debian 方式代表了一套特定的配置管理工具和补丁，使第三方软件符合 Debian 的设置方式。虽然在某种程度上这可以统一 Debian 中的操作方法，但它不幸地破坏了上游配置，这可能会带来很大困扰。尤其是在某些功能无法正常工作，或者上游文档与 Debian 的实际设置不匹配时，这种问题尤其突出。另一个问题是，一些第三方软件，甚至 Debian 的核心组件，如 systemd，无法完全按照“Debian 方式”来处理。结果就是操作系统中有些部分运行“Debian 方式”，而有些部分则不是。Debian GNU/Linux 已经整合了 systemd，但同时默认网络部分仍是 Debian 特有的。有时你必须禁用并移除 Debian 特有的配置，才能让 systemd 的功能正常工作。这一切都源于由许多不同项目的不匹配组件拼凑而成的系统。
+相比之下，我最喜欢的 Linux 发行版之一 Debian GNU/Linux 做事有自己的一套 [Debian 方式](https://wiki.debian.org/DontBreakDebian)，这是发行版特有的。Debian 方式体现为一套特定的配置管理工具和补丁，让第三方软件符合 Debian 的设置方式。这在一定程度上统一了 Debian 里的做法，可惜也破坏了上游配置，处理起来可能非常麻烦。某样东西出了问题，或者上游文档与 Debian 上的实际设置对不上时，就格外麻烦。另一个问题是，一些第三方软件，甚至 Debian 的核心组件（如 systemd），无法被改造成“Debian 方式”。结果就是系统里有些部分按“Debian 方式”运行，有些部分则不是。Debian GNU/Linux 已经整合了 systemd，但默认网络部分仍是 Debian 特有的。有时你得禁用并删除 Debian 特有的配置，systemd 的功能才能正常工作。这一切都源于一个由许多不同项目、互不匹配的组件拼凑起来的系统。
 
-另一方面，我同样喜欢的 Linux 发行版 Arch Linux 希望第三方软件保持上游状态，除非绝对必要，否则不做修改。这很好，因为上游文档与软件保持一致。然而，这虽然有助于改善整体系统管理，但事实仍然是 Linux 内核、用户空间工具以及其他所有组件都是由不同实体开发的。完全不同项目之间的冲突，例如 Linux 内核与 systemd 开发者之间的冲突，可能会导致操作系统无法正常运行。而 FreeBSD 不会出现这种问题，因为它是完整的操作系统。
+另一方面，另一个我喜欢的 Linux 发行版 Arch Linux 希望第三方软件保持上游原样，除非绝对必要，否则不做修改。这很好，因为上游文档与软件保持一致。这虽然有助于整体系统管理，但事实仍然不变：Linux 内核、用户空间工具以及其他所有组件，都是由不同实体开发的。完全不同的项目之间若起冲突，例如 Linux 内核与 systemd 开发者之间的冲突，就可能让操作系统无法正常运行。FreeBSD 不会出现这种问题，因为它是完整的操作系统。
 
-我从不喜欢的 Ubuntu Linux 发行版则更糟。由于它基于“Debian unstable”，运行了大量 Debian 工具和配置，但同时又有“Ubuntu 方式”，在 Debian 基础上做了修改。除此之外，还在其上增加了一层 GUI，也就是所谓的用户改进工具层，有时会导致 Ubuntu 出现难以理解的崩溃问题。
+我从来不喜欢的 Ubuntu Linux 发行版则更糟。它基于“Debian unstable”，沿用了大量 Debian 工具和配置，同时又有“Ubuntu 方式”，对 Debian 的东西做了改动。在这之上还加了一层 GUI，也就是号称改进用户体验的工具层，有时会让 Ubuntu 以莫名其妙的方式崩溃。
 
 ## 文档
 
-有些人认为文档不是使用某项技术的技术理由之一，但文档应被视为其所述技术的组成部分。粗劣的文档、过时的文档以及缺失的文档都应被视为一种 Bug。
+有人不把文档算作选用某项技术的技术理由，但文档本就是它所介绍的技术的一部分。糟糕的文档、过时的文档和缺失的文档，都应算作 Bug。
 
-FreeBSD 的文档随系统一同分发，因此你不必去网上搜索。基本系统的 man 手册质量极高，专为 FreeBSD 编写，你大多数所需的信息都可以在系统中直接找到。
+FreeBSD 的文档随系统一同分发，因此不必去网上搜索。基本系统的 man 手册质量极高，专为 FreeBSD 编写，你需要的大部分信息都能在系统中直接找到。
 
-FreeBSD 还有 [FreeBSD 手册](https://docs.freebsd.org/en/books/handbook/)，覆盖了从安装到日常使用的各个方面。安装时也可以将手册本地安装。手册偶尔会有一些过时的章节，因为它是众多个人持续工作的成果，但总体来说，手册是定期更新且编写良好的。
+FreeBSD 还有 [FreeBSD 手册](https://docs.freebsd.org/en/books/handbook/)，从安装到日常使用，各个方面都有覆盖。安装时也可以把手册一并装到本地。手册偶尔会有过时的章节，因为这本书是许多人持续工作的成果，但总体而言，它定期更新，写得也很好。
 
 ## 安全
 

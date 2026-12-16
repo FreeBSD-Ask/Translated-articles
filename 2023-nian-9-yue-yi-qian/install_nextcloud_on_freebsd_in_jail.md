@@ -6,7 +6,7 @@
 - 校对整理：ykla
 
 
-### 在我的实验室里，我的 OPNSense 防火墙同时也是我的 DHCP 服务器，默认网关设置为 172.16.28.1，而且它还充当我的 DNS
+### 在我的实验环境里，OPNSense 防火墙同时也是 DHCP 服务器（默认网关为 172.16.28.1），还充当 DNS
 
 在主机上运行：
 
@@ -185,7 +185,7 @@ ping -c 3 bsd.pw
 exit
 ```
 
-## 使用 Poudriere 构建我们想要的 postgres
+## 用 Poudriere 构建我们想要的 postgres 支持
 
 在主机上运行以下命令：
 
@@ -231,7 +231,7 @@ OPTIONS_SET += PGSQL
 poudriere bulk -j amd64-12-0 -p head -f nextcloudpkglist
 ```
 
-### 当 jail 启动后，用 nullfs 将 Poudriere 软件包仓库挂载到 jail 内
+### jail 启动时，用 nullfs 把 Poudriere 软件包仓库挂载进 jail
 
 运行以下命令：
 
@@ -242,7 +242,7 @@ mkdir /mnt/amd64-12-0-head
 exit
 ```
 
-这个 fstab 的东西不起作用......以后会研究的，现在运行 fstab 之后的 `mount -t` 命令。
+这个 fstab 的办法没起作用……以后再看，先直接运行 fstab 那段后面的 `mount -t` 命令。
 
 ```
 vi /etc/fstab.nextcloud
@@ -254,7 +254,7 @@ vi /etc/fstab.nextcloud
 /usr/local/poudriere/data/packages/amd64-12-0-head    /mnt/amd64-12-0-head    nullfs    rw    0    0
 ```
 
-使用 mount 命令来代替 fstab（这是一个手动命令，不会自动运行）。
+改用 mount 命令代替 fstab（这是手动命令，不会自动运行）。
 
 ```
 mount -t nullfs /usr/local/poudriere/data/packages/amd64-12-0-head /jail/nextcloud/mnt/amd64-12-0-head
@@ -273,7 +273,7 @@ jexec nextcloud tcsh
 mkdir -p /usr/local/etc/pkg/repos
 ```
 
-禁止 FreeBSD 中 pkg 包管理器的系统级源
+禁用 FreeBSD 的主 pkg 源
 
 ```
 vi /etc/pkg/FreeBSD.conf
@@ -288,7 +288,7 @@ FreeBSD: {
 }
 ```
 
-创建一个替换 `FreeBSD.conf` 的源配置文件：
+创建一个替代 `FreeBSD.conf` 的仓库配置文件：
 
 ```
 vi /usr/local/etc/pkg/repos/amd64-12-0.conf
@@ -303,7 +303,7 @@ amd64-12-0: {
 }
 ```
 
-用新的源来重新安装所有的包：
+用新仓库重新安装所有软件包：
 
 运行以下命令：
 
@@ -334,7 +334,7 @@ poudriere ports -p head -u
 poudriere bulk -j amd64-12-0 -p head -f nextcloudpkglist
 ```
 
-从 jail 更新
+在 jail 中更新
 
 ```
 jexec nextcloud tcsh
@@ -343,7 +343,7 @@ pkg update && pkg upgrade -y
 
 ## 设置 PostgreSQL
 
-### 我确定我开启了 `poudriere options` 参数，并在 nextcloud 上启用了 memcached 支持，稍后我将把它添加到 `make.conf` 文件中
+### 我记得我运行过 `poudriere options` 命令，并在 nextcloud 上启用了 memcached 支持；稍后得把这项加进 `make.conf` 文件
 
 在 jail 中运行以下命令：
 
@@ -371,7 +371,6 @@ chown postgres:postgres /var/db/postgres/data
 vi /etc/rc.conf
 ```
 
-：
 更新配置：
 
 ```
@@ -472,7 +471,7 @@ openssl req -x509 -nodes -days 3650 -newkey rsa:4096 -keyout nginx.key -out ngin
 something_random_from_bitwarden_or_other_password_manager
 ```
 
-使用你的最佳判断来填写密码提示后的提示信息。
+凭你的判断填写密码提示之后出现的各项提示信息。
 
 运行以下命令：
 
@@ -864,7 +863,7 @@ opcache.revalidate_freq=1
 [openssl]
 ```
 
-再次升级 `rc.conf` 文件：
+再次更新 `rc.conf` 文件：
 
 ```
 vi /etc/rc.conf
@@ -915,9 +914,9 @@ chown -R www:www /var/db/nextcloud
 chown -R www:www /usr/local/www/nextcloud
 ```
 
-在主机上用火狐浏览器打开网址  `https://172.16.28.2`
+在主机上用 Firefox 打开 `https://172.16.28.2`
 
-在 jail 上运行以下命令：
+在 jail 中运行以下命令：
 
 ```
 vi /etc/newsyslog.conf

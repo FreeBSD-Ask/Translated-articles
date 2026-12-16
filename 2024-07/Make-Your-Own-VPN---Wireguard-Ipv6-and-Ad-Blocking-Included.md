@@ -58,7 +58,7 @@ sysctl net.inet.ip.forwarding=1
 sysctl net.inet6.ip6.forwarding=1
 ```
 
-配置 Wireguard，需要进行一些步骤。首先，需要创建私钥：
+配置 Wireguard，需要一些步骤。首先，需要创建私钥：
 
 ```sh
 openssl rand -base64 32
@@ -103,7 +103,7 @@ wg0: flags=80c3<UP,BROADCAST,RUNNING,NOARP,MULTICAST> mtu 1420
 
 记录下 wgpubkey——它将用于配置客户端。
 
-就防火墙而言，OpenBSD 带有基本的 pf 配置。在我的设置中，我倾向于阻断不需要的内容，并允许可能有用的内容。但是，我喜欢把“坏人”挡在门外，所以我使用黑名单。pf 允许在运行时向表中插入和移除元素，因此防火墙可以相应地进行配置。
+就防火墙而言，OpenBSD 带有基本的 pf 配置。在我的设置中，我倾向于阻断不需要的内容，并允许可能有用的内容。但是，我喜欢把“坏人”挡在门外，所以我使用黑名单。pf 允许在运行时向表中插入和移除元素，因此防火墙可以相应配置。
 
 要下载并应用 Spamhaus 列表，我使用在互联网上找到的一个简单而有效的脚本。
 

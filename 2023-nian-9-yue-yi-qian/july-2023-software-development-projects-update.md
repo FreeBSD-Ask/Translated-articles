@@ -4,28 +4,28 @@
 - 发布日期：2023 年 8 月 16 日
 - 译者：ykla & ChatGPT
 
-衡量进展的方式有很多种，比如提交的速度、开发者的数量、FreeBSD Port 的数量等等。根据基金会资助的承包商数量这一衡量标准，我们正处于一个繁荣时期。截至撰写本文时，FreeBSD 基金会已经为 12 个不同的项目开展了合同。其中一些项目我们在过去的文章中有过介绍，另一些则是最近才开始的。接下来是这些承包工作的摘要，以及基金会员工的一些值得注意的进展。
+衡量 FreeBSD 进展的方式有很多，比如提交频率、开发者人数、FreeBSD Port 的数量等等。单看基金会资助的项目数量，我们正处在繁荣期。截至本文写作时，FreeBSD 基金会手上共有 12 个项目的合同。其中一些项目我们在此前的文章里介绍过，另一些则是最近才启动的。下面概述这些承包项目，以及基金会员工的一些值得注意的开发成果。
 
 **承包的工作**
 
 ## 文档和测试实习
 
-从 7 月开始，Yan-Hao Wang 开始在基金会进行夏季实习，从事各种任务。首先，Yan-Hao 将专注于改进我们的文档工具。其中一个可交付成果是构建了一个在线编辑器，让创建和编辑 man 页面变得尽可能简单。第二个是开发一个针对 FreeBSD man 页面和其他文档的“专家系统”。这个最佳努力和概念验证的交付成果将涉及将 FreeBSD 文档（如 man 页面和手册）导入向量数据库，以便诸如 ChatGPT 之类的大型语言模型在查询 FreeBSD 问题时可以“阅读”它们，从而提供更好的答案。改进我们的测试框架是夏季工作的第二个总体目标。例如，Yan-Hao 将为 `/bin`、`/sbin`、`/usr/bin` 和 `/usr/sbin` 以及 libxo 下的许多用户空间工具添加缺失的测试用例。最后，一些杂项的可交付成果包括更新 FreeBSD Jeknins tinderbox，并为树莓派 4 支持制定开发路线图。
+从 7 月起，Yan-Hao Wang 开始在基金会参加暑期实习，承担多项任务。首先，Yan-Hao 将专注于改进我们的文档工具。一项交付成果是构建一个在线编辑器，专门用来让 man 页面的创建和编辑尽可能简单。第二项是为 FreeBSD man 页面和其他文档开发一个“专家系统”。这项交付成果尽力而为，属于概念验证：把 man 页面、手册等 FreeBSD 文档导入向量数据库，这样 ChatGPT 之类的大语言模型在回答 FreeBSD 问题时可以先“读”到这些内容，给出更好的答案。夏季工作的第二个总体目标是改进测试框架。例如，Yan-Hao 会为 `/bin`、`/sbin`、`/usr/bin`、`/usr/sbin` 下的许多用户空间工具以及 libxo 补充缺失的测试用例。最后，其他交付成果还包括更新 FreeBSD Jenkins tinderbox，以及为树莓派 4 支持制定开发路线图。
 
-## 解决 Port OpenSSL 3 / LLVM 16 的问题
+## 解决 OpenSSL 3 与 LLVM 16 给 Ports 带来的问题
 
-发布 FreeBSD 14.0 的一个主要障碍，也是原定发布计划的延迟原因，是基本系统中的 OpenSSL 版本问题。由于计划于 2023 年 9 月终止对 OpenSSL 1.1.1 的支持，有必要在发布之前升级到 OpenSSL 3。基金会团队成员 Pierre Pronchery 与 FreeBSD 开发社区的其他成员基本上完成了更新，然而基本系统和 Ports 中依赖于 OpenSSL 的许多代码需要进行修复，以使其适用于这个新的主要版本。在更新基本系统中的 OpenSSL 的同时，LLVM 也被更新到了版本 16，这也引入了一些破坏性的变化，特别是在 Ports 中。大部分与 OpenSSL 3 和 LLVM 15 相关的关键问题已经得到解决，但是在 LLVM 16 中，大约有 800 个额外的 Port 无法构建，导致额外的 2800 个依赖的 Port 在完整的 Ports 构建中被跳过。Muhammad Moinur（Moin）Rahman 将完成这一耗时且繁琐的工作，修复与更新 OpenSSL 3 和 LLVM 16 相关的所有 Port 问题。
+发布 FreeBSD 14.0 的一个主要障碍，也是原定发布计划推迟的原因，是基本系统中的 OpenSSL 版本。由于 OpenSSL 1.1.1 计划于 2023 年 9 月终止支持，必须赶在发布前升级到 OpenSSL 3。基金会团队成员 Pierre Pronchery 与 FreeBSD 开发社区的其他成员大体上完成了更新，但基本系统和 Ports 里大量依赖 OpenSSL 的代码需要修复，才能适配这个新的主版本。基本系统更新 OpenSSL 的同时，LLVM 也升到了 16 版，同样带来了一些不兼容的改动，Ports 里尤其明显。与 OpenSSL 3 和 LLVM 15 相关的大部分关键问题已经解决，但在 LLVM 16 下，另有约 800 个 Port 构建失败，连带约 2800 个依赖它们的 Port 在完整构建 Ports 时被跳过。Muhammad Moinur（Moin）Rahman 将完成这项耗时又繁琐的工作：修复所有与 OpenSSL 3 和 LLVM 16 更新相关的 Port 问题。
 
-## 基于 AMD64 架构的 SIMD 增强型 libc 库
+## 为 amd64 提供 SIMD 增强的 libc
 
-现代计算机架构提供了 SIMD（单指令多数据）指令集扩展，可以同时处理多个数据。诸如 SSE、AVX 和 NEON 等 SIMD 指令集扩展在现代计算机上无处不在，并且为许多应用程序提供了性能优势。该项目的目标是为常见的 libc 函数提供 SIMD 增强版本，主要是那些在 string(3) 中描述的函数，以加速大多数 C 程序的执行。
+现代计算机架构提供 SIMD（单指令多数据）指令集扩展，能一次处理多组数据。SSE、AVX、NEON 等 SIMD 扩展在今天的计算机上随处可见，也让许多应用获得了性能优势。本项目的目标是为常见的 libc 函数（主要是 string(3) 中描述的那些）提供 SIMD 增强版本，让大多数 C 程序跑得更快。
 
-SIMD 技术通常用于数值应用，如视频编解码器、图形渲染和科学计算，同时在基本数据处理任务中也有助于 libc 函数实现的任务。虽然其他 libc 实现已经为标准 libc 函数提供了 SIMD 增强版本，但 FreeBSD libc 在很大程度上没有提供。Robert Clausecker 的这个项目的目标是提供这些相关 libc 库函数的 SIMD 增强版本，从而提高与之链接的软件性能。由于这些 libc 函数被大多数适用于 FreeBSD 的软件使用，这些增强预计将广泛受益于各种程序。该项目的主要重点是 amd64 架构，旨在根据 x86_64 psABI 定义的体系结构级别生成 SIMD 优化的实现。
+SIMD 技术常用于视频编解码、图形渲染、科学计算等数值应用，也能加速 libc 函数所实现的基本数据处理任务。其他 libc 实现早已为标准 libc 函数提供 SIMD 增强版本，FreeBSD libc 却基本没有。Robert Clausecker 的这个项目就是要为相关的 libc 函数提供 SIMD 增强版本，提升链接这些函数的软件的性能。FreeBSD 上大多数软件都会用到这些 libc 函数，因此预计各类程序都能广泛受益。项目主要针对 amd64 架构，按 x86_64 psABI 定义的架构级别生成经过 SIMD 优化的实现。
 
-针对每个被优化的函数，将提供多达四个实现：
+每个优化的函数最多提供四个实现：
 
 - 针对 amd64 进行优化的标量实现，但不使用任何 SIMD。
-- 基准实现，使用 SSE 和 SSE2，或者使用 x86-64-v2 实现，使用 SSE 扩展，包括 SSE4.2。
+- 基线实现，使用 SSE 和 SSE2；或者采用 x86-64-v2 实现，用上直至 SSE4.2 的全部 SSE 扩展。
 - 使用 AVX 和 AVX2 的 x86-64-v3 实现。
 - 使用 AVX-512F/BW/CD/DQ 的 x86-64-v4 实现。
 
@@ -33,77 +33,77 @@ SIMD 技术通常用于数值应用，如视频编解码器、图形渲染和科
 
 ## 网络暑期实习
 
-Naman Sood 是 FreeBSD 基金会的暑期实习生，他一直在从事与网络相关的任务，如：
+Naman Sood 是 FreeBSD 基金会的暑期实习生，一直从事网络相关的任务，例如：
 
-- 完成 Luiz Amaral 开始的工作，允许 pfsync 流量通过 IPv6 传输。
-- 更新工作，以实现 pf full cone NAT 的 RFC 4787 要求 1 和 3。
+- 完成 Luiz Amaral 开始的工作，让 pfsync 流量能够通过 IPv6 传输。
+- 更新相关工作，为 pf 的 full cone NAT 实现 RFC 4787 的要求 1 和 3。
 
-Naman 还修复了 pw(8) 和 du(1) 中的错误，并已开始探索由 Klaus P. Ohrhallinger 开始的 tcp 检查点和故障转移工作的完成。
+Naman 还修复了 pw(8) 和 du(1) 的缺陷，并开始研究如何完成 Klaus P. Ohrhallinger 启动的 tcp 检查点与故障转移工作。
 
-## 使用 ktrace(1) 进行安全沙箱化
+## 用 ktrace(1) 做安全沙箱
 
-从 6 月开始，Jake Freeland 开始在基金会实习，从事与 Capsicum 相关的项目。Capsicum 是用于限制应用程序和库所赋予的功能的工具。其核心思想很直观；进入能力模式后，资源获取和外部通信将受到限制。围绕这个原则设计程序相对容易，但是当不是设计为沙箱化的应用程序需要在此环境中运行时就会出现问题。很难确定哪些操作会引起 Capsicum 违规，并且无法预先打开尚未被请求或命名的资源。此外，开发人员在实施 Capsicum 功能之前需要对程序有深入了解。由于这些挑战，近年来围绕该框架的进展和开发逐渐减少。
+从 6 月起，Jake Freeland 开始在基金会实习，参与 Capsicum 相关项目。Capsicum 的初衷是限制赋予应用和库的能力。核心思想很直观：一旦进入能力模式，资源获取和对外通信就会受到限制。按这个原则设计程序相当容易，麻烦的是，有些应用本来不是为沙箱设计的，却要在这个环境中运行。很难判断哪些操作会触发 Capsicum 违规，而且对于尚未请求或命名的资源，也无法预先打开。此外，开发者在实现 Capsicum 功能之前，还得把程序摸透。由于这些挑战，近年来围绕该框架的工作日渐冷清。
 
-这个实习将涉及一系列项目，总体目标是复兴 Capsicum。主要目标是增强和简化希望将其现有程序转换为 Capsicum 模式的开发人员的体验。Capsicum 的最大敌人是其陡峭的学习曲线。将程序重构为支持能力模式通常要求开发人员知道什么会引起 Capsicum 违规，并知道如何重新组织给定程序以避免违规。有时这个过程很简单，但是更大的程序通常需要按需使用资源，找出如何满足这些需求可能会很困难。为开发人员提供更多便捷的程序 Capsicum 化工具将平缓学习曲线。如果 Capsicum 化变得容易，那么更多的开发人员将采用它。
+这次实习会涉及多个项目，总体目标是复兴 Capsicum。主要目标是改善并简化开发者把现有程序 Capsicum 化的体验。Capsicum 最大的敌人就是陡峭的学习曲线。要把程序改造成支持能力模式，开发者通常得知道什么会触发 Capsicum 违规，还要知道如何调整程序结构来避开违规。有时这一步很简单，但较大的程序往往要按需获取资源，怎么满足这些需求可能很棘手。给开发者提供更多顺手的 Capsicum 化工具，可以降低学习曲线。Capsicum 化变容易了，采用它的开发者自然会多起来。
 
-在进行 Capsicum 化的第一个逻辑步骤是确定你的程序何时引发能力违规。你可以通过查看源代码并删除与 Capsicum 不兼容的代码来解决此问题，但这可能很繁琐，并且需要开发人员熟悉在能力模式中不允许的所有内容。手动查找违规的替代方法是使用 ktrace(1)，它可以记录指定进程的内核活动。虽然 ktrace 可以记录并返回有关程序违规的额外信息，但这可能不方便，因为 ktrace 在程序终止之前只报告第一个能力违规。
+做 Capsicum 化，合乎逻辑的第一步是弄清程序在什么时候触发能力违规。你可以翻看源码、删掉与 Capsicum 不兼容的代码，但这可能很繁琐，还要求开发者熟悉能力模式下所有不被允许的操作。手工查找之外的另一条路是用 ktrace(1)，它可以记录指定进程的内核活动。ktrace 能记录并返回关于程序违规的额外信息，可也有不便之处：程序终止之前，它只报告第一个能力违规。
 
-由 Jake 编写的新 ktrace 扩展可以在程序不处于能力模式时记录违规。这意味着能力违规跟踪可以在未经修改的程序上运行，而且由于不需要在能力模式下运行程序，即使在发生能力违规时，它仍将获取资源并正常执行。
+Jake 新写的 ktrace 扩展可以在程序不处于能力模式时记录违规。这意味着可以直接在未改动的程序上跟踪能力违规；而且程序不必运行在能力模式下，所以即便发生能力违规，它仍能获取资源、正常执行。
 
-完成 ktrace 扩展后，Jake 将开始对各种实用程序进行 Capsicum 化，包括 syslogd(8)、NFS 守护程序、ggatec(8)/ggated(8)、tftpd(8)、ntpd(8) 和 libarchive(8)。
+ktrace 扩展完成后，Jake 将着手把各种工具 Capsicum 化，包括 syslogd(8)、NFS 守护进程、ggatec(8)/ggated(8)、tftpd(8)、ntpd(8) 和 libarchive(8)。
 
 ## 无线实习
 
-在 2022 年谷歌代码之夏的贡献者 En-Wei Wu，于 2023 年初开始在 FreeBSD 基金会实习，从事 FreeBSD 无线驱动程序和工具方面的工作。这项工作分为三个组成部分。
+En-Wei Wu 是 2022 年谷歌代码之夏的贡献者，2023 年初开始在 FreeBSD 基金会实习，负责 FreeBSD 无线驱动和工具。工作分为三部分。
 
-- 将通过扩展 wtap，增加对目前仅支持的 802.11b 之外的更多 802.11 物理层的支持。wtap 的其他工作将包括添加 WPA/WPA2/WPA3 支持，以便可以测试 wpa supplicant(8) 和 hostapd(8)。
-- 将在 hostapd(8) 中添加对 WPA2 预身份验证的支持。WPA2 是 IEEE 802.11i 规范的一部分定义的身份验证协议。现在，这个协议常用于对无线站点进行认证以访问接入点。该协议的一部分是能够在一个或多个接入点上对站点进行预认证，以便快速进行漫游。FreeBSD 在用于构建启用 WPA 的接入点的 hostapd 程序中缺乏对该协议的支持。此任务将移植现有的 Linux 代码，以在 hostapd 中支持预身份验证。这主要涉及重写一些用户模式的多播代码并测试结果。对于 FreeBSD 外部托管的第三方源代码的修改应在适用时上游到相应的项目。
-- 将完成对 802.11 驱动程序的工作。通过完成 Adrian Chadd 在驱动程序上开始的工作，将 port ath10k 驱动程序。还将通过协助 Bjoern Zeeb 开发和测试诸如 rtw88 和 rtw89 之类的 Realtek 驱动程序来提供帮助。
+- 目前 wtap 只支持 802.11b，将扩展它，支持更多 802.11 物理层。wtap 的其他工作还包括加入 WPA/WPA2/WPA3 支持，以便测试 wpa supplicant(8) 和 hostapd(8)。
+- 在 hostapd(8) 中加入 WPA2 预认证支持。WPA2 是 IEEE 802.11i 规范中定义的一种身份验证协议，如今无线站点接入接入点时常用它来认证。协议的一项功能是：站点可在一个或多个接入点上预先认证，从而快速漫游。FreeBSD 用来搭建 WPA 接入点的 hostapd 程序也缺少这项协议支持。本任务会移植 Linux 现有的代码，让 hostapd 支持预认证，主要涉及重写一些用户态多播代码并测试结果。如果改动了托管在 FreeBSD 之外的第三方源码，应视情况向上游项目提交。
+- 802.11 驱动方面的工作也将完成。将接手 Adrian Chadd 在该驱动上未完成的工作，把 ath10k 移植过来。还会协助 Bjoern Zeeb 开发和测试 rtw88、rtw89 等 Realtek 驱动。
 
-## 增强持续集成
+## 持续集成改进
 
-FreeBSD 基于 Jenkins 的持续集成基础设施当前在开发人员将提交推送到 FreeBSD 源代码库时启动作业。虽然这对于识别新引入的问题很有价值，但更好的方法是在将其推送到主分支之前轻松地识别这些问题。可以通过在预提交环境中使 CI 测试对开发人员更可用，并且通过拥有私有的 FreeBSD 运行程序，流行的 git 托管服务可以利用这些程序为推送到私有分支的人们创建 CI 基础设施来实现这一目标。为此，Muhammad Moinur Rahman 的目标是采取由 Li-Wen Hsu 编写的 CI 脚本，并将其作为构建系统的一部分提供给开发人员。类似于 make universe 或 make tinderbox 可以构建所有支持的体系结构，make ci 将为所有支持的构建实现类似的功能。另一个目标是使开发人员在调试问题时能够运行单个 CI 作业。希望这种灵活性还将使其他人能够将这些构建/脚本集成到其他 CI 工具中，如从 Github 运行的 Cirrus CI 等。
+FreeBSD 的 CI 基础设施基于 Jenkins，目前开发者每向 FreeBSD 源码库推送一次提交，它就会启动一个作业。这对发现新引入的问题很有价值，但更好的做法是在推送到主分支之前就把问题找出来。要做到这一点，一是让 CI 测试在预提交环境中对开发者更易用，二是建立私有的 FreeBSD runner，让流行的 git 托管服务借此为推送到私有分支的人搭建 CI 基础设施。为此，Muhammad Moinur Rahman 打算把 Li-Wen Hsu 编写的 CI 脚本整理出来，作为构建系统的一部分提供给开发者。make universe 和 make tinderbox 能构建所有支持的架构，make ci 则会对所有支持的构建做类似的事。另一个目标是让开发者在调试问题时能单独运行某个 CI 作业。希望这种灵活性也能让其他人把这些构建和脚本接入其他 CI 工具，比如从 Github 运行的 Cirrus CI。
 
-## 改进 kinst DTrace provider
+## 改进 kinst DTrace 提供程序
 
-DTrace 是一个框架，使管理员和内核开发人员能够实时观察内核行为。DTrace 具有称为“provider”的内核模块，它使用“探针”在内核中执行特定的仪器操作。kinst 是由 Christos Margiolis 和 Mark Johnston 于 GSOC 2022 的一部分创建的新 DTrace 提供程序，它允许进行指令级跟踪，即对于给定的内核函数，用户可以跟踪其中的每个指令。该提供程序在 FreeBSD 14.0 中可用。
+DTrace 是一个框架，让管理员和内核开发者能够实时观察内核行为。DTrace 有称为“提供程序”（provider）的内核模块，它们借助“探针”在内核中完成特定的插桩。kinst 是 Christos Margiolis 和 Mark Johnston 在 GSOC 2022 期间新写的 DTrace 提供程序，支持指令级跟踪：对给定的内核函数，用户可以跟踪其中的每条指令。该提供程序已随 FreeBSD 14.0 提供。
 
-kinst 探针采用 `kinst::<function>:<offset>` 的形式，其中 `<function>` 是要跟踪的内核函数，`<offset>` 是特定的指令。可以使用 kgdb(1) 从函数的反汇编中获取这些偏移量。例如，以下命令将在每次执行 vm_fault() 时跟踪其第一条指令：［ 注：原文如此 ］
+kinst 探针的形式是 `kinst::<function>:<offset>`，其中 `<function>` 是要跟踪的内核函数，`<offset>` 是具体指令。可以用 kgdb(1) 从函数的反汇编中得到这些偏移量。例如，下面的命令会在 vm_fault() 每次执行时跟踪它的第一条指令：［ 注：原文如此 ］
 
-这个项目于 7 月下旬完成，实现了内联函数跟踪。为了实现这个功能，使用了 DWARF 调试标准，以便能够检测内联调用并相应地处理它们。利用了 DWARF 和 kinst 的功能，解决了 FBT 的一些缺点，例如尾部调用优化问题（DTrace 手册的第 20.4 章）和内联跟踪能力的缺失。
+这个项目于 7 月下旬完成，实现了内联函数跟踪。为此，项目采用 DWARF 调试标准，以检测内联调用并作相应处理。借助 DWARF 和 kinst 的能力，弥补了 FBT 的一些短板，比如尾调用优化问题（DTrace 手册第 20.4 章）和缺少内联跟踪能力。
 
 项目交付成果包括：
 
-- 添加 kinst 的入口和返回探针，类似于内联跟踪所需的 FBT
-- 扩展 kinst，通过使用 FreeBSD 的 dwarf(3)，能够跟踪内联调用
-- 添加一个“locals”结构，用于存储跟踪函数的局部变量。例如，对于 kinst:: foo: <x>，我们可以在 D 脚本中使用 print(locals-> bar) 来打印局部变量 bar
-- 添加一个新的 dtrace(1) 参数，在 dt_sugar 应用转换后转储 D 程序。这对于调试 dt_sugar 本身非常有用。
-- 将 kinst 移植到 riscv / arm64。
+- 为 kinst 添加入口和返回探针，作用类似于内联跟踪所需的 FBT 探针
+- 扩展 kinst，借助 FreeBSD 的 dwarf(3) 跟踪内联调用
+- 添加“locals”结构，存放被跟踪函数的局部变量。例如对于 kinst::foo:<x>，可以在 D 脚本里用 print(locals->bar) 打印局部变量 bar
+- 为 dtrace(1) 添加新参数，在 dt_sugar 完成转换后转储 D 程序。这对调试 dt_sugar 本身很有用。
+- 将 kinst 移植到 riscv 和/或 arm64。
 
 ## FreeBSD 作为一级 cloud-init 平台
 
-cloud-init 是在云中配置服务器的标准方式。不幸的是，除了 Linux 以外的操作系统对 cloud-init 的支持相当有限，而且缺乏对 FreeBSD 的 cloud-init 支持阻碍了将 FreeBSD 作为一级平台提供的云提供商这一愿望。为了解决这个问题，FreeBSD 基金会与 Mina Galić 签订合同，使 FreeBSD 的 cloud-init 支持与 Linux 支持保持一致。项目交付成果包括完成对特定网络类的提取，实现 ifconfig(8) 和 login.conf(5) 解析器，实现 IPv6 配置，为 Azure 创建 devd 规则，并编写有关将 FreeBSD 投入生产的手册文档。
+cloud-init 是在云中配置服务器的标准方式。遗憾的是，除 Linux 外，各操作系统对它的支持都相当有限；FreeBSD 缺少 cloud-init 支持，这让想把 FreeBSD 作为一级平台提供的云提供商很为难。为此，FreeBSD 基金会与 Mina Galić 签约，让 FreeBSD 的 cloud-init 支持达到与 Linux 相当的水平。项目交付成果包括：完成某些网络类的抽取，实现 ifconfig(8) 和 login.conf(5) 解析器，实现 IPv6 配置，为 Azure 创建 devd 规则，以及编写手册文档，说明如何把 FreeBSD 用于生产环境。
 
-在上个季度完成了一些项目里程碑：
+上个季度完成了几个项目里程碑：
 
-- 临时网络类已被重写并变得与平台无关。
+- 临时网络类已经重写，并与平台无关。
 
-这些类被多个云提供商用于在检索实际配置之前初始化临时网络。
+多家云提供商使用这些类，在获取实际配置之前先初始化临时网络。
 
-- cloud-init 在 Vultr 上成功测试通过。
+- cloud-init 已在 Vultr 上测试通过。
 
 希望在下一个 cloud-init 发布时，可以说服 Vultr 将其 FreeBSD 镜像切换到 cloud-init。
 
 - 扩展了 BSD 的 rsyslog 支持。
-- 添加了一个用于 cloud-init 的 ds-identify 的 rc 脚本，这应该使零配置设置的速度提高数个数量级。
+- 为 cloud-init 的 ds-identify 添加了 rc 脚本，应该能让零配置设置快上几个数量级。
 
-ds-identify 首先运行，非常快速地猜测机器正在运行的云提供商。然后，cloud-init 仅使用该猜测，而不是通过完整的可能的云提供商列表进行迭代和失败。构建自定义镜像的人可以轻松地禁用它（通过删除“/usr/local/etc/rc.d/dsidentify”），并自己提供特定的列表，从引导时间中减少几毫秒。
+ds-identify 最先运行，很快猜出机器所在的云提供商。cloud-init 随后只用这个猜测，而不必遍历所有可能的云提供商、逐个失败。自己构建镜像的人可以轻松禁用它（删掉“/usr/local/etc/rc.d/dsidentify”），自行提供指定列表，这样还能再省下几毫秒的启动时间。
 
-接下来的步骤将是继续进行网络重构任务，并为 FreeBSD 添加 LXD 支持，以便将其包含在 CI 测试中。后者将涉及对 [LXD](https://github.com/canonical/lxd/pull/11761) 的工作，以及对 [FreeBSD virtio](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=271793) 子系统的工作。
+下一步是继续网络重构，并为 FreeBSD 添加 LXD 支持，以便纳入 CI 测试。后者既涉及 [LXD](https://github.com/canonical/lxd/pull/11761) 的开发，也涉及 [FreeBSD virtio](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=271793) 子系统。
 
-## 在 FreeBSD 上的 OpenStack
+## FreeBSD 上的 OpenStack
 
-OpenStack 是一个开源的云操作系统，可以用于多种资源，包括虚拟机、容器和裸金属服务器。OpenStack 的控制平面主要针对 Linux，而 FreeBSD 只被非官方地支持作为客户操作系统。用户可以在开放的云平台上创建 FreeBSD 实例，但目前管理员或运营商无法在 FreeBSD 主机上设置运行 OpenStack 部署。鉴于基于云的部署的日益重要性，以及 OpenStack 在各种云提供商中的流行度，FreeBSD 基金会已经与 Chin-Hsin Chang 签订合同，将 OpenStack 组件移植到 FreeBSD 主机上，使整个系统可以在 FreeBSD 主机上运行。
+OpenStack 是一个开源云操作系统，可管理虚拟机、容器、裸金属服务器等多种资源。OpenStack 的控制平面主要面向 Linux，FreeBSD 只作为客户操作系统得到非官方支持。用户可以在开放云平台上创建 FreeBSD 实例，但目前管理员或运营商还无法在 FreeBSD 主机上部署运行 OpenStack。鉴于云部署越来越重要，OpenStack 又在各大云提供商中广受欢迎，FreeBSD 基金会已与 Chin-Hsin Chang 签约，把 OpenStack 组件移植到 FreeBSD 主机，让整套系统都能跑在 FreeBSD 上。
 
 要移植到 FreeBSD/amd64 的基于 Linux 的 OpenStack 组件包括但不限于：
 
@@ -112,36 +112,36 @@ OpenStack 是一个开源的云操作系统，可以用于多种资源，包括�
 - Nova（实例生命周期管理）
 - Neutron（覆盖网络管理）。
 
-截至 2023 年第二季度，一些重要的成就包括：
+截至 2023 年第二季度，主要成果包括：
 
-- 解决实例内部的网络连接问题
-- 添加了同时生成多个实例的功能
-- 从 Python 3.8 移植到 3.9
+- 解决了实例内部的网络连接问题
+- 可以同时创建多个实例
+- 从 Python 3.8 迁移到 3.9
 - 完成了 Keystone 的移植
-- nova-compute 现在为每个创建的实例（虚拟机）生成不同的控制台
+- nova-compute 现在为每个创建的实例（虚拟机）生成各自的控制台
 
-已经开始移植 nova-novncproxy 和 nova-serialproxy，这将增加访问实例控制台的方式。为了降低那些想要测试工作的人的门槛，开发环境也已从物理实例迁移到虚拟实例。有兴趣进行测试的任何人都应该知道，在 Linux KVM 之上运行 bhyve 虚拟机仍然存在问题。有关该问题的详细说明可以在 <https://hackmd.io/@starbops/SkdJON2un> 找到。未来计划的其他工作包括改进控制台代理服务，使整体工作流更加流畅。构建概念验证站点的逐步文档可以在 <https://github.com/openstack-on-freebsd/docs> 找到。每个 OpenStack 组件的修补版本位于同一 GitHub 组织下。
+已开始移植 nova-novncproxy 和 nova-serialproxy，实例控制台的访问方式将因此增多。为了降低想测试这项成果的人的门槛，开发环境也已从物理机迁到虚拟机。有意测试的人需要注意，在 Linux KVM 上运行 bhyve 虚拟机仍有问题。问题的详细说明见 <https://hackmd.io/@starbops/SkdJON2un>。近期计划的其他工作包括改进控制台代理服务，让整个工作流程更顺畅。搭建概念验证站点的分步文档见 <https://github.com/openstack-on-freebsd/docs>。每个 OpenStack 组件打过补丁的版本都在同一 GitHub 组织下。
 
-## 使用日志软更新进行文件系统快照
+## 在使用日志式软更新的文件系统上做快照
 
-UFS/FFS 文件系统具有进行快照的能力。由于快照能力是在写入软更新之后添加的，因此它们已与软更新完全集成。然而，在 2010 年添加了日志软更新之后，它们从未与快照集成。因此，在运行日志软更新的文件系统上无法使用快照。仍然需要 UFS 快照的两个情况是：它们允许对活动文件系统进行可靠的转储，从而避免可能的停机时间；它们允许运行后台 fsck。与 ZFS 中需要进行校验类似，需要定期运行 fsck 以查找未检测到的磁盘故障。快照允许在活动文件系统上运行 fsck，而不需要安排停机时间。这项工作需要对 UFS/FFS 软更新和快照内核代码以及 fsck_ffs 实用程序进行广泛的更改。
+UFS/FFS 文件系统支持快照。快照功能是在软更新之后加入的，因此与软更新完全集成。但 2010 年加入日志式软更新时，却始终没有与快照集成。因此，启用日志式软更新的文件系统上用不了快照。有两种情况仍然离不开 UFS 快照：其一，它们能可靠地转储在线文件系统，避免可能长达数小时的停机；其二，它们允许在后台运行 fsck。如同 ZFS 需要 scrub，fsck 也要定期运行，才能发现未被察觉的磁盘故障。有了快照，就能在在线文件系统上运行 fsck，无需安排停机。这项工作需要大幅改动 UFS/FFS 软更新与快照的内核代码，以及 fsck_ffs 工具。
 
-该工作分为两个里程碑。里程碑 1 于 2022 年底完成，可以在运行日志软更新的情况下进行快照。这些快照可用于对活动文件系统进行后台转储。里程碑 2 涉及将 fsck_ffs 扩展为能够使用在运行日志软更新的文件系统上的快照进行后台检查。截至 8 月中旬，内核和 fsck_ffs 所需的更改已经完成，并且测试进展顺利。
+工作分两个里程碑。里程碑 1 于 2022 年底完成，让启用日志式软更新的文件系统也能做快照。这些快照可用于在后台转储在线文件系统。里程碑 2 是扩展 fsck_ffs，使其能利用启用日志式软更新的文件系统上的快照做后台检查。截至 8 月中旬，内核和 fsck_ffs 所需的改动已经完成，测试进展顺利。
 
-与此项目相关，Kirk 还解决了一些最近报告的文件系统 Panic 问题以及一些较旧的 UFS 错误。其中包括可能触发 UFS 超级块完整性检查中的虚假损坏警告的错误。所有修复都在 FreeBSD 14 中进行了测试，并与 FreeBSD 13 相关的内容也被合并到主线。
+与此项目相关，Kirk 还处理了一些最近报告的文件系统 panic，以及几个较旧的 UFS 缺陷。其中包括可能让 UFS 超级块完整性检查误报损坏的错误。所有修复都经过测试，赶上了 FreeBSD 14 的收录；与 FreeBSD 13 相关的修复也已 MFC。
 
-## WIFI
+## WiFi
 
-FreeBSD WiFi 栈需要持续维护和开发，以跟上新标准和设备的发展。基金会资助 Bjoern Zeeb 将支持当前一代英特尔 WiFi 设备的功能集成到 Linux 内核的双重许可的上游驱动程序中。在合同下，Bjoern 还将承担相关的无线工作，例如开发 802.11 LinuxKPI 和集成其他无线驱动程序，比如来自 Realtek 的驱动程序。
+FreeBSD 的 WiFi 协议栈需要持续维护和开发，才能跟上新标准和设备。基金会资助 Bjoern Zeeb，把支持当前一代英特尔 WiFi 设备的工作迁移到 Linux 内核中双重许可的上游驱动上。按合同，Bjoern 还承担相关的无线工作，例如开发 802.11 LinuxKPI，并集成 Realtek 等其他厂商的无线驱动。
 
-在最新的季度中，Bjoern 几乎所有的时间都用于为 iwlwifi(4) 更新做准备的 LinuxKPI 更新，以及对其他驱动程序（如 rtw88、rtw89、mt76 和 ath10k）的更新，以及对 ath11k 和 ath12k 的准备。这项工作的大部分已经在代码库中，并将很快与构建连接，供人们测试。
+上个季度，Bjoern 几乎把全部时间都花在 LinuxKPI 更新上，为 iwlwifi(4) 的更新做准备；同时也更新了 rtw88、rtw89、mt76、ath10k 等其他驱动，并为 ath11k、ath12k 做准备。大部分工作已经进入代码库，很快就会接入构建，供大家测试。
 
 ## 其他基金会工作
 
-正如我们在 2023 年第二季度状态报告中所报道的，339 个 src，155 个 ports 和 20 个 doc tree 的提交将 FreeBSD 基金会标识为赞助商。其中一部分工作包括：
+正如我们在 2023 年第二季度状态报告中所述，有 339 个 src 提交、155 个 ports 提交和 20 个 doc tree 提交将 FreeBSD 基金会列为赞助方。其中一部分工作包括：
 
-- 修复 man: fsck_ffs [8] 的错误
-- 修复 man: killpg [2] 的错误
+- 修复 man:fsck_ffs[8] 的缺陷
+- 修复 man:killpg[2] 的缺陷
 - 改进 hwpmc
 - 改进 vmm
 - 更新 libfido2 至 1.9.0 版本
@@ -149,84 +149,85 @@ FreeBSD WiFi 栈需要持续维护和开发，以跟上新标准和设备的发�
 - 各种 riscv 的改进
 - 从版本 4.9.3 到版本 4.99.4 的 tcpdump 供应商导入和更新
 
-基金会技术团队的成员在 5 月 17 日至 18 日在加拿大渥太华举行的开发者峰会上发表了演讲。这包括主持谷歌代码之夏、[FreeBSD 基金会](https://wiki.freebsd.org/DevSummit/202305?action=AttachFile&do=view&target=FreeBSD_Foundation_Devsummit_Spring_2023_Day_2.pdf) [技术审查](https://wiki.freebsd.org/DevSummit/202305?action=AttachFile&do=view&target=FreeBSD_Foundation_Devsummit_Spring_2023_Day_2_part1.pdf) 和 [工作流](https://docs.google.com/presentation/d/e/2PACX-1vSnEW5Z0ttQOAeqEEY8KHkfiRGeFUm4i8XrYsfY8TNYD--yx1P6MUu2_u-mCcpe6PMMITjeDIgT31CC/pub) 工作组会议。基金会团队成员 Pierre Pronchery 讨论了 [BSD 之间的驱动器协调性](https://www.bsdcan.org/events/bsdcan_2023/schedule/speaker/89-pierre-pronchery/)，而 En-Wei Wu 则讨论了在基金会合同下完成的 [wtap 工作](https://www.bsdcan.org/events/bsdcan_2023/schedule/session/139-add-operating-modes-to-wtap4/)。
+
+5 月 17 日至 18 日，基金会技术团队成员在加拿大渥太华的开发者峰会上做了演讲，包括主持谷歌代码之夏、[FreeBSD 基金会](https://wiki.freebsd.org/DevSummit/202305?action=AttachFile&do=view&target=FreeBSD_Foundation_Devsummit_Spring_2023_Day_2.pdf) [技术审查](https://wiki.freebsd.org/DevSummit/202305?action=AttachFile&do=view&target=FreeBSD_Foundation_Devsummit_Spring_2023_Day_2_part1.pdf) 和 [工作流](https://docs.google.com/presentation/d/e/2PACX-1vSnEW5Z0ttQOAeqEEY8KHkfiRGeFUm4i8XrYsfY8TNYD--yx1P6MUu2_u-mCcpe6PMMITjeDIgT31CC/pub) 工作组会议。基金会团队成员 Pierre Pronchery 讨论了 [BSD 各家驱动之间的协调](https://www.bsdcan.org/events/bsdcan_2023/schedule/speaker/89-pierre-pronchery/)，En-Wei Wu 则讨论了在基金会合同下完成的 [wtap 工作](https://www.bsdcan.org/events/bsdcan_2023/schedule/session/139-add-operating-modes-to-wtap4/)。
 
 ## 基本系统中的 OpenSSL 3 更新
 
-正如先前提到的，上游对 OpenSSL 1.1 分支的支持即将移除，这是发布 FreeBSD 14.0 的主要障碍。新的基金会团队成员 Pierre Pronchery，以及 Ed Maste 和 FreeBSD 开发社区的其他成员开始更新我们的基本系统中的 OpenSSL 到版本 3。
+如前所述，上游对 OpenSSL 1.1 分支的支持即将结束，这是发布 FreeBSD 14.0 的主要障碍。基金会新成员 Pierre Pronchery 与 Ed Maste 及 FreeBSD 开发社区的其他成员一起，着手把基本系统中的 OpenSSL 更新到 3.0 版。
 
-OpenSSL 是一个用于通用加密和安全通信的库。它提供了 SSL 和 TLS 网络协议的开源实现，这些协议广泛用于应用程序，如电子邮件、即时通讯、Voice over IP（VoIP）或更重要的是全球 Web（即 HTTPS）。假设 Apache 和 nginx Web 服务器使用 OpenSSL，它们的网络流量的合并市场份额超过 50%，这将巩固 OpenSSL 作为互联网基础设施的领导地位和关键重要性。
+OpenSSL 是一个通用加密与安全通信库。它提供 SSL 和 TLS 网络协议的开源实现，这些协议广泛用于电子邮件、即时通讯、IP 语音（VoIP），更不用说全球 Web（即 HTTPS）。假设 Apache 和 nginx 都使用 OpenSSL，两者在 Web 流量中的合计份额超过 50%，这更加坐实了 OpenSSL 在互联网基础设施中的领先地位和关键作用。
 
-自 2016 年 8 月首次发布以来，OpenSSL 1.1 分支已被大多数 Linux 和 BSD 系统采用，并通过长期支持政策得到上游维护人员的支持。然而，官方支持计划在今年 9 月中旬结束，因此迫切需要考虑采用其继任者 3.0 分支来进行长期支持。
+自 2016 年 8 月首次发布以来，大多数 Linux 和 BSD 系统都采用了 OpenSSL 1.1 分支，上游维护者也通过长期支持政策继续支持它。然而，官方支持计划于今年 9 月中旬结束，因此迫切需要考虑采用它的继任者 3.0 分支来获得长期支持。
 
-OpenSSL 在过去的几年中已经发展壮大，现在有超过 50 万行的代码分布在 2000 多个文件中。或许作为其结果，它的构建系统相对复杂，通常需要 Perl，而自从 5.0-RELEASE 以来，Perl 已从 FreeBSD 的基本系统中移除。然而，幸运的是，可以按照 FreeBSD 的方式导入和设置 OpenSSL 的 3.0.9 版本，并且现在已经成为计划中的 FreeBSD 14.0 RELEASE 的一部分。
+OpenSSL 这些年来规模大了许多，如今有 50 万行以上的代码，分布在 2000 多个文件里。也许正因如此，它的构建系统相对复杂，一般要用 Perl，而 FreeBSD 自 5.0-RELEASE 起就把 Perl 移出了基本系统。所幸，我们按 FreeBSD 的方式导入并配置了 OpenSSL 3.0.9，它如今已成为计划中的 FreeBSD 14.0-RELEASE 基本系统的一部分。
 
-可以说，OpenSSL 3 是一个新的重大发布。首先，它有问题的许可模型终于得到了解决，完全转向了 Apache License 2.0。然后，OpenSSL 3 引入了提供程序模块的概念。虽然过时的加密算法已被隔离到“legacy”模块中，但也可以将实现限制为 [FIPS](https://en.wikipedia.org/wiki/Federal_Information_Processing_Standards) 标准的部分，其中包括 fips 模块。然后，后者可以从专用的认证流程中获益，并且可以得到官方的验证（例如在撰写这些内容时的 3.0.8 版本）。
+说 OpenSSL 3 是一次新的重大发布，都算轻描淡写。首先，它棘手的许可问题终于解决，完全转向 Apache License 2.0。接着，OpenSSL 3 引入了提供程序模块的概念。过时的加密算法被隔离到“legacy”模块；同时也可以把实现限定为符合 [FIPS](https://en.wikipedia.org/wiki/Federal_Information_Processing_Standards) 标准的部分，这就是 fips 模块。后者还能走专门的认证流程，获得官方验证（撰写本文时是 3.0.8 版本）。
 
-此外，更新的库带有版本升级，因为使用 OpenSSL 1.1 的应用程序需要重新编译以使用 3.0。许多 API 函数已被弃用，并用更新、更通用的替代方法取而代之，但仍然可以明确地请求旧的 API，并让 OpenSSL 3 相应地公开它们。FreeBSD 已经利用了这个可能性来帮助过渡，其中一些库和应用程序简单地被配置为请求 OpenSSL 1.1 的 API。这些组件将逐步更新，以便在未来的时间内使用 OpenSSL 3 的本地 API。
+此外，新版库升了版本号，使用 OpenSSL 1.1 的应用必须重新编译才能用 3.0。许多 API 函数已被弃用，取而代之的是更新、更通用的接口，但仍可以显式请求旧 API，OpenSSL 3 会照此提供。FreeBSD 就利用这一点帮助过渡：把一些库和应用直接配置成请求 OpenSSL 1.1 API。这些组件将逐步更新，最终改用 OpenSSL 3 的原生 API。
 
-虽然与更新相关的一个已知的性能影响是在使用小输入块大小时，但在处理 1KB 及以上大小的块时，其影响较小。另一个挑战在于 FIPS 提供程序模块，目前需要一些手动步骤才能使其正常工作。我们目前正在寻找一种解决方案，以便默认情况下将 FreeBSD 与功能性的 FIPS 提供程序一起交付。
+已知这次更新会影响小输入块下的性能，但处理 1KB 及以上的块时影响很小。另一个挑战是 FIPS 提供程序模块，目前还得手动操作一番才能用。我们正在寻找办法，让 FreeBSD 默认就附带可用的 FIPS 提供程序。
 
-## 将 amd64 的最大 CPU 数从 256 增加到 1024
+## 把 amd64 的最大 CPU 数从 256 提高到 1024
 
-默认的 amd64 和 arm64 FreeBSD 内核配置当前支持最多 256 个 CPU。可以通过设置内核参数 MAXCPU 来构建支持更大核心数量的自定义内核。然而，拥有超过 256 个 CPU 的商品系统正在变得越来越普遍，并且在 FreeBSD 14 的支持生命周期中将越来越常见。我们希望将默认的最大 CPU 数增加到 1024，以便在 FreeBSD 14 上支持这些系统。基金会团队成员 Ed Maste 和其他开发人员已经进行了许多更改，以支持更大的默认 MAXCPU，包括将 cpuset_t 的用户空间最大值修复为 1024。还进行了一些更改，以避免静态的 MAXCPU 大小的数组，将其替换为按需内存分配。还需要额外的工作来继续减少由 MAXCPU 大小的静态分配和解决非常高核心数系统上的可扩展性瓶颈，但目标是在支持大型 CPU 数的情况下发布具有稳定 ABI 和 KBI 的 FreeBSD 14。
+默认的 amd64 和 arm64 FreeBSD 内核配置目前最多支持 256 个 CPU。设置内核选项 MAXCPU，即可构建支持更多核心的自定义内核。然而，拥有超过 256 个 CPU 的商用系统越来越常见，在 FreeBSD 14 的支持周期内还会更普遍。我们希望把默认最大 CPU 数提高到 1024，让 FreeBSD 14 开箱就能支持这些系统。基金会团队成员 Ed Maste 和其他开发者已经做了许多改动来支持更大的默认 MAXCPU，包括把 cpuset_t 的用户空间上限修正为 1024。还有一些改动旨在避免按 MAXCPU 大小静态分配数组，改为按需分配内存。还需要继续减少按 MAXCPU 大小进行的静态分配，并解决核心数极高的系统上的可扩展性瓶颈，但目标是在支持大量 CPU 的同时，让 FreeBSD 14 以稳定的 ABI 和 KBI 发布。
 
 ## 谷歌代码之夏
 
-2023 年版的谷歌代码之夏的编码刚刚过了中点，七个 FreeBSD 项目的进展情况已在 WIKI 上有所记录。基金会团队成员担任我们的组织管理员，并且有三个项目的导师与基金会有关联。
+2023 年谷歌代码之夏的编码阶段刚刚过半，七个 FreeBSD 项目的进展记录在 WIKI 上。基金会团队成员担任本组织的管理员，三个项目的导师与基金会有关系。
 
-## 引导加载程序的 CI 测试工具
+## 引导加载程序的 CI 测试框架
 
-FreeBSD 支持多种体系结构、文件系统和磁盘分区方案。为此，Sudhanshu Mohan Kashyap <smk@FreeBSD.org> 正在编写一个 Lua 脚本，以允许对所有这些组合进行引导加载程序的测试，适用于一级和二级架构。如果时间允许，还可以进一步探索将脚本集成到现有的构建基础设施（无论是 Jenkins 还是 Github Actions）中，以生成测试结果的综合摘要。
+FreeBSD 支持多种体系结构、文件系统和磁盘分区方案。在这个项目中，Sudhanshu Mohan Kashyap <smk@FreeBSD.org> 正在编写 Lua 脚本，用于对一级和二级架构上所有这些组合的引导加载程序进行测试。如果时间允许，还可以进一步探索把脚本集成到现有构建基础设施（Jenkins 或 Github Actions）中，以生成测试结果的汇总摘要。
 
-目前，任何开发人员的更改可能会阻止操作系统在某些特定环境中启动的能力。这些脚本确保更改不会导致经过测试的环境出现退化。这些脚本设计得非常高效，成本远低于当前所需的完整 make universe。这些属性使开发人员可以定期使用脚本，并允许将其集成到 CI 流程中，而不会产生不必要的成本。
+目前，开发者的任何改动都可能让操作系统在某些特定环境中无法启动。这些脚本可以确保改动不会让已测试的环境出现退化。脚本设计得很高效，成本远低于目前所需的完整 make universe。因此开发者可以经常运行，也能把它接入 CI 流程，而不必担心成本过高。
 
-## 用于 FreeBSD 内核的物理内存压缩
+## 为 FreeBSD 内核压缩物理内存
 
-大多数现代 CPU 架构通过支持大于标准页面大小的页面来提供性能提升。不幸的是，由于高度的物理内存碎片化，分配此类页面可能会失败。这项工作实现了物理内存压缩，作为主动减少运行中系统中碎片的一种方法。这个谷歌代码之夏的目标是向虚拟内存子系统添加各种物理内存抗碎片措施。
+多数现代 CPU 架构支持大于标准页的页面，从而提升性能。可惜由于物理内存碎片严重，分配这类页面可能失败。这项工作实现物理内存压缩，主动减少运行中系统的碎片。这个谷歌代码之夏项目的目标，是为虚拟内存子系统加入多种防止物理内存碎片的措施。
 
-Differential [D40575](https://reviews.freebsd.org/D40575) 实现了用于量化物理内存碎片程度的众所周知的度量标准。Differential [D40772](https://reviews.freebsd.org/D40772) 实现了物理内存压缩，并添加了一个守护程序，该守护程序监视系统并在需要时执行压缩。
+Differential 修订 [D40575](https://reviews.freebsd.org/D40575) 实现了一个众所周知的指标，用来量化物理内存碎片程度。Differential 修订 [D40772](https://reviews.freebsd.org/D40772) 实现物理内存压缩，并加入一个守护进程，监视系统，在需要时进行压缩。
 
-计划未来的工作包括设计适当的基准测试套件，运行测试，并根据评审和测试结果调整代码。这仍然是一个正在进行中的工作，因此任何测试、评审和反馈都将不胜感激。
+未来的计划包括设计合适的基准测试套件、运行测试，并根据评审和测试结果调整代码。这项工作仍在进行中，欢迎任何测试、评审和反馈。
 
 ## 将 mfsBSD 集成到发布构建工具中
 
-mfsBSD 是由 Martin Matuška 创建的工具集，用于创建基于 mfsroot 的 FreeBSD 分发的小型但功能齐全的发行版。也就是说，它通过内存文件系统（MFS）从存储设备加载文件并将它们存储在内存中。作为这个项目的一部分，Soobin Rho <soobinrho@FreeBSD.org> 将在 src/release makefile 中为 -current 和 -stable 版本的 mfsBSD 镜像创建为每周快照的附加目标。目前，只能生成 RELEASE 版本的 mfsBSD 镜像，这意味着它们往往会与基础工具不同步。该项目旨在解决这个问题。
+mfsBSD 是 Martin Matuška 创建的工具集，用来制作基于 mfsroot 的小巧而功能齐全的 FreeBSD 发行版。也就是说，它把文件从存储设备读出，经由内存文件系统（MFS）存放在内存里。在这个项目中，Soobin Rho <soobinrho@FreeBSD.org> 将在 src/release 的 makefile 中新增一个目标，用于生成 -current 和 -stable 版本 mfsBSD 镜像的每周快照。目前只能生成 RELEASE 版本的 mfsBSD 镜像，因此它们常与基本系统中的工具不同步。该项目旨在解决这个问题。
 
-## FreeBSD 在 Microsoft HyperV 和 Azure 上的支持
+## FreeBSD 对 Microsoft HyperV 和 Azure 的支持
 
-FreeBSD Azure Release Engineering 团队的成员 Li-Wen Hsu、Wei Hu <whu@FreeBSD.org> 以及 Microsoft FreeBSD Integration Services 团队的成员 Souradeep Chakrabarti <schakrabarti@microsoft.com> 等人一直在努力将 FreeBSD ARM64 架构支持添加到 Azure 平台。这项工作的一部分涉及将镜像发布到 Azure 社区库。在项目的测试公共库中有一些测试镜像，名为 `FreeBSDCGTest-d8a43fa5-745a-4910-9f71-0c9da2ac22bf`：
+FreeBSD Azure Release Engineering 团队的 Li-Wen Hsu、Wei Hu <whu@FreeBSD.org> 等人，与 Microsoft FreeBSD Integration Services 团队的 Souradeep Chakrabarti <schakrabarti@microsoft.com> 等人（<bsdic@microsoft.com>），一直在努力为 Azure 平台添加 FreeBSD ARM64 架构支持。其中一部分工作是把镜像发布到 Azure 社区库。项目的测试公共库中有一些测试镜像，名为 `FreeBSDCGTest-d8a43fa5-745a-4910-9f71-0c9da2ac22bf`：
 
 - FreeBSD-CURRENT-testing
 - FreeBSD-CURRENT-gen2-testing
 - FreeBSD-CURRENT-arm64-testing
 
-要使用这些镜像，在创建虚拟机时：
+要使用这些镜像，创建虚拟机时请按以下步骤操作：
 
-1. 在 *Select an Image* 步骤中，在“*Other items*”中选择“*Community Images (PREVIEW)*”。
+1. 在 *Select an Image* 步骤，从 *Other items* 中选择 *Community Images (PREVIEW)*。
 2. 搜索 *FreeBSD*。
 
 正在进行的工作包括：
 
-- 自动化镜像构建和发布过程，并合并到 `src/release/`。
-- 构建并发布基于 ZFS 的镜像到 Azure Marketplace：
-  - 所需的所有代码都已合并到主分支，可以通过指定 `VMFS=zfs` 来创建基于 ZFS 的镜像。
-  - 未来的任务包括改进构建自动化，并与发布工程合作开始生成快照。
-- 构建并发布 Hyper-V gen2 VM 镜像到 Azure Marketplace。
-- 构建并发布快照版本到 Azure 社区库。
+- 实现镜像构建与发布流程自动化，并合并到 `src/release/`。
+- 构建基于 ZFS 的镜像并发布到 Azure Marketplace：
+  - 所需代码均已合并到主分支，指定 `VMFS=zfs` 即可创建基于 ZFS 的镜像。
+  - 待办事项包括改进构建自动化，并与发布工程协作，开始生成快照。
+- 构建 Hyper-V gen2 虚拟机镜像并发布到 Azure Marketplace。
+- 构建快照版本并发布到 Azure 社区库。
 
 
 以上任务由 FreeBSD 基金会赞助，资源由微软提供。
 
-来自 Wei Hu 和 Souradeep Chakrabarti 的工作涉及多项由微软赞助的任务，包括：
+Wei Hu 和 Souradeep Chakrabarti 的工作涉及多项微软赞助的任务，包括：
 
 - 将 Hyper-V 客户端支持移植到 aarch64 架构
   - <https://bugs.freebsd.org/267654>
   - <https://bugs.freebsd.org/272461>
 
-待处理任务：
+待办任务：
 
 - 在 Microsoft Learn 上更新与 FreeBSD 相关的文档
 - 在 Azure Pipelines 中支持 FreeBSD
-- 将 Azure 代理 Port 更新到最新版本
-- 提交 Azure 代理的本地修改内容给上游
+- 将 Azure 代理的 Port 更新到最新版本
+- 将 Azure 代理的本地修改提交到上游
