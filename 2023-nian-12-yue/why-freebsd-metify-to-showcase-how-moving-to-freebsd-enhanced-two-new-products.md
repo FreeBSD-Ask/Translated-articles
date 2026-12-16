@@ -1,29 +1,29 @@
-# 为什么选择 FreeBSD？Metify 展示迁移到 FreeBSD 如何对两个新产品进行增强
+# 为什么选择 FreeBSD？Metify 展示迁移到 FreeBSD 如何增强两款新产品
 
 - 原文链接：<https://freebsdfoundation.org/blog/why-freebsd-metify-to-showcase-how-moving-to-freebsd-enhanced-two-new-products/>
 - 译者：Canvis-Me & ChatGPT
 
 2023 年 11 月 2 日
 
-FreeBSD 厂商峰会始终是一个绝佳的机会，让人更深入地了解公司是如何以及为何使用 FreeBSD。Metify，这家背后是屡获殊荣的 Mojo 平台的公司，将在今年的峰会上展示两款创新产品，为大家提供这样的机会。
+FreeBSD 厂商峰会始终是深入了解各公司如何以及为何使用 FreeBSD 的绝佳机会。Metify 是屡获殊荣的 Mojo 平台背后的公司，今年将在周五的峰会上展示两款突破性新产品，正好给大家这样一次机会。
 
-Metify Mojo 是一个虚拟设备，可以从所有地方被发现、配置和维护服务器。Metify 的首席技术官 Ian Evans 将讨论 FreeBSD 在创建 Mojo 中的关键角色。
+Metify Mojo 是一款虚拟设备，可以在任何地方发现、置备和维护服务器。Metify 首席技术官 Ian Evans 将讲述 FreeBSD 在打造 Mojo 过程中发挥的关键作用。
 
 ![Ian Evans, CTO, Metify](https://github.com/Canvis-Me/Translated-articles/assets/55122738/e2fec470-18e6-41a0-acad-393237ca38c4)
 
 Metify 提供两个产品：
 
-- Mojo Edge 数据中心配置——平台 - 这是一个综合解决方案，旨在在数据中心和边缘发现、配置和配置裸机服务器和存储。该解决方案注重保持用户体验简洁，避免与供应商绑定。该工具与 Metify 的 Photon ISP 平台配合使用，无缝管理分布在不同位置的裸机资产。该平台完全依赖于 BSD 和 bhyve，在 Oracle Cloud Infrastructure (OCI) 成熟后，平台将立即过渡到 BSD 本机。
+- Mojo Edge 数据中心置备平台——这是一套全面的解决方案，用于在数据中心和边缘发现、配置和置备裸机服务器与存储。方案注重简洁的用户体验，避免供应商锁定。该工具与 Metify 的 Photon ISP 平台配合，无缝管理地理位置分散的裸机资产。平台完全依赖 BSD 和 bhyve；随着 Oracle Cloud Infrastructure (OCI) 日趋成熟，转向 BSD 原生方案也指日可待。
 
-- Photon ISP 平台——作为对无线 ISP 服务的补充层，确保了不间断的 4G/5G 和 Starlink 故障切换。基于强大的 FreeBSD 13.2 构建，它完全取代了 Starlink 的路由器功能。这一创新将过渡到目前为我们的弗吉尼亚州布鲁蒙特客户提供服务的 Photon WISP 平台。
+- Photon ISP 平台——这是前沿的解决方案：作为无线 ISP 服务的补充层，确保 4G/5G 与 Starlink 之间不间断的故障切换。它基于稳健的 FreeBSD 13.2 构建，完全取代了 Starlink 的路由器功能。这一创新将推动现有 Photon WISP 平台转型，该平台目前服务于我们在弗吉尼亚州布鲁蒙特的客户。
 
-“FreeBSD 是 Metify 堆栈的基石，帮助我们推动 Mojo 的创新。我们从 Linux 切换到 FreeBSD，是因为其许可的灵活性和无与伦比的性能能力，使我们能够一次性配置数千个数据中心节点。此外，它显着简化了我们的软件架构，同时提高了系统的稳定性，”Metify 的 CTO Ian Evans 评论道。
+Metify 首席技术官 Ian Evans 评论道：“FreeBSD 是 Metify 技术栈的基石，帮助我们推动 Mojo 的创新。我们从 Linux 迁移到 FreeBSD，看中的是其许可证带来的灵活性，以及无与伦比的性能，这让我们能一次性置备数千个数据中心节点。此外，它还显著简化了我们的软件架构，同时提升了系统正常运行时间。”
 
-在 FreeBSD 厂商峰会上，Evans 将讨论：
+在 FreeBSD 厂商峰会上，Evans 在 Metify 的演讲中将谈到：
 
-- 从 Linux 过渡到 FreeBSD：Metify 从 Linux 过渡到 FreeBSD 以及从 KVM 到 Bhyve 的方式和原因。他将讨论 Metify 如何将 Bhyve 整合到其系统中。
-- 用 FreeBSD 简化的价值：通过 FreeBSD，Metify 简化了其软件堆栈并提高了可靠性。它将讨论如何构建零触及的 FreeBSD 安装流程，并使用 Ansible 自动化其堆栈。
-- 灵活性和创新：Metify 将讨论 FreeBSD 许可结构如何在未来允许更大的灵活性（特别是与 Linux 相比）。它还将讨论 Metify 如何使用 FreeBSD 开发设备，用于通过 4G 和 5G 网络进行远程设置，以及基于 FreeBSD 的边缘设备，通过 4G 和 5G 网络实现远程裸机配置。
-- 增强的安全性：Metify 还将分享如何将 FreeBSD 用作 Mojo 的安全网关。这将包括围绕 pf、ipfw、dummynet 和 NTOPNG 的流量监控的讨论。
+- 从 Linux 转向 FreeBSD：Metify 为何以及如何从 Linux 换到 FreeBSD、从 KVM 换到 Bhyve。他还会讲 Metify 是怎样把 Bhyve 融入系统的。
+- 简化带来的价值：借助 FreeBSD，Metify 精简了软件栈，提高了可靠性。Metify 还将介绍如何打造零接触的 FreeBSD 安装流程，并用 Ansible 实现技术栈自动化。
+- 灵活性与创新：Metify 将讨论 FreeBSD 的许可结构如何在未来带来更大的灵活性（尤其是相比 Linux）。他还会介绍 Metify 如何用 FreeBSD 开发可通过 4G、5G 网络远程安装的设备，以及基于 FreeBSD、能通过 4G、5G 网络远程完成裸机置备的边缘设备。
+- 更强的安全性：Metify 还将分享它如何把 FreeBSD 用作 Mojo 的安全网关，其中包括用 pf、ipfw、dummynet 和 NTOPNG 做流量监控的讨论。
 
 你可以在峰会上 [亲自](https://freebsdfoundation.org/news-and-events/event-calendar/november-2023-freebsd-vendor-summit/) 听到 Ian 的演讲，也可以通过 [直播](https://youtube.com/live/k-AzShVdAHo) 在线观看。

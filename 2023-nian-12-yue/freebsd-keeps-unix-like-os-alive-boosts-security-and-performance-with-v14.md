@@ -14,42 +14,42 @@ Linux 并不是唯一的开源操作系统（OS）。还有许多类 Unix 的开
 
 FreeBSD 项目于 1993 年首次发布，是最早的开源操作系统项目之一，也是加州大学伯克利分校最初的开源 BSD 工作的直接继承者。本周，FreeBSD 14 正式发布，这是自 2021 年以来该开源操作系统的第一个主版本号更新。这个在 14 分支上的首个稳定版本为这个开源操作系统带来了重要的更新和新功能。
 
-“FreeBSD 14 代表了一些新功能和对各个子系统的大量更新，以提高性能、稳定性和安全性，”FreeBSD 基金会技术高级总监 Ed Maste 与 SDxCentral 说道。
+FreeBSD 基金会技术高级总监 Ed Maste 对 SDxCentral 表示：“FreeBSD 14 是若干新功能与大量子系统更新的结合，目的是提升性能、稳定性和安全性。”
 
-## 在 FreeBSD 14 中，ZFS 文件系统获得了大幅提升
+## FreeBSD 14 中 ZFS 文件系统大幅增强
 
-FreeBSD 14 的新特性之一是将 ZFS 文件系统更新为 OpenZFS 2.2 版本。
+FreeBSD 14 的新特性之一，是把 ZFS 文件系统升级到 OpenZFS 2.2 版本。
 
-ZFS 起源于 Oracle（之前是 Sun Microsystems）的 Solaris UNIX 操作系统，长期以来一直承诺支持庞大的存储容量。Maste 指出，OpenZFS 2.2 包括诸如块克隆之类的增强功能，为需要大量复制的工作负载提供了巨大的性能提升。除了对 OpenZFS 本身的改进，还添加和更新了新的工具，以提高 ZFS 在 FreeBSD 中的集成度。
+ZFS 起源于 Oracle（之前是 Sun Microsystems）的 Solaris UNIX 操作系统，长期以来一直有望支持超大的存储容量。Maste 指出，OpenZFS 2.2 包含块克隆等增强功能，为复制密集的工作负载带来了巨大的性能提升。除了 OpenZFS 本身的改进，还新增并更新了一些工具，让 ZFS 在 FreeBSD 中集成得更好。
 
-此外，还进行了更新，使 ZFS 在虚拟化环境中运行得更好，FreeBSD 还将 ZFS 支持添加到 makefs 镜像创建工具中。
+此外还有一些更新，让 ZFS 在虚拟化环境中运行得更好；FreeBSD 还为 makefs 镜像创建工具加入了 ZFS 支持。
 
-“这使得 FreeBSD 发布工程团队可以开始为云提供商构建基于 ZFS 的根镜像，”Maste 说道。
+Maste 说：“这样，FreeBSD 发布工程团队就能开始为云提供商构建基于 ZFS 的根镜像了。”
 
 ## FreeBSD 14 增强了安全性和可扩展性
 
-新版本还包括了许多安全改进。
+新版本还包含多项安全改进。
 
-Maste 指出，FreeBSD 的 Capsicum 沙盒框架已应用于基本系统中的其他工具。还更新了基本系统中的关键安全工具，包括将 OpenSSL 升级到 3.0.12，将 OpenSSH 升级到版本 9.5p1。
+Maste 指出，FreeBSD 的 Capsicum 沙盒框架已经用到了基本系统的更多工具上。基本系统中的关键安全软件包也做了更新，包括将 OpenSSL 升级到 3.0.12，将 OpenSSH 升级到 9.5p1 版本。
 
-性能和可扩展性也在提高，同时增强了对硬件的支持。
+性能和可扩展性同样有所提升，硬件支持也得到增强。
 
-“还有一些支持当代硬件的变化，例如将支持的 CPU 数量增加到 1024，”Maste 说。
+Maste 说：“还有一些改动是为了支持当代硬件，比如把支持的 CPU 数量增加到 1024。”
 
-他补充说，还有一大堆可用性和“外观和完成”改进，如缩短引导时间，解决与某些 UEFI（统一可扩展固件接口）固件实现不兼容性，改进 NVMe 设备错误处理等等。
+他补充说，还有大量可用性和“细节打磨”方面的改进，比如缩短启动时间、解决与某些 UEFI（统一可扩展固件接口）固件实现不兼容的问题、改进 NVMe 设备错误处理等等。
 
-## 为什么 FreeBSD 仍然重要——尤其是对于网络而言
+## 为什么 FreeBSD 仍然重要，尤其是在网络领域
 
-尽管 Linux 作为开源操作系统可能在许多企业中更广为人知，但 FreeBSD 也绝对不陌生，尤其是在网络系统方面。
+尽管 Linux 作为开源操作系统在许多企业中可能更广为人知，但 FreeBSD 也绝不陌生，在网络系统领域尤其如此。
 
-“网络仍然是 FreeBSD 的强项，包括 Juniper 在内的许多公司都依赖于 FreeBSD 的网络功能，并贡献代码来改进 FreeBSD 的网络功能，”Maste 说。 “其他在网络安全和性能前沿的公司，如 Netflix，Nvidia Mellanox Metify，Netgate，Chelsio 和 Nginx（F5），也使用并为 FreeBSD 做出贡献。”
+Maste 说：“网络仍然是 FreeBSD 的强项。包括 Juniper 在内的许多公司都依赖 FreeBSD 的网络功能，并贡献代码加以改进。在网络安全和性能方面走在前列、同时使用并回馈 FreeBSD 的公司还有 Netflix、Nvidia Mellanox Metify、Netgate、Chelsio 和 Nginx（F5）。”
 
-Juniper 的 Junos 网络操作系统基于 FreeBSD。Maste 指出，商业友好的 BSD 开源许可证使其对于那些希望在其 OS 与专有软件组合成产品的过程中没有任何负担的公司而言，变得很有吸引力。
+Juniper 的 Junos 网络操作系统就基于 FreeBSD。Maste 指出，BSD 开源许可证对商业友好，因此对那些想把自家操作系统与专有软件组合成产品、又不愿受任何束缚的公司很有吸引力。
 
-“因此，我们看到很多 FreeBSD 作为专门用途的安全、网络和工业控制设备的基础；SaaS 解决方案；以及平台，”他说。
+他说：“因此，我们看到大量专用安全、网络和工业控制设备、SaaS 解决方案以及平台都以 FreeBSD 为基础。”
 
-Maste 还指出，FreeBSD 支持几个领先的支付处理网络，包括 DeepStack（现为 Banc of California 的一部分），Modirum 等。企业级存储是 FreeBSD 受欢迎的另一个市场，有助于支持 Avere Systems（现为 Microsoft 的一部分），EMC Isilon 和 NetApp 的解决方案。
+Maste 还指出，FreeBSD 支撑着多个领先的支付处理网络，包括 DeepStack（现为 Banc of California 的一部分）、Modirum 等。企业级存储是 FreeBSD 广受欢迎的另一个领域，Avere Systems（现为 Microsoft 的一部分）、EMC Isilon 和 NetApp 的解决方案都有它的身影。
 
-展望未来，Maste 表示，FreeBSD 核心团队正在开始规划过程，以确定社区的发展重点。FreeBSD 基金会是一个独立的实体，但这些重点将有助于指导基金会的软件开发工作。
+展望未来，Maste 表示，FreeBSD 核心团队正着手规划，以确定社区的发展重点。FreeBSD 基金会是独立机构，不过这些重点也会为基金会的软件开发工作提供参考。
 
-“基金会未来一两年的一个重点是改善 FreeBSD 的终端用户开箱即用的体验，”Maste 说。 “如果你是一个想要了解或探索系统编程的人，我们希望 FreeBSD 能够（为你）提供一个出色的起点。”
+Maste 说：“未来一两年，基金会的一个重点就是改善 FreeBSD 终端用户的开箱即用体验。如果你正想了解或探索系统编程，我们希望 FreeBSD 能成为一个出色的起点。”
