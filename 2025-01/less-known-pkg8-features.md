@@ -1,37 +1,37 @@
-# 不为人知的 pkg(8) 功能
+# 鲜为人知的 pkg(8) 功能
 
 - 原文：[Less Known pkg(8) Features](https://vermaden.wordpress.com/2019/01/17/less-known-pkg8-features/)
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2019/01
 
 
-我多次被要求撰写一篇关于 **pkg(8)** 的文章——这是 FreeBSD 现代软件包管理器，有时也称为 *PKGng*。
+很多人多次要求我写一篇关于 **pkg(8)** 的文章。它是 FreeBSD 目前使用的现代软件包管理器，有时也叫 *PKGng*。
 
-在本篇文章中，我将尝试介绍一些不太为人所知的 **pkg(8)** 功能。
+本文就尝试介绍一些不太为人所知的 **pkg(8)** 功能。
 
-大约在 8 年前——当时 **pkg(8)** 还未问世——我写过一篇帖子：[HOWTO: Keeping FreeBSD’s Base System and Packages Up-to-Date](https://forums.freebsd.org/threads/howto-keeping-freebsds-base-system-and-packages-up-to-date.26140/)。后来该文章甚至刊载于 **BSD Magazine 2012/01** 期（*Issue 30*）。
+大约八年前，**pkg(8)** 还没问世，我写过一篇帖子：[HOWTO: Keeping FreeBSD’s Base System and Packages Up-to-Date](https://forums.freebsd.org/threads/howto-keeping-freebsds-base-system-and-packages-up-to-date.26140/)。后来这篇文章还刊载在 **BSD Magazine 2012/01** 期（*Issue 30*）。
 
 ![bsd-magazine-2012-01](https://vermaden.wordpress.com/wp-content/uploads/2019/01/bsd-magazine-2012-01.jpg?w=960)
 
-回到 2011 年，软件包更新比现在稍微复杂一些。那时，你不得不使用 FreeBSD 的 STABLE 分支，因为 RELEASE 分支的软件包几乎不更新——类似于当前 OpenBSD 的情况。FreeBSD STABLE 分支上的软件包每两周构建一次，当时已经足够使用。
+2011 年那会儿，要让软件包保持最新，比现在稍微麻烦一些。当时你只能用 FreeBSD 的 STABLE 分支，因为 RELEASE 分支的软件包从不更新——如今的 OpenBSD 也是这样。STABLE 分支的软件包每两周构建一次，在当时已经够用。
 
-当然，你也可以使用 **portmaster** 从 FreeBSD Ports 编译所有软件包，但这会浪费大量时间。当时 **pkg_add**/**pkg_delete**/**pkg_info** 是 FreeBSD 上的主要软件包工具，而 **bsdadminscripts** 包中的 **pkg_upgrade** 脚本在升级过程中非常有用。它会从 STABLE 分支的 FTP 服务器获取最新的软件包并更新已安装的软件包。要检查软件包的安全问题，则需要另一款第三方工具 **portaudit**。
+当然，你也可以用 **portmaster** 从 FreeBSD Ports 编译全部软件包，但那会耗掉大量时间。当时 FreeBSD 上的主要软件包工具是 **pkg_add**/**pkg_delete**/**pkg_info**，而 **bsdadminscripts** 软件包里的 **pkg_upgrade** 脚本对升级很有帮助。它会从 STABLE 分支的 FTP 服务器取回最新的软件包，并更新已安装的软件包。要检查软件包的安全问题，还得另装一个第三方工具 **portaudit**。
 
-现在，我们有了功能完善的 **pkg(8)**，能使用 **pkg upgrade** 来更新安装的软件包。得益于 **pkg audit**，已不再需要第三方工具 **portaudit** 了。我们甚至还有 **pkg autoremove** 来自动移除不再需要的依赖。
+如今我们有了功能完备的 **pkg(8)**，用 **pkg upgrade** 就能更新已安装的软件包。有了 **pkg audit**，第三方工具 **portaudit** 也不再需要。甚至还有 **pkg autoremove**，可以自动删除不再需要的依赖。
 
-我会尽量不重复已经非常优秀的 [FreeBSD Handbook](https://freebsd.org/handbook) 中 [4.4. 使用 pkg 管理二进制软件包](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/pkgng-intro.html) 章节中已有的信息。
+《FreeBSD 手册》已经写得很好，其中 [4.4. 使用 pkg 管理二进制软件包](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/pkgng-intro.html) 一章讲过的内容，我尽量不再重复。
 
 ## 较旧的 FreeBSD 版本
 
-在 FreeBSD 10 之前，如果要使用新的 **pkg(8)** 工具而不是旧的 **pkg_*** 工具，则需要在 **/etc/make.conf** 文件中加入 **WITH_PKGNG=yes**。
+在 FreeBSD 10 之前，想用新的 **pkg(8)** 工具取代旧的 **pkg_*** 工具，需要在 **/etc/make.conf** 里写上 **WITH_PKGNG=yes**。
 
-目前受支持的 FreeBSD RELEASE 版本只有最近发布的 12.0 以及更加稳定和完善的 11.2，因此无需在 **/etc/make.conf** 文件中加入某些内容来使用 **pkg(8)** 框架。
+目前受支持的 FreeBSD RELEASE 只有刚发布的 12.0 和更稳定、打磨得更完善的 11.2，所以使用 **pkg(8)** 框架时，已经不需要再往 **/etc/make.conf** 里加任何内容。
 
 ## 数据库
 
-**pkg(8)** 数据库（实际上是 SQLite 数据库）保存在目录 **/var/db/pkg**。
+**pkg(8)** 的数据库（实际上是一个 SQLite 数据库）存放在 **/var/db/pkg** 目录下。
 
-下面是 **pkg(8)** 引导过程之后目录 **/var/db/pkg**。
+下面是 **pkg(8)** 完成引导（bootstrap）后 **/var/db/pkg** 目录的内容。
 
 ```sh
 # find /var/db/pkg
@@ -42,7 +42,7 @@
 /var/db/pkg/repo-FreeBSD.sqlite
 ```
 
-最重要的文件是 **/var/db/pkg/local.sqlite**，因为它是已安装包及其文件的数据库。在输入 **pkg shell** 后，你实际上可以通过 SQLite 解释器连接到这个 SQLite 数据库。
+最重要的文件是 **/var/db/pkg/local.sqlite**，它记录着已安装的软件包及其文件。输入 **pkg shell** 后，你就能通过 SQLite 解释器连上这个数据库。
 
 ```sh
 # pkg shell
@@ -53,7 +53,7 @@ Enter ".help" for usage hints.
 #
 ```
 
-若由于某种原因你发现 **pkg(8)** 工具无法工作或已经损坏，你可以使用 **sqlite3** 包中的 **sqlite3** 命令连接到它。不要使用软件包 **sqlite**，因为它是 SQLite 的 2.x 版本，而这与 **pkg(8)** 使用的 3.x 版本不向前兼容。
+如果出于某种原因，你发现 **pkg(8)** 工具不能工作或已经损坏，可以用 **sqlite3** 软件包里的 **sqlite3** 命令连上它。不要用 **sqlite** 软件包，因为其中是 SQLite 2.x，与 **pkg(8)** 所用的 3.x 不向前兼容。
 
 ```sh
 # file /var/db/pkg/*
@@ -72,7 +72,7 @@ Enter ".help" for usage hints.
 
 ## 锁定/解锁
 
-使用 **pkg(8)**，现在可以用 **pkg lock** 命令锁定指定的包。这意味着 **pkg upgrade**、**pkg delete**（甚至 **pkg autoremove**）操作都不会影响它们。你可以使用选项 **-l** 列出已锁定的包，如下所示。
+在 **pkg(8)** 里，可以用 **pkg lock** 锁定指定的软件包，此后 **pkg upgrade**、**pkg delete**（甚至 **pkg autoremove**）都不会动它们。用 **-l** 选项可以列出已锁定的软件包，如下所示。
 
 ```sh
 # pkg lock -l
@@ -93,7 +93,7 @@ The following package(s) are locked and may not be removed:
 # 
 ```
 
-如你所见，无法 **pkg delete** 已锁定的包 **exfat-utils**。你必须先用 **pkg unlock** 命令将其解锁。你可以交互式地进行，也可以使用选项 **-y** 非交互式完成，如下所示。
+如你所见，已锁定的 **exfat-utils** 无法用 **pkg delete** 删除，得先用 **pkg unlock** 解锁。解锁可以交互进行，也可以加上 **-y** 选项非交互完成，如下所示。
 
 ```sh
 # pkg unlock exfat-utils
@@ -104,34 +104,34 @@ Unlocking exfat-utils-1.2.8
 Locking exfat-utils-1.2.8
 ```
 
-为什么要锁定某些软件包？
+那么，为什么要锁定软件包呢？
 
-根据我的经验，以下是需要锁定特定软件包的潜在原因：
+根据我的经验，锁定特定软件包的原因可能有以下几种：
 
-- 你将 Ports 和软件包结合使用。
-- 某个 Port 并不存在对应的软件包。
-- 官方软件包的默认编译选项与你自己的不同。
-- 你确实想使用旧版本的软件包。
+- 你把 Ports 和软件包混着用。
+- 某个 Port 没有对应的软件包。
+- 官方软件包的默认编译选项和你自己编的不一样。
+- 你就是想继续用旧版本的软件包。
 
-实际上，我使用 lock/unlock 机制，是因为上述所有情况对我都成立。
+实际上，我之所以用锁定/解锁机制，是因为上述情况我全占了。
 
-我会同时使用 Ports 和软件包（在 FreeBSD 世界中这通常不被推荐），因为我使用的一些软件由于授权问题无法提供为软件包。例如所有和 Microsoft exFAT 文件系统相关的东西（**exfat-utils**/**fusefs-exfat**）以及 MP3（**lame**）。更令我惊讶的是，OpenBSD 多年来一直提供 **lame** 软件包，而 FreeBSD 团队仍然害怕专利问题。
+我既用 Ports，也用软件包（在 FreeBSD 圈子里这通常不提倡），因为我用的一些软件因授权问题没有现成的软件包，比如所有涉及 Microsoft exFAT 文件系统的工具（**exfat-utils**/**fusefs-exfat**）和 MP3 相关的东西（**lame**）。让我更惊讶的是，OpenBSD 提供 **lame** 软件包已经好多年了，FreeBSD 团队却仍然忌惮专利问题。
 
-我还需要构建自定义版本的 **ffmpeg** 软件包——只是为了加入 **lame** 支持，但仍然是自定义的。最后一个我保持锁定的是 Conky。它在 1.9 版本时很好用，但开发者在 1.10 版本（现在甚至已有 1.11）把它彻底搞坏了。比如，你无法在桌面上右键点击得到 Openbox 菜单——换句话说，Conky 不再把鼠标事件传递给负责桌面的 Window Manager。
+我还得自己构建 **ffmpeg** 软件包——只是为了加上 **lame** 支持，但毕竟是自制的。最后一个一直锁着的是 Conky。它在 1.9 版本上一直很好用，可开发者在 1.10 版本（现在连 1.11 都有了）把它搞坏了。比方说，在桌面上点右键，Openbox 菜单出不来——换句话说，Conky 不再把鼠标事件传给管理桌面的窗口管理器了。
 
-于是我使用了 Ports 的另一个工具 **portdowngrade**，把 1.9 版本的文件提取到 Ports，然后编译出 1.9 的 **conky** 软件包并永久锁定。
+于是我用了另一个 Ports 工具 **portdowngrade**，把 1.9 版本的文件取回 Ports 树，编译出 1.9 的 **conky** 软件包，然后永久锁定。
 
-你可能已经知道，我更喜欢使用 **dzen2** 来显示界面信息，但我仍然会在需要时用 **conky** 做“FreeBSD Dashboard”，然后按下 [Scroll Lock] 键临时启用它。
+你可能已经知道，我平时更喜欢用 **dzen2** 显示屏幕信息，但偶尔也会用 **conky** 做一个“FreeBSD Dashboard”，需要时按 [Scroll Lock] 键启用。
 
-## 提供项
+## provides 功能
 
-如果你同时也是 RHEL/Fedora（或一般 **yum**/**rpm**）的用户，你可能会在 FreeBSD 的 **pkg(8)** 包管理器中怀念“provides”这个功能。为什么它如此有用？因为有了“provides”数据库，你可以直接通过指定软件包中某个二进制或文件的确切名称来安装软件包。例如你可以输入 **yum install /sbin/ifconfig** 来安装 **net-tools** 包，因为“provides”数据库中含有该信息。
+如果你也用过 RHEL/Fedora（或只是 **yum** 用户），大概会在 FreeBSD 的 **pkg(8)** 里怀念“provides”功能。它为什么有用？因为有了“provides”数据库，你可以直接按某个二进制文件或文件的确切名称来安装软件包。比如输入 **yum install /sbin/ifconfig** 就能装 **net-tools**，因为“provides”数据库里有这条信息。
 
-如果我告诉你使用 **pkg(8)** 也能实现类似的功能呢？
+如果我告诉你，用 **pkg(8)** 也能做到类似的事呢？
 
-[pkg-provides](https://github.com/rosorio/pkg-provides) 插件能让你直接使用 **pkg(8)** 查询哪个软件包提供了某个特定的文件。
+[pkg-provides](https://github.com/rosorio/pkg-provides) 插件让你直接用 **pkg(8)** 查询某个文件由哪个软件包提供。
 
-它甚至已经作为软件包 **pkg-provides** 提供。下面我将展示如何安装配置。首先安装软件包 **pkg-provides**。
+它甚至有现成的软件包 **pkg-provides**。下面演示如何安装和配置。先安装 **pkg-provides**。
 
 
 ```sh
@@ -175,7 +175,7 @@ Message from pkg-provides-0.5.0:
 ```
 
 
-然后配置文件 **/usr/local/etc/pkg.conf**。
+然后配置 **/usr/local/etc/pkg.conf** 文件。
 
 ```sh
 # cat << __EOF__ >> /usr/local/etc/pkg.conf
@@ -185,7 +185,7 @@ PLUGINS [ provides ];
 __EOF__
 ```
 
-现在你就有了新命令 **pkg provides**，如下所示。
+现在你多了一个新命令 **pkg provides**，如下所示。
 
 ```sh
 # pkg provides
@@ -197,7 +197,7 @@ A plugin for querying which package provides a particular file
 Provides database not found, please update first.
 ```
 
-你可以使用选项 **-u** 来更新 ‘provides’ 数据库。
+可以用 **-u** 选项更新“provides”数据库。
 
 ```sh
 # pkg provides -u
@@ -205,7 +205,7 @@ Fetching provides database: 100%   29 MiB 700.9kB/s    00:43
 Extracting database....success
 ```
 
-**pkg provides** 插件示例用法
+**pkg provides** 插件的用法示例
 
 ```sh
 # pkg provides bin/pldd
@@ -226,9 +226,9 @@ All repositories are up to date.
 pkg: No packages available to install matching '/compat/linux/usr/bin/pldd' have been found in the repositories
 ```
 
-虽然例如无法通过输入 **pkg install /compat/linux/usr/bin/pldd** 命令来安装包 **linux_base-c7**，但可以检查哪个包包含该文件。
+例如，虽然输入 **pkg install /compat/linux/usr/bin/pldd** 并不能装上 **linux_base-c7** 软件包，但可以查到哪个软件包包含这个文件。
 
-下次你执行命令 **pkg upgrade** 时，也会看到 provides 数据库的刷新。
+下次执行 **pkg upgrade** 时，你也会看到 provides 数据库被刷新。
 
 ```sh
 # pkg upgrade
@@ -244,7 +244,7 @@ Checking integrity... done (0 conflicting)
 (...)
 ```
 
-**pkg provides** 数据库在目录 **/var/db/pkg** 中会占用相当量的空间。
+**pkg provides** 数据库在 **/var/db/pkg** 目录下会占相当可观的空间。
 
 ```sh
 # file /var/db/pkg/* /var/db/pkg/*/* | sort -n
@@ -256,7 +256,7 @@ Checking integrity... done (0 conflicting)
 /var/db/pkg/vuln.xml: XML 1.0 document, UTF-8 Unicode text, with very long lines
 ```
 
-如果你使用像 LZ4 这样的 ZFS 压缩，那么它占用的空间就不会太大，如下所示。
+如果用了 ZFS 压缩（比如 LZ4），它占的空间就没那么大，如下所示。
 
 ```sh
 # du -csm /var/db/pkg/*
@@ -269,7 +269,7 @@ Checking integrity... done (0 conflicting)
 ```
 
 
-……但是如果你使用 UFS，那么这个将近 600 MB 的数据库可能会让你有点吃惊 :🙂:
+……但如果用的是 UFS，这个将近 600 MB 的数据库可能会让你有点吃惊 :🙂:
 
 ```sh
 # du -csmA /var/db/pkg/*
@@ -283,7 +283,7 @@ Checking integrity... done (0 conflicting)
 
 ## Which
 
-虽然 **pkg provides** 可以提供尚未安装的软件包中文件的相关信息，**pkg which** 命令则是经典 UNIX **which** 命令在 **pkg(8)** 中的对应。它显示某个文件属于哪个软件包（或者根本不属于任何软件包）。
+**pkg provides** 提供的是尚未安装的软件包中文件的信息，而 **pkg which** 则是经典 UNIX **which** 命令在 **pkg(8)** 中的对应物。它显示某个文件属于哪个软件包（或者根本不属于任何软件包）。
 
 ```sh
 # pkg which /boot/modules/drm.ko
@@ -295,7 +295,7 @@ Checking integrity... done (0 conflicting)
 
 ### 双管齐下，乐趣加倍
 
-有时同时使用两个 **which** 命令会更快地得到所需的答案。
+有时把两个 **which** 一起用，能更快得到想要的答案。
 
 ```sh
 # which firefox
@@ -307,7 +307,7 @@ Checking integrity... done (0 conflicting)
 
 ## periodic 定期任务
 
-有时你可能会看到如下情况。
+有时你会看到下面这种情况。
 
 ```sh
 # pkg install parallel
@@ -317,7 +317,7 @@ All repositories are up to date.
 pkg: Cannot get an advisory lock on a database, it is locked by another process
 ```
 
-…但是你并没有启动任何其他 **pkg(8)** 实例，这到底是怎么回事呢？我们来看一下 **ps(1)** 的输出。
+……可你并没有运行别的 **pkg(8)** 实例，这是怎么回事？看看 **ps(1)** 的输出吧。
 
 ```sh
 # ps ax | grep pkg
@@ -326,9 +326,9 @@ pkg: Cannot get an advisory lock on a database, it is locked by another process
  8555  -  D        0:01.08 /usr/local/sbin/pkg shell .dump
 ```
 
-FreeBSD 的 **periodic** 脚本正在执行它们的工作。
+原来是 FreeBSD 的 **periodic** 脚本在工作。
 
-要查看具体是哪些脚本，可以查看这里。
+想知道是哪些脚本，可以看这里。
 
 ```sh
 # find /etc/periodic /usr/local/etc/periodic -name \*pkg\*
@@ -339,7 +339,7 @@ FreeBSD 的 **periodic** 脚本正在执行它们的工作。
 /usr/local/etc/periodic/weekly/400.status-pkg
 ```
 
-如果你认为这些活动中某些是不必要的，可以在 **/etc/periodic.conf** 文件中使用这些值将它们禁用。
+如果你觉得这些任务中有不必要的，可以在 **/etc/periodic.conf** 里用下面这些值把它们关掉。
 
 ```sh
 # find /etc/periodic /usr/local/etc/periodic -name \*pkg\* | xargs grep -m 1 -E -o "[a-z_]+_enable" 
@@ -350,16 +350,16 @@ FreeBSD 的 **periodic** 脚本正在执行它们的工作。
 /usr/local/etc/periodic/weekly/400.status-pkg:weekly_status_pkgng_enable
 ```
 
-例如，如果你想禁用 **/usr/local/etc/periodic/daily/490.status-pkg-changes** 的执行，你需要在 **/etc/periodic.conf** 文件中添加 **daily_status_pkgng_changes_enable=no**（译注：原文此处误写作 yes）。
+例如，要禁止执行 **/usr/local/etc/periodic/daily/490.status-pkg-changes**，需要在 **/etc/periodic.conf** 中添加 **daily_status_pkgng_changes_enable=yes**（译注：原文如此；要禁用该任务，此处应设为 no）。
 
-接下来再检查一次 **ps(1)** 输出。
+然后再检查一次 **ps(1)** 输出。
 
 ```sh
 # ps ax | grep pkg
  8574  0  S+       0:00.00 grep --color pkg
 ```
 
-**periodic** 任务已经完成。你现在可以像平常一样安装你的包了。
+**periodic** 任务已经结束，现在可以像平常一样安装软件包了。
 
 ```sh
 # pkg install parallel
@@ -383,7 +383,7 @@ Proceed with this action? [y/N]: n
 
 ## 统计信息
 
-虽然 **pkg stats** 命令可以提供已安装包的一些统计信息，但它对于查找哪个包占用空间最多并不是很有用。
+**pkg stats** 能给出已安装软件包的一些统计信息，但想找出哪个软件包最占空间，它就不太有用了。
 
 ```sh
 # pkg stats
@@ -398,7 +398,7 @@ Remote package database(s):
         Total size of packages: 78 GiB
 ```
 
-还有 **pkg size** 命令，它只会显示包占用的空间，但不会显示包名……没多大用处。
+还有 **pkg size** 命令，它只显示软件包占用的空间，不显示包名……没多大用处。
 
 ```sh
 # pkg size | head
@@ -414,16 +414,16 @@ Remote package database(s):
 127KiB
 ```
 
-此外，**pkg size** 的手册页并不存在。
+而且 **pkg size** 根本没有手册页。
 
 ```sh
 # man pkg-size
 No manual entry for pkg-size
 ```
 
-你可以使用 **pkg info -as** 命令，但它不仅不会对输出进行任何排序，还会以 KiB/MiB/GiB 等不同单位显示空间使用情况，这并不方便……幸运的是，**sort** 命令的选项 **-h** 能帮上忙。
+你可以用 **pkg info -as**，但它既不排序，又用 KiB/MiB/GiB 等不同单位显示占用空间，很不方便……好在 **sort** 命令的 **-h** 选项能帮上忙。
 
-使用以下别名可以按空间使用量对包进行排序。我将输出限制为最大 20 个包，但你可以根据需要修改。
+用下面的别名可以按占用空间给软件包排序。我把输出限制为最大的 20 个，你可以按需要修改。
 
 ```sh
 # alias pkg-size='pkg info -as | sort -k 2 -h | tail -20 | column -t'
@@ -452,11 +452,11 @@ virtualbox-ose-5.2.22_2  375MiB
 llvm60-6.0.1_5           818MiB
 ```
 
-## 缩写
+## 简写
 
-**pkg(8)** 工具同样支持缩写参数。例如，你不必输入完整的 **pkg autoremove**，只需输入 **pkg autor** 即可执行该命令。
+**pkg(8)** 工具的参数也支持简写。例如不必输入完整的 **pkg autoremove**，只写 **pkg autor** 就能执行。
 
-下面是简短名称示例。
+下面是简写的例子。
 
 ```sh
 # pkg autor
@@ -468,7 +468,7 @@ llvm60-6.0.1_5           818MiB
 
 ![vermaden\_2019-01-16\_21-32-07.png](https://vermaden.wordpress.com/wp-content/uploads/2019/01/vermaden_2019-01-16_21-32-07.png?w=960)
 
-许多 **pkg(8)** 的问题都是由旧的元数据数据库引起的。如果你遇到任何 **pkg(8)** 问题，首先应如下面所示强制刷新其数据库。
+**pkg(8)** 的许多问题都是元数据数据库过旧引起的。遇到任何 **pkg(8)** 问题，首先应像下面这样强制刷新数据库。
 
 ```sh
 # pkg update -f
@@ -482,15 +482,15 @@ FreeBSD repository update completed. 31778 packages processed.
 All repositories are up to date.
 ```
 
-为了记录——在这个过程中，“provides” 数据库也会被刷新。
+顺带一提，这个过程也会刷新“provides”数据库。
 
 ## 修复损坏的依赖
 
-曾经有段时间，缺失的软件包 **www/libxul19** 依赖问题折磨了我一阵子。
+有一阵子，一个涉及有漏洞的 **www/libxul19** 软件包的缺失依赖，把我折磨了好一段时间。
 
-我甚至绝望地准备用 **portmaster** 重新编译所有东西。
+我甚至一度绝望到准备用 **portmaster** 把所有东西重新编译一遍。
 
-我从命令 **portmaster --check-depends** 开始，但在系统询问是否修复时选择了“**n**”，因为这会不必要地降级大量软件包。
+我从 **portmaster --check-depends** 命令入手，但在它问是否修复时选了“**n**”，因为那会不必要地降级大量软件包。
 
 ```sh
 # portmaster --check-depends
@@ -533,7 +533,7 @@ www/libxul19 dependency failed to be fixed
 >>> Also make sure to check 'pkg updating' for known issues.
 ```
 
-让我们看看 **pkg(8)** 显示我们已经安装了哪些软件包。
+来看看 **pkg(8)** 显示我们装了哪些软件包。
 
 ```sh
 # pkg info | grep libxul
@@ -543,9 +543,9 @@ libxul-10.0.12                 Mozilla runtime package that can be used to boots
 www/libxul
 ```
 
-问题在于我们安装了 **www/libxul** 而不是 **www/libxul19**，这就是为什么 **portmaster**（不仅仅是它）会报错的原因。
+问题在于我们装的是 **www/libxul**，而不是 **www/libxul19**，所以 **portmaster**（还有别的工具）才会报错。
 
-在 **pkg(8)** 被引入之前，只需使用 **grep -r** 搜索整个 **/var/db/pkg** 目录及其“文件数据库”就很容易，但现在情况复杂得多，因为软件包数据库保存在 SQLite 数据库中。使用 **pkg shell** 命令，你可以连接到该数据库。让我们看看能找到什么。
+在引入 **pkg(8)** 之前，只要用 **grep -r** 搜整个 **/var/db/pkg** 目录及其“文件数据库”就行，很容易；现在软件包数据库放在 SQLite 里，事情就复杂多了。用 **pkg shell** 命令可以连上这个数据库。看看能找到什么。
 
 ```sh
 # pkg shell
@@ -574,16 +574,16 @@ cid         name        type        notnull     dflt_value  pk
 sqlite> .quit
 ```
 
-所以现在我们知道，“**deps**” 表可能就是我们要找的 ;)。
+现在我们知道，“**deps**” 表大概就是我们要找的东西 ;)。
 
-由于 **pkg shell** 在浏览 SQLite 时功能相当有限，我将直接使用命令 **sqlite3**。所谓有限是指，你不能直接输入 **pkg shell "select * from deps;"** 这样的查询，而是需要先启动 **pkg shell**，然后才能输入查询语句。
+**pkg shell** 在浏览 SQLite 方面相当有限，所以我直接用 **sqlite3** 命令。所谓有限，是指你不能直接输入 **pkg shell "select * from deps;"** 这样的查询，得先启动 **pkg shell**，再输入语句。
 
 ```sh
 # sqlite3 -column /var/db/pkg/local.sqlite "select * from deps;" | grep libxul
 www/libxul19   libxul      1.9.2.28_1  104
 ```
 
-第二列是 **name**，所以我们可以尝试使用它。
+第二列是 **name**，不妨用它试试。
 
 ```sh
 sqlite3 -header -column /var/db/pkg/local.sqlite "select * from deps where name='libxul';"
@@ -592,14 +592,14 @@ origin        name        version     package_id
 www/libxul19  libxul      1.9.2.28_1  104
 ```
 
-现在我们已经找到了“有问题”的依赖条目，可以稍微修改它，使其与实际已安装的包状态一致。
+现在“有问题”的依赖条目已经找到，稍微改一下，让它与实际安装的软件包状态一致。
 
 ```sh
 # sqlite3 /var/db/pkg/local.sqlite "update deps set origin='www/libxul' where name='libxul';"
 # sqlite3 /var/db/pkg/local.sqlite "update deps set version='10.0.12' where name='libxul';"
 ```
 
-当然，你也可以使用“官方”方法，通过 **pkg shell** 命令来操作。
+当然，你也可以用“官方”办法，通过 **pkg shell** 命令来操作。
 
 ```sh
 # pkg shell
@@ -617,7 +617,7 @@ www/libxul  libxul      10.0.12     104
 sqlite> .quit
 ```
 
-现在 **portmaster** 满意了，不再抱怨任何缺失的依赖。
+现在 **portmaster** 满意了，不再抱怨缺少依赖。
 
 ```sh
 # portmaster --check-depends
@@ -630,9 +630,9 @@ Checking dependencies: zsh
 
 太棒了！问题解决了 :😉:
 
-……但 **pkg(8)** 已经自带一个工具可以做到这一点 :🙂:
+……可 **pkg(8)** 早就自带一个能完成同样工作的工具 :🙂:
 
-它叫 **pkg set**，在 **man pkg-set** 中最有用的两个选项是。
+它叫 **pkg set**，**man pkg-set** 里最有用的两个选项是：
 
 
 ```sh
@@ -655,15 +655,15 @@ Checking dependencies: zsh
 ```
 
 
-在我们的例子中，我们会使用 **pkg set -o www/libxul19:www/libxul** 命令。
+在我们的例子里，可以用 **pkg set -o www/libxul19:www/libxul** 命令。
 
-不确定它是否能以同样方式解决问题，因为我在数据库中也更新了版本。
+不确定它能否同样解决问题，因为我还更新了数据库里的版本。
 
 ## 更新（UPDATING）
 
-如果在执行 **pkg upgrade** 命令时遇到任何问题，那么你也应该查看最新版本的 **/usr/ports/UPDATING** 文件——例如可以在使用 **portsnap fetch update** 命令更新 Ports 后获取。
+如果执行 **pkg upgrade** 时遇到问题，你也应该看看最新版的 **/usr/ports/UPDATING** 文件——比如用 **portsnap fetch update** 更新 Ports 树之后就能拿到。
 
-该文件描述了 Ports 中的重要变更（以及由于包是由 Ports 构建而来的，因此也涵盖了包的变更）。
+该文件记录 Ports 中的重要变更（软件包由 Ports 构建而来，所以包的变更也涵盖在内）。
 
 ```sh
 # less /usr/ports/UPDATING
@@ -721,7 +721,7 @@ Checking dependencies: zsh
 (...)
 ```
 
-**pkg(8)** 框架也提供了相应工具，即 **pkg updating** 命令。具体细节可查看 **man pkg-updating** 页面。最常见的用法是使用参数 **-d** 并指定日期，如下所示。
+**pkg(8)** 框架也提供了对应的工具：**pkg updating** 命令。细节见 **man pkg-updating**。最常见的用法是带 **-d** 参数指定日期，如下所示。
 
 ```sh
 # pkg updating -d 20190101
@@ -742,13 +742,13 @@ Checking dependencies: zsh
   # portupgrade -o multimedia/vlc multimedia/vlc3
 ```
 
-你也可以在 [https://www.freshports.org/UPDATING](https://www.freshports.org/UPDATING) 在线查看 **UPDATING** 文件。
+你也可以在 [https://www.freshports.org/UPDATING](https://www.freshports.org/UPDATING) 在线查看 **UPDATING**。
 
 ## 使用 ZFS 启动环境进行稳健升级
 
-为了绝对确保无论 **pkg upgrade** 命令出现何种问题，你的系统都能正常工作，可以使用 *ZFS 启动环境*。我不久前曾在 [波兰 PBUG](https://vermaden.wordpress.com/2018/07/30/zfs-boot-environments-at-pbug/) 和 [荷兰 NLUUG](https://vermaden.wordpress.com/2018/11/15/zfs-boot-environments-reloaded-at-nluug-autumn-conference-2018/) 介绍过其功能。仍可在链接 [https://is.gd/BECTL](https://is.gd/BECTL) 下载最新的 PDF 演示文稿。
+无论 **pkg upgrade** 出什么问题，都想确保系统照常工作，那就用 *ZFS 启动环境*。不久前我在[波兰 PBUG](https://vermaden.wordpress.com/2018/07/30/zfs-boot-environments-at-pbug/) 和[荷兰 NLUUG](https://vermaden.wordpress.com/2018/11/15/zfs-boot-environments-reloaded-at-nluug-autumn-conference-2018/) 介绍过它的功能，最新的 PDF 演示文稿仍可从 [https://is.gd/BECTL](https://is.gd/BECTL) 下载。
 
-使用 **beadm** 命令的操作流程如下。
+用 **beadm** 命令的操作流程如下。
 
 ```sh
 # beadm create safepoint
@@ -762,15 +762,15 @@ safepoint    -      -          316.0K 2019-01-16 23:03
 # pkg upgrade
 ```
 
-现在，即使出现任何问题，你依然拥有名为 **safepoint** 的完整可用系统启动环境。
+这样，即使出了任何问题，你仍有一个名为 **safepoint**、可用的完整系统启动环境。
 
-只需重启并选择该环境（在 FreeBSD loader 中选择），你就能恢复到正常工作的系统，就像使用时间机器回到过去一样。
+只需重启并（在 FreeBSD loader 中）选择它，就能回到正常工作的系统，就像坐时间机器回到过去一样。
 
 ## 查询
 
-你也可以使用命令 **pkg query** 来查找所需的信息。
+也可以用 **pkg query** 命令查找需要的信息。
 
-例如，要“模拟” **pkg info -r pkg-name** 参数（显示依赖 **pkg-name** 的软件包列表），可以使用如下方式的 **pkg query** 命令。
+例如，要“模拟” **pkg info -r pkg-name** 参数（列出依赖 **pkg-name** 的软件包），可以这样写 **pkg query** 命令：
 
 ```sh
 # pkg info -r sqlite3
@@ -821,7 +821,7 @@ www/midori
 www/firefox
 ```
 
-如果你想知道每个包的初次安装时间，可以使用下面这个方法。
+想知道每个软件包最初安装的时间，可以用下面这招。
 
 ```sh
 # pkg query "%t %n-%v" \
@@ -853,7 +853,7 @@ Wed Jan 16 23:08:26 CET 2019 moreutils-0.63
 Wed Jan 16 23:08:26 CET 2019 p5-URI-1.76
 ```
 
-你也可以显示那些不会被命令 **pkg autoremove** 移除的包，因为它们是你直接安装的。
+你也可以列出那些不会被 **pkg autoremove** 删除的软件包，因为它们是直接安装的。
 
 ```sh
 # pkg query -e "%a != 1" "%n" | tail
@@ -871,11 +871,11 @@ zsh
 
 ## 罗塞塔石碑
 
-[FreeBSD Wiki](https://wiki.freebsd.org/PkgPrimer) 页面也提供了一些表格，但信息不完整。
+[FreeBSD Wiki](https://wiki.freebsd.org/PkgPrimer) 页面上也有一些表格，但信息不全。
 
-因此我复制了表格并补充了缺失的数据。
+于是我复制了表格，补上缺失的数据。
 
-下面是旧 **pkg_*** 工具与当前 **pkg(8)** 框架的对照表（更新版）：
+下面是旧 **pkg_*** 工具与现在的 **pkg(8)** 框架的对照表（已更新）：
 
 | 功能                | 旧 **pkg_*** 工具                                            | 新 **pkg(8)** 工具                                                                                |
 | :----------------- | :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------- |
@@ -906,7 +906,7 @@ zsh
 | 检查缺失依赖（并修复）       | N/A                                                       | pkg check -d                                                                                   |
 | 包来源               | pkg_info -o                                               | pkg info -o                                                                                    |
 
-如果你知道其他有用的 **pkg(8)** 命令，也可以告诉我 🙂
+如果你还知道别的有用的 **pkg(8)** 命令，也请告诉我 🙂
 
 
 

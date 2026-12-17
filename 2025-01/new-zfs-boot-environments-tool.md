@@ -4,17 +4,17 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2018/08/24
 
-大约一个月前，我有幸在 [**PBUG**](https://vermaden.wordpress.com/2018/07/30/zfs-boot-environments-at-pbug/) 上做了关于 **ZFS 启动环境** 的演讲。在演讲的最后，我提到了在 FreeBSD 上管理 **ZFS 启动环境** 的工具发展历史。
+大约一个月前，我有幸在 [**PBUG**](https://vermaden.wordpress.com/2018/07/30/zfs-boot-environments-at-pbug/) 做了一场关于 **ZFS 启动环境** 的演讲。演讲最后，我提到了 FreeBSD 上管理 **ZFS 启动环境** 的工具发展史。
 
 ![zfs-boot-environments-history.png](https://vermaden.wordpress.com/wp-content/uploads/2018/08/zfs-boot-environments-history.png?w=960)
 
-Pawel Jakub Dawidek——他也参加了 PBUG #3 会议——建议我应该尝试将 **beadm** 纳入 FreeBSD 基本系统。我也从很多 **beadm** 用户那里听到过这个想法，他们反复询问为什么 FreeBSD 基本系统没有内置 **beadm**。因此，在 PBUG #3 结束后，我正是做了这件事。我创建了新的 PR——[Bug 230323 – Idea/Feature Request – include beadm in the base](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=230323)——令我（惊喜地）发现，他们将新工具 **bectl** 内置到了 FreeBSD 基本系统！现在，我们的 **ZFS 启动环境** 工具家族中新增了一员——工具 **bectl**。
+Pawel Jakub Dawidek 也参加了 PBUG #3，他建议我尝试把 **beadm** 纳入 FreeBSD 基本系统。很多 **beadm** 用户也反复问过我：为什么 FreeBSD 基本系统里没有 **beadm**？于是在 PBUG #3 结束后，我照这个想法做了：提交了一个新的 PR——[Bug 230323 – Idea/Feature Request – include beadm in the base](https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=230323)。令我惊喜的是，他们居然把新工具 **bectl** 内置到了 FreeBSD 基本系统！于是 **ZFS 启动环境** 工具家族又多了一员——**bectl**。
 
-当然，我仍会维护和更新工具 **beadm**，它仍可通过 FreeBSD Ports 中的 [sysutils/beadm](https://freshports.org/sysutils/beadm) 获取。因为该工具是用 POSIX **/bin/sh** 编写的，所以调试快速且易于修改。简单来说（TLDR）：**bectl** 是用 C 语言实现的 **beadm**，它已引入到了 FreeBSD 基本系统，这意味着它将成为 FreeBSD 12.0-RELEASE 的一部分。目前 **bectl** 已经可以在 12.0-ALPHA2 镜像中使用。
+当然，我仍会维护并更新 **beadm**，它仍可从 FreeBSD Ports 的 [sysutils/beadm](https://freshports.org/sysutils/beadm) 获取。这个工具用 POSIX **/bin/sh** 编写，调试快，改动也方便。简而言之（TLDR）：**bectl** 就是用 C 语言实现的 **beadm**。它刚并入 FreeBSD 基本系统，这意味着它会成为 FreeBSD 12.0-RELEASE 的一部分。目前 12.0-ALPHA2 镜像里已经有 **bectl** 了。
 
 ## 对比
 
-新的 **bectl** 工具还处于非常早期的阶段，目前（尚未）能完全替代工具 **beadm**。下面是 **bectl** 和 **beadm** 工具使用信息的简单对比。
+新的 **bectl** 还处在非常早期的阶段，目前（还）不能完全替代 **beadm**。下面简单对比一下 **bectl** 和 **beadm** 的用法说明。
 
 ```sh
 root@fbsd12:~ # beadm
@@ -30,7 +30,7 @@ usage:
   beadm version
 ```
 
-……以及新的 **bectl** 工具。
+……再看新的 **bectl**。
 
 ```sh
 root@fbsd12:~ # bectl
@@ -50,7 +50,7 @@ usage:  bectl ( -h | -? | subcommand [args...] )
         bectl { umount | unmount } [-f] beName
 ```
 
-例如，**bectl** 目前无法重命名正在使用/已挂载的启动环境，而 **beadm** 可以。
+例如，**bectl** 目前无法重命名正在使用（已挂载）的启动环境，而 **beadm** 可以。
 
 ```sh
 root@fbsd12:~ # bectl rename safe new
@@ -58,7 +58,7 @@ boot environment is already mounted
 failed to rename bootenv safe to new
 ```
 
-可以通过命令 **zfs rename -u ...** 重命名挂载到 **/** 的 ZFS 数据集（这正是 **beadm** 在底层所做的操作），作为 **bectl** 工具的替代方案。
+作为变通，可以用 **zfs rename -u ...** 命令重命名挂载在 **/** 上的 ZFS 数据集（**beadm** 底层做的正是这件事）。
 
 ```sh
 root@fbsd12:~ # bectl list
@@ -72,7 +72,7 @@ zroot/ROOT/safe      108K  6.85G   427M  /
 root@fbsd12:~ # zfs rename -u zroot/ROOT/safe zroot/ROOT/new
 ```
 
-随后它会像平常一样以新名字显示在 **bectl** 下，如下所示：
+之后它就会像平常一样以新名称出现在 **bectl** 中，如下所示：
 
 ```sh
 root@fbsd12:~ # bectl list
@@ -81,9 +81,9 @@ new     NR     /          188K  2018-08-18 02:32
 default -      -          427M  2018-08-18 02:26
 ```
 
-**bectl** 相较于 **beadm** 的一个很棒的新功能是可以在指定的启动环境中动态创建 FreeBSD Jail。
+相比 **beadm**，**bectl** 一个很棒的新功能是：能在指定的启动环境里动态创建 FreeBSD Jail。
 
-下面展示 **bectl** 创建 FreeBSD Jail 的实际操作。
+下面是 **bectl** 创建 FreeBSD Jail 的实际操作演示。
 
 ```sh
 root@fbsd12:~ # bectl list
@@ -112,9 +112,9 @@ root@fbsd12:~ # jls
    JID  IP Address      Hostname                      Path
 ```
 
-如果你从 **beadm** 迁移到 **bectl**，你也需要更加小心，因为 **bectl** 不会让你进行确认 :🙂:
+如果你要从 **beadm** 转到 **bectl**，就得更加小心，因为 **bectl** 不会问你是否确认 :🙂:
 
-例如，**beadm** 工具会在销毁指定的启动环境前询问你是否确认。而 **bectl** 工具则会直接删除，不会在屏幕上出现任何提示。
+例如，**beadm** 在销毁启动环境前会先问你是否确认，而 **bectl** 直接删除，屏幕上一点提示都没有。
 
 ```sh
 root@fbsd12:~ # bectl list
@@ -133,35 +133,35 @@ BE      Active Mountpoint Space Created
 new     NR     /          188K  2018-08-18 02:32
 ```
 
-**bectl** 缺少的功能之一是 *Ansible* 插件支持。**beadm** 支持 *Ansible* 插件，因此如果你希望使用该配置管理工具，那么使用 **bectl** 时就需要退回到 **原生** *Ansible* 模块 :🙂:
+**bectl** 缺少的功能之一是 *Ansible* 插件支持。**beadm** 有 *Ansible* 插件；如果你要用这个配置管理工具，用 **bectl** 时就得退回**原生** *Ansible* 模块 :🙂:
 
-好消息是 **beadm** 和 **bectl** 可以在同一台主机上共存，所以你不必二选一。你仍然可以用 **beadm** 工具处理日常任务（或用于 *Ansible* 模块），而用 **bectl** 来处理 **jail**/**unjail** 等选项。
+好消息是 **beadm** 和 **bectl** 能在同一台主机上共存，不必二选一。日常任务（或 *Ansible* 模块）仍可用 **beadm**，而 **jail**/**unjail** 之类的功能则交给 **bectl**。
 
-我认为随着时间推移，**bectl** 会增加所需功能，而将这样的工具纳入 FreeBSD 基本系统无疑是个受欢迎的补充。
+我认为 **bectl** 会逐步补齐所需的功能；把这样的工具纳入 FreeBSD 基本系统，无疑是件受欢迎的好事。
 
 ## 更新 1
 
-[New ZFS Boot Environments Tool](https://vermaden.wordpress.com/2018/08/24/new-zfs-boot-environments-tool/) 文章被收录在 [BSD Now 262 – OpenBSD Surfacing](https://www.jupiterbroadcasting.com/127006/openbsd-surfacing-bsd-now-262/) 集中。
+[New ZFS Boot Environments Tool](https://vermaden.wordpress.com/2018/08/24/new-zfs-boot-environments-tool/) 一文被收录在 [BSD Now 262 – OpenBSD Surfacing](https://www.jupiterbroadcasting.com/127006/openbsd-surfacing-bsd-now-262/) 一期节目中。
 
-感谢分享！
+感谢提及！
 
 ## 更新 2
 
-最后，我有时间在更新的 FreeBSD-12.0-ALPHA6 版本中再次测试新的 **bectl** 命令，看是否有改进。
+终于，我有时间在更新的 FreeBSD-12.0-ALPHA6 里再次测试 **bectl**，看看有没有改进。
 
-现在在无参数调用时，**bectl** 不会显示缺少命令的提示。
+现在不带参数调用 **bectl**，它不会再提示缺少命令。
 
-可以使用 **bectl** 命令重命名当前正在使用的启动环境。
+现在可以用 **bectl** 重命名当前正在使用的启动环境。
 
-我注意到的最后一点是，**bectl jail** 命令在退出后不会保持 Jail 处于启用/运行状态，虽然只是外观上的变化，但很重要。
+最后我注意到：退出 **bectl jail** 创建的 Jail 之后，它不会保持启用（运行）状态。这看似只是表面问题，却很重要。
 
-最后，最简单的迁移路径是创建一个简单别名：
+最后，最简单的迁移办法就是建一个别名：
 
 ```sh
 # alias beadm=bectl
 ```
 
-… 或针对 (T)CSH shell：
+……或者用于 (T)CSH shell：
 
 ```sh
 # alias beadm bectl

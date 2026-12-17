@@ -5,28 +5,28 @@
 - 2020 年 3 月 3 日
 - 作者复刻的 GitHub 地址：<https://github.com/tagattie/FreeBSD-Electron>
 
-[Electron](https://www.electronjs.org/) 是一款流行的框架，可用于使用 HTML、CSS 和 JavaScript 等 Web 技术开发桌面应用程序。基于 Electron 构建的应用程序有很多（无论开源还是闭源），可以在以下网站找到一些例子：  
+[Electron](https://www.electronjs.org/) 是一款流行框架，可用 HTML、CSS、JavaScript 等 Web 技术开发桌面应用。基于 Electron 构建的应用很多（开源、闭源都有），下面这些网站列出了一些例子：  
 
 - [Electron Apps](https://www.electronjs.org/apps)  
 - [Awesome Electron](https://github.com/sindresorhus/awesome-electron)  
 
-在 [Wanted Ports](https://wiki.freebsd.org/WantedPorts) 列表中待了一段时间后，Electron 于 2019 年 5 月正式进入 FreeBSD 的 Ports，目前支持两个主要版本（4 和 6）。自那以后，两款基于 Electron 的应用程序——[Visual Studio Code](https://www.freshports.org/editors/vscode/) 和 [Atom](https://www.freshports.org/editors/atom/)（恰好都是代码编辑器）——已进入 Ports。  
+在 [Wanted Ports](https://wiki.freebsd.org/WantedPorts) 列表上待了一段时间后，Electron 于 2019 年 5 月进入 FreeBSD 的 Ports，目前支持两个主要版本（4 和 6）。此后 Ports 又新增了两款基于 Electron 的应用：[Visual Studio Code](https://www.freshports.org/editors/vscode/) 和 [Atom](https://www.freshports.org/editors/atom/)，恰好都是代码编辑器。  
 
-如果你查看这些 ports，会发现它们包含冗长的 Makefile 和大量的补丁文件。因此，你可能会认为移植基于 Electron 的应用程序是件繁琐的工作。然而，事实并非如此。这两个编辑器属于特例，移植基于 Electron 的应用程序通常比你想象的要简单。  
+翻看这些 port，会发现很长的 Makefile 和大量补丁文件，所以你可能会觉得移植基于 Electron 的应用是件苦差事。其实通常并非如此。那两个编辑器只是例外，移植基于 Electron 的应用一般比你想的简单。  
 
-借助一些 [辅助 Makefile](https://github.com/tagattie/FreeBSD-Electron/tree/master/Mk/Uses)（仍在开发中），你可以通过编写不到 100 行的 Makefile 和一些配套文件来创建一个 port。  
+借助一些[辅助 Makefile](https://github.com/tagattie/FreeBSD-Electron/tree/master/Mk/Uses)（仍在开发中），写不到 100 行 Makefile 和几个配套文件，就能做出一个 port。  
 
-在这篇文章中，我将介绍如何使用这些 `.mk` 文件来移植基于 Electron 的应用程序。我选择了一个简单但仍然实用的应用程序 [YouTube Music Desktop](https://github.com/ytmdesktop/ytmdesktop) 作为示例。
+本文介绍如何利用这些 `.mk` 文件移植基于 Electron 的应用。示例选用一个简单却仍实用的应用：[YouTube Music Desktop](https://github.com/ytmdesktop/ytmdesktop)。
 
 ## 准备工作
 
-在开始移植之前，我们需要进行一些准备工作。首先，我们需要获取关于该应用程序的信息，例如：  
+开始移植前，先做些准备工作。首先需要了解该应用的信息，例如：  
 
-- 该应用程序所依赖的 Electron 版本，  
-- 构建该应用程序所需的 Node 版本，  
-- 构建该应用程序所需的 Node 包管理器。  
+- 该应用依赖的 Electron 版本，  
+- 构建该应用所需的 Node 版本，  
+- 构建该应用所需的 Node 包管理器。  
 
-应用程序的源代码归档文件中的 `README` 文档/ `package.json` 文件通常会提供这些信息。让我们下载该归档文件并查看内容。  
+这些信息通常写在源码归档的 `README` 文档和/或 `package.json` 文件里。下面下载归档并查看内容。  
 
 ```sh
 fetch https://github.com/ytmdesktop/ytmdesktop/archive/v1.8.2.tar.gz
@@ -34,36 +34,36 @@ tar -xzf v1.8.2.tar.gz
 less ytmdesktop-1.8.2/package.json
 ```  
 
-- **Electron 版本** —— Electron 通常被指定为应用程序项目的开发依赖项。在 `package.json` 文件的 `devDependencies` 部分，我们找到如下行：`"electron": "^7.1.11",`，因此所需的 Electron 版本为 **`7`**。  
-- **Node 版本** —— 该归档文件中没有找到关于 Node 版本的具体描述。因此，我们假设可以使用所有受支持的 Node 版本。在本例中，我们选择 **`12`** 版本。（**注意**：这只是因为我个人喜欢使用最新的 LTS（长期支持）版本，其他受支持的版本应该也可以正常运行。）  
-- **包管理器** —— 应用程序项目通常使用一个文件来锁定所有依赖项（Node 模块）的版本，以确保项目的可复现性。如果存在 `package-lock.json` 文件，则表示使用的是“NPM”包管理器；而 `yarn.lock` 文件表示使用的是“Yarn”。在本例中，该归档文件包含了这两个文件，这可能意味着可以使用任意一款包管理器。这里我们选择 NPM 作为包管理器（纯粹是个人决定 :-）。  
+- **Electron 版本**：Electron 通常作为应用项目的开发依赖项声明。查看 `package.json` 的 `devDependencies` 部分，可以找到 `"electron": "^7.1.11",` 这样一行，可见需要的 Electron 版本是 **`7`**。  
+- **Node 版本**：归档里没有关于 Node 的具体说明，所以假定所有受支持的 Node 版本都可用。本例选用 **`12`**。（**注意**：这只是因为我个人喜欢最新的 LTS（长期支持）版本，其他受支持的版本应该也能正常工作。）  
+- **包管理器**：应用项目通常用一个文件锁定所有依赖项（Node 模块）的版本，以保证项目可复现。`package-lock.json` 对应“NPM”包管理器，`yarn.lock` 对应“Yarn”。本例的归档两个文件都有，大概意味着两种包管理器都能用。这里选用 NPM（纯粹是个人决定 :-）。  
 
 ### 总结  
 
-我们将使用以下版本：  
+综上，采用以下版本：  
 
 - Electron: **7**  
 - Node: **12**  
 - 包管理器：**NPM**
 
-还需要进行一步准备工作。如上所述，port 将使用那些仍在开发中的 `.mk` 文件提供的功能。因此，我们需要获取这些文件并将它们复制到 ports 目录中。  
+还有一步准备工作。如上所述，这个 port 会用到仍在开发中的 `.mk` 文件所提供的功能。先把这些文件取下来，复制到 ports 目录里。  
 
 ```sh
 git clone https://github.com/tagattie/FreeBSD-Electron.git
 cp FreeBSD-Electron/Mk/Uses/*.mk ${PORTSDIR}/Mk/Uses
 ```  
 
-现在，我们已准备好开始创建 port。  
+现在可以开始创建 port 了。  
 
 ## 移植  
 
 >**注意**
 >
->可在 [我复刻版 Ports 仓库](https://github.com/tagattie/freebsd-ports/tree/master/multimedia/ytmdesktop) 中找到完整的 port。如果你想快速查看它的样子，可以前往该链接。  
+>完整的 port 见[我复刻的 Ports 仓库](https://github.com/tagattie/freebsd-ports/tree/master/multimedia/ytmdesktop)。想快速看看它长什么样，可以点开链接。  
 
 ### 初始化 port  
 
-首先，初始化 port，例如执行以下命令。（**注意**：这里使用了 `ports-mgmt/porttools`。）  
+首先初始化 port，例如执行以下命令。（**注意**：这里用的是 `ports-mgmt/porttools`。）  
 
 ```sh
 cd ${PORTSDIR}
@@ -72,7 +72,7 @@ port create multimedia/ytmdesktop
 
 ### 放置 `package.json` 和锁定文件  
 
-将应用程序源代码归档文件中的 `package.json` 和 `package-lock.json` 复制到 port 的 `files/packagejsons` 目录中。  
+把应用源码归档中的 `package.json` 和 `package-lock.json` 复制到 port 的 `files/packagejsons` 目录。  
 
 ```sh
 cd multimedia/ytmdesktop
@@ -82,61 +82,61 @@ cp /path/to/archive/ytmdesktop-1.8.2/package*.json files/packagejsons
 
 ### 为什么需要这样做？  
 
-我认为移植基于 Electron 的应用程序最麻烦的部分是准备分发文件。官方 port 需要能够使用 Poudriere 进行构建，这意味着必须预先下载所有分发文件（包括应用程序依赖的所有 Node 模块），并使用校验和文件 (`distinfo`) 验证其完整性。  
+我觉得，移植基于 Electron 的应用最麻烦的环节大概就是准备分发文件。官方 port 必须能用 Poudriere 构建。这意味着所有分发文件（包括应用依赖的全部 Node 模块）都要预先下载，并用校验和文件（`distinfo`）验证完整性。  
 
-使用 NPM 的项目会在 `package.json` 和 `package-lock.json` 中指定所有模块依赖项。辅助 `.mk` 文件利用这些文件来“预获取”应用程序所需的所有 Node 模块，并将它们打包成一个归档文件，以便进行校验和验证。  
+使用 NPM 的项目会在 `package.json` 和 `package-lock.json` 中列出所有模块依赖。辅助 `.mk` 文件据此“预取”应用需要的全部 Node 模块，打包成单个归档文件，须经校验和验证。  
 
-因此，你无需手动处理 Node 模块的分发文件。Ports 基础设施会在执行 `make makesum` 时自动处理这些 Node 模块的命名、获取和校验。
+所以你不用手动处理 Node 模块的分发文件。执行 `make makesum` 时，Ports 基础设施会自动完成这些模块的命名、获取和校验。
 
 ### 编写 Makefile  
 
-现在，让我们来编写 Makefile。我只会介绍与 Electron 相关的部分。完整的 Makefile 请参考 [我的复刻版仓库](https://github.com/tagattie/freebsd-ports/blob/master/multimedia/ytmdesktop/Makefile)。  
+现在来写 Makefile。我只介绍与 Electron 相关的部分。完整的 Makefile 见[我复刻的仓库](https://github.com/tagattie/freebsd-ports/blob/master/multimedia/ytmdesktop/Makefile)。  
 
-我们需要指定三个重要的变量：`USES`、`USE_NODE` 和 `USE_ELECTRON`。首先来看 `USES` 和 `USE_NODE`。通过定义这两个变量，指定的 Electron 版本、Node 版本以及包管理器会被自动添加到必要的依赖项中。  
+有三个重要变量需要指定：`USES`、`USE_NODE` 和 `USE_ELECTRON`。先看 `USES` 和 `USE_NODE`。定义这两个变量后，指定的 Electron 版本、Node 版本和包管理器会自动加入必要的依赖项。  
 
 ```makefile
 USES=           electron:7 node:12,build
 USE_NODE=       npm
 ```  
 
-接下来的 `USE_ELECTRON` 变量涉及提供的核心功能，因此我会详细解释这些特性。  
+接下来的 `USE_ELECTRON` 变量关系到所提供功能的核心，我会详细解释这些特性。  
 
 ```makefile
 USE_ELECTRON=   prefetch extract prebuild build:builder
 PREFETCH_TIMESTAMP=     1582793516
 ```  
 
-- `prefetch` —— 如果在 `${DISTDIR}` 目录中找不到分发文件，则在 fetch 阶段会使用预存的 `package.json` 和 `package-lock.json` 下载应用程序所依赖的所有 Node 模块。下载的 Node 模块会被打包成一个自动命名的 tar 文件，作为 `DISTFILES` 之一。  
-  - `PREFETCH_TIMESTAMP` —— 如果使用 `prefetch` 功能，则必须定义此变量。该变量是时间戳，会赋值给 tar 归档中的所有目录、文件和链接，以确保归档文件的可复现性。你可以使用命令 `date '+%s'` 获取一个合适的值。  
-- `extract` —— 在 extract 阶段，将预获取的 Node 模块安装到 port 的工作源码目录中。  
-- `prebuild` —— 在 build 阶段，会针对指定版本的 Node 重新编译本机 Node 模块，使其能够被 Node 执行，以便构建应用程序。此外，该功能还会在应用程序打包之前，针对指定版本的 Electron 重新编译本机 Node 模块。  
+- `prefetch`：启用后，如果 `${DISTDIR}` 中没有分发文件，fetch 阶段会用预先保存的 `package.json` 和 `package-lock.json` 下载应用依赖的所有 Node 模块。下载的 Node 模块会打包成一个自动命名的 tar 文件，作为 `DISTFILES` 之一。  
+  - `PREFETCH_TIMESTAMP`：如果使用 `prefetch` 功能，就必须定义这个变量。它是一个时间戳，会赋给 tar 归档中的每个目录、文件和链接，以保证归档可复现。可用 `date '+%s'` 取得合适的值。  
+- `extract`：启用后，extract 阶段会把预取的 Node 模块安装到 port 的工作源码目录。  
+- `prebuild`：启用后，build 阶段会针对指定版本的 Node 重新编译原生 Node 模块，让 Node 能执行这些原生模块来构建应用。此外，该功能还会在打包应用之前，针对指定版本的 Electron 重新编译原生 Node 模块。  
 
-简单来说，这三个特性将 `npm install` 过程拆分为三个阶段，使其适用于 port 构建流程。  
+粗略地说，有了这三个特性，port 的构建过程相当于把 `npm install` 分成三个阶段来执行。  
 
-最后一个特性与应用程序的打包有关，它会生成可分发的应用程序形式。根据其网站，常见的打包工具包括：
+最后一个特性负责打包应用，生成可分发的形式。按其网站介绍，常用工具有：
 
 - [electron-forge](https://www.electronforge.io/)  
 - [electron-builder](https://www.electron.build/)  
 - [electron-packager](https://npm.im/electron-packager)  
 
-当前，该特性支持 `electron-builder` 和 `electron-packager`（分别对应 `build:builder` 和 `build:packager`）。  
+目前，该特性支持 `electron-builder` 和 `electron-packager`（分别对应 `build:builder` 和 `build:packager`）。  
 
-打包工具通常被指定为开发依赖项。查看 `package.json` 文件的 `devDependencies` 部分，我们可以找到如下行：  
+打包工具通常声明为开发依赖项。查看 `package.json` 的 `devDependencies`，可以找到这样一行：  
 
 ```json
 "electron-builder": "^21.2.0"
 ```  
 
-这表明该应用程序依赖于 `electron-builder`。
+这说明该应用依赖 `electron-builder`。
 
-我们已经快要完成了，但还有最后一件事要做。安装阶段的准备工作是最繁琐的部分。你需要从零开始编写安装目标，主要涉及以下几个步骤：  
+我们已经快完成了，但还剩最后一件事。准备安装阶段是最费事的部分。你需要从零编写安装目标，主要步骤如下：  
 
-- 为应用程序创建一个包装脚本；  
-- 为应用程序创建 `.desktop` 入口文件；  
-- 生成应用程序图标（除非源代码归档中已经包含了图标）；  
+- 为应用创建一个包装脚本；  
+- 为应用创建 `.desktop` 入口文件；  
+- 生成应用图标（除非源代码归档中已经包含了图标）；  
 - 在 Makefile 中编写 `do-install` 目标。  
 
-包装脚本的模板可能如下所示：  
+包装脚本的模板大致如下：  
 
 ```sh
 #! /bin/sh
@@ -147,7 +147,7 @@ export ELECTRON_IS_DEV=0
 electron%%ELECTRON_VER_MAJOR%% %%DATADIR%%/resources/app.asar $@
 ```  
 
-在 `do-install` 目标中，手动安装创建的包装脚本、`.desktop` 文件和图标。此外，不要忘记将打包工具生成的应用程序资源目录复制到 `${DATADIR}`。  
+在 `do-install` 目标里手动安装刚才创建的包装脚本、`.desktop` 文件和图标。另外，别忘了把打包工具生成的应用资源目录复制到 `${DATADIR}`。  
 
 ```makefile
 do-install:
@@ -161,11 +161,11 @@ do-install:
 
 ## 构建  
 
-最后，我们已经准备好构建这个 port 了。  
+最后，可以开始构建这个 port 了。  
 
 ```sh
 make makesum # 生成 distinfo
 make build
 ```  
 
-此外，我们仍然需要 `pkg-descr` 和 `pkg-plist` 文件来打包该应用程序。不过，由于这些工作与 Electron 无关，这部分就留给你自行完成了。
+另外，打包该应用仍然需要 `pkg-descr` 和 `pkg-plist` 文件。由于这部分工作与 Electron 无关，就留给你自行完成。

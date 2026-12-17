@@ -4,7 +4,7 @@
 - 2025 年 7 月 8 日
 - 作者：Benedict Reuschling
 
-FreeBSD 的 periodic 实用程序是一款内置系统，用于以 shell 脚本的形式安排和运行定期（每日、每周、每月）维护任务。它们包括系统健康检查、安全审计和清理任务。借助 periodic 的模块化结构，也可以把自定义任务集成到现有框架中。
+FreeBSD 的 periodic 实用程序是一个内置系统，用于以 shell 脚本的形式安排和运行定期（每日、每周、每月）维护任务。这些任务包括系统健康检查、安全审计和清理工作。借助 periodic 的模块化结构，自定义任务也能集成到现有框架中。
 
 本文将介绍如何使用系统提供的 periodic 脚本，以及如何集成我们自己的脚本。
 
@@ -25,17 +25,17 @@ FreeBSD 的 periodic 实用程序是一款内置系统，用于以 shell 脚本�
 30      5       1       *       *       root    periodic monthly
 ```
 
-要配置 periodic 系统本身以及应运行的脚本，FreeBSD 提供了单独的配置文件 `/etc/periodic.conf`。默认情况下，该文件为空或不存在。`/etc/defaults/` 目录提供了一个带有详细注释的示例文件。更多信息可参考手册页 [periodic.conf(5)](https://man.freebsd.org/cgi/man.cgi?query=periodic.conf)。
+要配置 periodic 系统本身以及应运行的脚本，FreeBSD 提供了单独的配置文件 `/etc/periodic.conf`。默认情况下，该文件是空的，甚至根本不存在。`/etc/defaults/` 目录提供了一个带有详细注释的示例文件。更多信息可参考手册页 [periodic.conf(5)](https://man.freebsd.org/cgi/man.cgi?query=periodic.conf)。
 
-例如，要激活每日备份 `/etc/passwd` 和 `/etc/group` 文件（位于 `/etc/periodic/200.backup-passwd` 脚本中），在 `/etc/periodic.conf` 添加如下行：
+例如，要启用对 `/etc/passwd` 和 `/etc/group` 文件的每日备份（对应脚本 `/etc/periodic/200.backup-passwd`），在 `/etc/periodic.conf` 中添加如下行：
 
 ```ini
 daily_backup_passwd_enable="YES"
 ```
 
-不需要提供前缀数字（示例中为 `200`）。该数字用于在同一类别（这里为 daily）中有多个脚本时控制运行顺序。在配置文件中逐行列出所有需要运行的脚本。
+不需要提供前缀数字（示例中为 `200`）。同一类别（这里为 daily）中有多个脚本被调用时，这个数字决定它们的运行顺序。在这个文件中逐行列出所有需要运行的脚本。
 
-当这些脚本执行时，产生的输出会发送到系统管理员账号（root）。若要将输出重定向到 `/var/log` 中的文件，可分别为 `daily`、`weekly` 和 `monthly` 脚本添加以下行：
+这些脚本执行时，产生的输出会以邮件形式发送给系统管理员账号（root）。若要将输出重定向到 `/var/log` 中的文件，可分别为 `daily`、`weekly` 和 `monthly` 脚本添加以下行：
 
 ```ini
 daily_output=/var/log/daily.log
@@ -43,11 +43,11 @@ weekly_output=/var/log/weekly.log
 monthly_output=/var/log/monthly.log
 ```
 
-文件名可以任意选择，只要不与已有日志文件重名即可。使用这种方法，这些日志文件在过分膨胀时会被轮替。`/etc/newsyslog.conf` 中的配置会处理上述三个文件的轮替。
+文件名可以任意选择，只要不与已有日志文件重名即可。这样一来，这些日志文件变得过大时就会轮转。`/etc/newsyslog.conf` 中的相应条目会负责上述三个文件的轮转。
 
 ## 添加自定义 periodic 脚本
 
-下面的自定义脚本用于检查系统中所有 ZFS 池的容量是否达到 80%。如果达到阈值，它会输出一条警告信息，给出超过阈值的当前容量数值及对应的池名称：
+下面的自定义脚本检查系统中是否有 ZFS 池的容量达到 80%。一旦达到阈值，它就会输出一条警告，给出超过阈值的当前容量数值及对应的池名称：
 
 ```sh
 #!/bin/sh
@@ -78,13 +78,13 @@ done
 exit 0
 ```
 
-接下来使用提升权限将脚本设为可执行：
+接下来提权，把脚本设为可执行：
 
 ```sh
 chmod +x /etc/periodic/daily/405.zfs_pool_usage
 ```
 
-在全局配置文件 `/etc/periodic.conf` 中激活该脚本，并将阈值降低到 75%：
+在全局配置文件 `/etc/periodic.conf` 中启用该脚本，并将阈值降低到 75%：
 
 ```ini
 daily_show_success="YES"
@@ -92,7 +92,7 @@ zfs_pool_usage_enable="YES"
 zfs_pool_usage_threshold="75"
 ```
 
-如果没有 `zfs_pool_usage_threshold` 这行，脚本会使用默认值 80%。`daily_show_success` 用于在日志文件中查看脚本输出。如果在测试中将其设为 `NO`，你将看不到任何日志输出，而手动执行脚本则一切正常——这会让人大伤脑筋。
+如果没有 `zfs_pool_usage_threshold` 这一行，脚本会使用内置默认值 80%。`daily_show_success` 用于在日志文件中查看脚本输出。如果在测试中将其设为 `NO`，你将看不到任何日志输出，而手动执行脚本则一切正常——这会让人大伤脑筋。
 
 要测试脚本，以 root 权限运行：
 
@@ -102,7 +102,7 @@ periodic daily
 
 该命令会遍历每个 daily 脚本以确定哪些需要运行（因为我们在配置中要求它这样做）。这可能需要一段时间。完成后，你会在 `/var/log/daily.log` 文件末尾看到新的输出行。
 
-示例输出：
+以下是我某台机器上的示例输出：
 
 ```sh
 Checking ZFS pool usage (threshold: 75%)...
@@ -121,4 +121,4 @@ OK: ZFS pool 'zroot' is below capacity threshold (27%).
 
 ## 总结
 
-掌握这些技巧后，你可以向系统添加各种有用的任务。查看上文列出的目录，了解已有功能，避免重复造轮子。此外，安装 Ports 时可查看 `/usr/local/etc/periodic` 是否提供了 periodic 脚本，它们有特定用途，能很好地融入你的定期任务计划中。
+掌握这些技巧后，你可以向系统添加各种有用的任务。查看上文列出的目录，了解已有功能，避免重复造轮子。此外，安装 Port 软件包时，不妨看看 `/usr/local/etc/periodic` 下有没有它提供的 periodic 脚本。这些脚本的存在自有道理，能很好地融入你现有的定时任务。
