@@ -4,19 +4,19 @@
 - 发布时间：2025/06/26
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 
-在我看过的许多电影中，我也很喜欢 *No Country for Old Men（老无所依）*（2007）——它与我对电脑/笔记本的偏好以及当时市场上可获得的设备产生了共鸣……以及现在可用的设备。我甚至还分享过我颇为消极的 [**笔记本悼文**](https://vermaden.wordpress.com/2022/02/07/epitaph-to-laptops/)。不久前，我还在使用 [**ThinkPad W520**](https://vermaden.wordpress.com/2022/04/14/freebsd-13-1-on-thinkpad-w520/)，那是 2011 年的笔记本——已有 14 年历史——但它运行 FreeBSD 完全没问题……不过当我因工作离开家时，一个新的机会出现了。
+我看过许多电影，其中也很喜欢 *No Country for Old Men（老无所依）*（2007）——它与我选电脑、选笔记本的口味很契合，无论当时市面上的设备，还是如今能买到的设备，都是如此。我甚至写过一篇颇为消极的 [**笔记本悼文**](https://vermaden.wordpress.com/2022/02/07/epitaph-to-laptops/)。不久前，我还在用 2011 年的 [**ThinkPad W520**](https://vermaden.wordpress.com/2022/04/14/freebsd-13-1-on-thinkpad-w520/)——一台 14 年机龄的老笔记本——运行 FreeBSD 却毫无问题……不过，当我因工作离家时，新的机会出现了。
 
-联想当时只生产了大约 5000 台 [**ThinkPad (T25) 25 周年纪念版**](https://news.lenovo.com/pressroom/press-releases/happy-25th-birthday-thinkpad/) 笔记本——所有机器配置相同——搭载了一颗“性能较弱”的 Intel 双核 CPU。我至今仍然遗憾，当时在我所在的波兰中部城市的本地商店里，一台全新的售价约 **$1100**，我没能买到，但过去无法改变。
+联想当时只生产了约 5000 台 [**ThinkPad (T25) 25 周年纪念版**](https://news.lenovo.com/pressroom/press-releases/happy-25th-birthday-thinkpad/)，配置全都一样，CPU 是一颗“性能偏弱”的 Intel 双核。当时我所在的城市（波兰中部）本地商店里就有一台全新的，售价约 **$1100**，我至今仍后悔没买，但过去无法改变。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/thinkpad-t25-ansi-keyboard.jpg)
 
-总体来说，**ThinkPad T25** 本质上是 **ThinkPad T470**，只是更换了若干部件——比如掌托和键盘。
+总体而言，**ThinkPad T25** 本质上就是 **ThinkPad T470**，只是换了若干零件，比如掌托和键盘。
 
-在随意查看 EBAY 上 **ThinkPad T25** 的购买方案时，我找到了 **FrankenPad T25** ——价格大约 **$1200**，再加上税费和运送到波兰的费用。我购买了它，并顺利收到了，没有任何意外。经过一番测试后，它运行良好——一切正常——只是我花了大约半年时间才真正从 **ThinkPad W520** 迁移过去。
+我随手在 EBAY 上查看 **ThinkPad T25** 的购买选项时，发现了 **FrankenPad T25**——价格约 **$1200**，另加税费和寄往波兰的运费。我买了下来，顺利收货，没有任何意外。测试一番后它运行良好，一切正常，只是我花了大约半年才真正离开 **ThinkPad W520**、迁移到它上面。
 
-对于不了解 **FrankenPad** 的人，我来解释一下——它是由各种 ThinkPad 型号混合改装而成的——有时需要 3D 打印部件，有时需要修改 BIOS，有时甚至需要焊接等。过去，你可以自己制作，也可以订购——例如这里：[https://xyte.ch/mods/t25-frankenpad/](https://xyte.ch/mods/t25-frankenpad/)。
+不了解 **FrankenPad** 的人，我来解释一下：它由各种 ThinkPad 型号的零件混搭而成，有时要用 3D 打印件，有时要改 BIOS，有时还得焊接，等等。当年你可以自己做，也可以订购，例如这里：[https://xyte.ch/mods/t25-frankenpad/](https://xyte.ch/mods/t25-frankenpad/)。
 
-**FrankenPad** 最重要的部分当然是经典的 7 排键盘——其余的都只是附加组件。
+**FrankenPad** 最重要的部分当然是经典的 7 排键盘，其余的都不过是附加件。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/thinkpad-25-keyboard-comparison-flat.jpg)
 
@@ -24,97 +24,97 @@
 
 ## 独一无二
 
-每次听到或看到 *The One and Only（唯一）* 这个词，我脑海中都会浮现 **反恐精英** 1.x 的 [**HeatoN**](https://youtube.com/watch?v=KwAGylrHbyE) 玩家——看起来 **HeatoN**（本名 Emil Christensen）最近被收入了 **反恐精英** 的 [*Hall of Fame*](https://youtube.com/watch?v=AUztvlHCJAQ)——值得称赞！……我真的很喜欢二十年前我们玩的那些 **反恐精英** 1.x 局域网派对……可惜那些都已经结束了，每个人都太忙，再也无法像以前那样聚会……不过，当我的一个朋友创建了一个名为 *CS:GO* 的 WhatsApp 群组，在线聚会玩游戏时，多少恢复了一点乐趣……我们见面过一次，半年过去了。
+每次听到或看到 *The One and Only（唯一）* 这个词，我脑海里都会浮现 **反恐精英** 1.x 的 [**HeatoN**](https://youtube.com/watch?v=KwAGylrHbyE) 玩家——看来 **HeatoN**（本名 Emil Christensen）最近入选了 **反恐精英** 的 [*Hall of Fame*](https://youtube.com/watch?v=AUztvlHCJAQ)，值得祝贺！……我真的很怀念二十年前我们一起打的 **反恐精英** 1.x 局域网派对……可惜那一切已经结束，大家都太忙，再也无法那样聚会……后来一个朋友建了个叫 *CS:GO* 的 WhatsApp 群，约大家在线聚会、一起打游戏，多少让我恢复了一点信心……我们只聚过一次，半年就过去了。
 
-回到 FrankenPad——世界上可能至少有几台这样的机器——我的具有以下特征：
+回到 FrankenPad：世界上这样的机器可能至少有好几台，我手上这台有以下特点：
 
-– 它本质上是搭载四核 Intel CPU 和 32 GB 内存的 **ThinkPad T480** 笔记本。
-– 它拥有 **ThinkPad (T25) 25 周年纪念版** 的掌托/触控板和经典键盘。
-– 它还配备了来自 **ThinkPad T490** 的低功耗 FullHD（1920×1080）屏幕。
+– 它本质上是一台 **ThinkPad T480**，搭载四核 Intel CPU 和 32 GB 内存。
+– 掌托/触控板和经典键盘来自 **ThinkPad (T25) 25 周年纪念版**。
+– 屏幕是来自 **ThinkPad T490** 的低功耗 FullHD（1920×1080）面板。
 
 因此可以说，我的 **FrankenPad T25** 是 **ThinkPad T480/T25/T490** 的混合体。
 
-从缺点来看——它仍然搭载 **Nvidia MX150**，我已在 BIOS 中将其关闭。
+缺点方面：它仍带有 **Nvidia MX150**，不过我在 BIOS 里把它关掉了。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-freebsd-small.jpg)
 
-你可以看到屏幕边框上仍有 **T480** 标识，而掌托和键盘来自 **T25** 型号。
+可以看到，屏幕边框上仍是 **T480** 的标识，掌托和键盘则来自 **T25**。
 
-…… 至于最不重要的消息——上面的截图展示了我大部分文章的写作方式 🙂。
+……再说点最无关紧要的：上面的截图展示了我写大部分文章的方式 🙂。
 
-我非常喜欢浏览器 *Epiphany* 的功能——每次保存文件时它都会刷新页面，所以我可以像有“实时”预览一样工作。
+我很喜欢 *Epiphany* 浏览器的一点：每次保存文件它都会刷新页面，这样我就相当于有了“实时”预览。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-top-cover-palm-rest.jpg)
 
-另外——上盖仍然来自 **ThinkPad T480**（黑白色），而掌托来自 **ThinkPad T25**（彩色）。
+另外，上盖仍来自 **ThinkPad T480**（黑白色），掌托则来自 **ThinkPad T25**（彩色）。
 
 ## ThinkPad W520 的遗产
 
-迁移后会怀念它吗？有些东西会。比如 **ThinkPad W520** 左侧有三个 USB-A 接口，而 **FrankenPad T25** 右侧只有两个 USB-A 接口（我需要使用 90 度角 USB 转接头和延长线，以免干扰鼠标板）。
+迁移之后会想念它吗？有些地方确实会。比如 **ThinkPad W520** 左侧有三个 USB-A 接口，而 **FrankenPad T25** 只有右侧的两个 USB-A（我得用 90 度 USB 转接头和延长线，免得妨碍鼠标垫）。
 
-**FrankenPad T25** 左侧还有两个 USB-C 接口……但一个被电源适配器占用，另一个在 FreeBSD 下无法直接使用，除非我接上一个廉价的 USB 集线器 🙂。
+**FrankenPad T25** 左侧还有两个 USB-C 接口……但一个被电源适配器占着，另一个在 FreeBSD 下没法直接用，除非接上一个便宜的 USB 集线器 🙂。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/usb-c-hub.jpg)
 
-我在这里买了一个小型 USB 集线器 – [https://aliexpress.com/item/1005007244139650.html](https://aliexpress.com/item/1005007244139650.html) – 在 *AliExpress* 上。
+小型 USB 集线器我是在 *AliExpress* 上买的：[https://aliexpress.com/item/1005007244139650.html](https://aliexpress.com/item/1005007244139650.html)。
 
-键盘方面——**ThinkPad T25** 的键盘略微柔软/细腻——打字手感更柔和——很好用——并不是说我不喜欢 **ThinkPad W520** 的键盘，只是我更喜欢 **ThinkPad T25**。
+键盘方面，**ThinkPad T25** 的键盘更软、更细腻一些，打字手感更柔和，很舒服。倒不是我不喜欢 **ThinkPad W520** 的键盘，只是我更偏爱 **ThinkPad T25**。
 
-其他优点是——我终于可以使用任何 65W Type-C 线来为它充电——包括我的 **ZMI QB826G 210W 25000mAh** 移动电源 – [Tiny UPS for Tiny NAS Reloaded](https://vermaden.wordpress.com/2024/02/11/tiny-ups-for-tiny-nas-reloaded/)——在这里有介绍。
+另一个好处是：终于可以用任意 65W Type-C 线给它充电，包括我的 **ZMI QB826G 210W 25000mAh** 移动电源，相关介绍见 [Tiny UPS for Tiny NAS Reloaded](https://vermaden.wordpress.com/2024/02/11/tiny-ups-for-tiny-nas-reloaded/)。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2024/02/zmi-top.jpg)
 
 ## 硬件
 
-我拿到它后做的第一件事之一就是看看内部硬件。
+拿到机器后，我最早做的事之一就是拆开看看里面的硬件。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-inside-bottom.jpg)
 
-内部大致就是普通 **ThinkPad T480** 的配置。
+内部大致就是普通 **ThinkPad T480** 的结构。
 
-……但在拆卸底盖时，我把背部的一些塑料部件弄坏了。
+……但拆底盖时，我把背部的一些塑料件弄坏了。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-inside-broken.jpg)
 
-这是剩下的零件。这种情况在我过去拆装 **ThinkPad W520** / **X220** / **T520** / **T420s** 时从未发生过。
+这是拆剩的零件。我以前拆装 **ThinkPad W520** / **X220** / **T520** / **T420s** 时，从未出过这种事。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-inside-broken-parts.jpg)
 
-我还订购了一条 SATA 数据线——大约 **$3**——为了能够连接我的 **Samsung 870 QVO 8TB SATA 2.5 SSD**……
+我还订了一条 SATA 数据线，大约 **$3**，好接上我的 **Samsung 870 QVO 8TB SATA 2.5 SSD**……
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/thinkpad-t480-sata-cable.jpg)
 
-但后来我以便宜的价格买到了 **Corsair MP600 PRO LPX 8TB M.2 NVMe SSD**，所以最终选择了 NVMe 固态硬盘。
+但后来我低价买到了 **Corsair MP600 PRO LPX 8TB M.2 NVMe SSD**，于是改用 NVMe 固态硬盘。
 
 ## WiFi
 
-我最初在 **FrankenPad T25** 上安装的是 **FreeBSD 14.2-RELEASE** ——但 WiFi 完全无法使用。
+我最初在 **FrankenPad T25** 上装的是 **FreeBSD 14.2-RELEASE**，但 WiFi 完全不能用。
 
-它原装安装的是 **Intel AX210** 网卡。
+它原装的是 **Intel AX210** 网卡。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-inside-wifi-card.jpg)
 
-感谢 **Michal Sapka** 在他的文章 [FreeBSD: Fixing ThinkPad X1 WiFi](https://michal.sapka.pl/2023/fixing-thinkpad-x1-wifi-on-freebsd/) 中提供的解决方案，我购买了 **Intel AC 9260** 网卡，并将其安装到我的 **FrankenPad** 笔记本中。
+多亏 **Michal Sapka** 的文章 [FreeBSD: Fixing ThinkPad X1 WiFi](https://michal.sapka.pl/2023/fixing-thinkpad-x1-wifi-on-freebsd/) 给出的方案，我买了 **Intel AC 9260** 网卡，装进了我的 **FrankenPad**。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-inside-wifi-install.jpg)
 
-上图显示了安装好的 **Intel AC 9260** WiFi 网卡。
+上图是装好的 **Intel AC 9260** WiFi 网卡。
 
-现在 —— 无论是 **FreeBSD 14.2-RELEASE** 还是 **FreeBSD 14.3-RELEASE** 都能顺利连接 WiFi 网络。
+现在，**FreeBSD 14.2-RELEASE** 和 **FreeBSD 14.3-RELEASE** 都能顺利连接 WiFi 网络。
 
 ## 指点杆
 
-有些人喜欢 **ThinkPad** 笔记本，因为它们配备 **指点杆**，但我不是其中之一——至少可以说它非常慢且不够精准。
+有些人喜欢 **ThinkPad** 笔记本，就是因为有 **指点杆**，但我不是其中之一——至少可以说，它很慢，也不够精准。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/thinkpad-nub.png)
 
-不过我对此并不反感——虽然它对我不适用，但我相信有很多人依赖它——所以就留给他们吧。
+不过我倒不反对它：它对我不好用，但我相信很多人离不开它，那就留给他们用吧。
 
 ## FreeBSD 系统配置
 
-我非常喜欢 FreeBSD UNIX 的一点是（更多内容见 – [Quare FreeBSD?](https://vermaden.wordpress.com/2020/09/07/quare-freebsd/)），它几乎可以仅通过三个文件完成完整配置。这套配置已经包含了我在 [The Power to Serve – FreeBSD Power Management](https://vermaden.wordpress.com/2018/11/28/the-power-to-serve-freebsd-power-management/) 文章中描述的所有电源管理设置。
+我很喜欢 FreeBSD UNIX 的一点是（更多见 [Quare FreeBSD?](https://vermaden.wordpress.com/2020/09/07/quare-freebsd/)）：整个系统只用三个文件就能配置完整。这套配置已经包含我在 [The Power to Serve – FreeBSD Power Management](https://vermaden.wordpress.com/2018/11/28/the-power-to-serve-freebsd-power-management/) 一文里描述的全部电源管理设置。
 
-像往常一样，我以比较标准的方式安装了 FreeBSD，启用了 GELI 加密，并使用 ZFS 作为文件系统。如果有疑问，安装过程可参考文章 [FreeBSD Desktop – Part 2.1 – Install FreeBSD 12](https://vermaden.wordpress.com/2018/11/20/freebsd-desktop-part-2-1-install-freebsd-12/)。
+和往常一样，我按比较标准的方式安装 FreeBSD，启用了 GELI 加密，文件系统用 ZFS。如有疑问，安装过程可参考 [FreeBSD Desktop – Part 2.1 – Install FreeBSD 12](https://vermaden.wordpress.com/2018/11/20/freebsd-desktop-part-2-1-install-freebsd-12/)。
 
 主要的 FreeBSD 配置文件如下：
 
@@ -122,7 +122,7 @@
 - **/etc/sysctl.conf** – 运行时参数
 - **/boot/loader.conf** – 启动可配置参数
 
-我还会包括以下文件，因为它们对配置也至关重要：
+另外，以下文件对配置同样关键，我也一并列出：
 
 - **/etc/devfs.rules** – 设备配置
 - **/etc/fstab** – 文件系统配置
@@ -130,9 +130,9 @@
 - **/etc/wpa_supplicant.conf** – WiFi 配置
 - **/usr/local/etc/automount.conf** – **automount(8)** 配置
 - **/usr/local/etc/doas.conf** – **doas(1)** 配置
-- 用户组成员信息。
+- 所属用户组。
 
-首先是主要的 **/etc/rc.conf** 配置文件。
+首先是主要的配置文件 **/etc/rc.conf**。
 
 ```ini
 F25 % cat /etc/rc.conf
@@ -510,7 +510,7 @@ hw.usb.no_shutdown_wait=1
 hint.hwpstate_intel.0.disabled=1
 ```
 
-如上所示——我已禁用了 **hwpstate_intel(4)** 驱动，因为在保持系统响应性的同时，我无法找到性能、功耗与电池续航的最佳平衡。
+如上所示，我禁用了 **hwpstate_intel(4)** 驱动，因为要在系统保持流畅响应的同时兼顾性能、功耗和续航，我始终找不到合适的平衡点。
 
 现在来看前面提到的 **/etc/devfs.rules** 文件。
 
@@ -557,7 +557,7 @@ F25 % cat /etc/fstab
   /tmp       /compat/ubuntu/tmp      nullfs     rw,failok,late                    0 0
 ```
 
-终端配置位于 **/etc/ttys** 文件中。重要部分是 **ttyv4** 条目，它需要与 **/etc/rc.conf** 文件中的 **xdm_tty=ttyv4** 值相对应。
+终端配置在 **/etc/ttys** 中。关键是与 **/etc/rc.conf** 里 **xdm_tty=ttyv4** 相对应的 **ttyv4** 条目。
 
 ```sh
 F25 % grep '^[^#]' /etc/ttys
@@ -575,7 +575,7 @@ xc0	"/usr/libexec/getty Pc"		xterm	onifconsole secure
 rcons	"/usr/libexec/getty std.115200"	vt100	onifconsole secure
 ```
 
-无线网络配置——作为不同网络类型的示例。如你所见，我没有在 **/etc/rc.conf** 文件中包含任何网络信息——这是因为我使用自己的 **network.sh** 方案来连接各种有线和无线网络——详细描述见 [FreeBSD Network Management with network.sh Script](https://vermaden.wordpress.com/2018/03/24/freebsd-network-management-with-network-sh-script/)。
+无线网络配置——这里作为不同类型网络的示例。如你所见，我没有在 **/etc/rc.conf** 里写任何网络信息，因为我用自己的 **network.sh** 方案连接各种有线和无线网络，详见 [FreeBSD Network Management with network.sh Script](https://vermaden.wordpress.com/2018/03/24/freebsd-network-management-with-network-sh-script/)。
 
 ```ini
 F25 # cat /etc/wpa_supplicant.conf
@@ -665,11 +665,11 @@ groups=1000(vermaden)
 920(vboxusers)
 ```
 
-我也不依赖“默认”的风扇转速，而是根据 CPU 温度使用 **[acpi-thinkpad-fan.sh](https://github.com/vermaden/scripts/blob/master/acpi-thinkpad-fan.sh)** 脚本自行设置风扇速度。
+我也不依赖“出厂”风扇转速，而是用 **[acpi-thinkpad-fan.sh](https://github.com/vermaden/scripts/blob/master/acpi-thinkpad-fan.sh)** 脚本根据 CPU 温度自行设定转速。
 
 ## 性能差异
 
-为了测试 FrankenPad T25 的性能提升，我使用 **unixbench(1)** 测量 CPU 相关任务，并使用 **blogbench(1)** 测试磁盘读写性能。
+为了看看 FrankenPad T25 快了多少，我用 **unixbench(1)** 测试 CPU 相关任务，用 **blogbench(1)** 测试磁盘读写。
 
 图例说明如下：
 
@@ -688,11 +688,11 @@ groups=1000(vermaden)
 | **F25**  | 1014 | 2447 | 548k | 2986 |
 | **diff** | 2.0x | 1.7x | 2.0x | 1.6x |
 
-如你所见，基于 **T480** 的 **FrankenPad T25** 在计算和 I/O 相关任务上大约比 **ThinkPad W520** 快 **2.0 倍**……老实说，这在日常工作中是明显感觉得到的。
+如你所见，基于 **T480** 的 **FrankenPad T25** 无论是计算还是 I/O 任务，大约都比 **ThinkPad W520** 快 **2.0 倍**……说实话，日常使用中能明显感觉到。
 
 ## 电池续航
 
-虽然 **FrankenPad T25**（或为了清晰起见称为改装的 **T480**）配备了两块电池，但它们都能支持约 3 到 4 小时的工作——如下所示，使用我创建的 FreeBSD 电池相关脚本测试。
+**FrankenPad T25**（说得清楚些，就是改装过的 **T480**）虽有两块电池，加起来可撑 3 到 4 小时，如下所示，用我自己写的 FreeBSD 电池脚本测得。
 
 使用的脚本：
 
@@ -762,46 +762,46 @@ F25 % battery-info.sh 1
          Present voltage: 12676 mV
 ```
 
-就像最初从 *Chernobyl* 核反应堆测得的每小时 3.6 兰氏剂量一样——不算好，也不算糟。
+就像 *Chernobyl* 核反应堆最初测到的每小时 3.6 伦琴读数一样——不算好，也不算糟。
 
 ## 桌面环境
 
 ### Openbox
 
-至于我使用的“桌面环境”，是我自定义的 **Openbox** 设置，配合 **Tint2** 和 **Dzen2** 等工具——用于最基础的环境。下图截图来自 FreeBSD 11.1，但今天看起来完全一样。
+至于我用的“桌面环境”，是自行定制的 **Openbox** 配置，搭配 **Tint2**、**Dzen2** 等工具，构成最基础的桌面。截图来自 FreeBSD 11.1，但如今看起来完全一样。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2019/04/freebsd-desktop-2019-04.jpg?w=960)
 
-我在整个 [FreeBSD Desktop](https://vermaden.wordpress.com/freebsd-desktop/) 系列文章中详细描述了该设置。
+这套配置我在整个 [FreeBSD Desktop](https://vermaden.wordpress.com/freebsd-desktop/) 系列文章里详细写过。
 
 ### XFCE
 
-我也尝试过 XFCE——我特别喜欢配合 Global Menu appmenu 插件的使用方式。你可以参考这篇 [XFCE Cupertino Way](https://vermaden.wordpress.com/2022/02/09/xfce-cupertino-way/) 的实用指南。
+我也试过 XFCE，尤其喜欢搭配 Global Menu appmenu 插件的用法。想要这样配置，可参考 [XFCE Cupertino Way](https://vermaden.wordpress.com/2022/02/09/xfce-cupertino-way/) 这份实用指南。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2022/02/xfce-ghostbsd.jpg?w=960)
 
 ## 配件
 
-对于 **ThinkPad W520** 笔记本，有一些非常实用的配件。我将在下文中说明它们。
+有几个配件配 **ThinkPad W520** 笔记本非常好用，下面逐一说明。
 
 ### 更小的电源适配器
 
-**ThinkPad W520** 需要大块电源砖——官方 **ThinkPad 170W 电源** 或 **ThinkPad 135W 电源**（最初随 **ThinkPad W510** 销售）。而对于 **ThinkPad T480** 或我的 **FrankenPad T25**，使用文章 [More Undervalued Hardware Companions](https://vermaden.wordpress.com/2025/06/21/more-undervalued-hardware-companions/) 中 **Small Powerful USB-C Chargers** 部分所述的 140W 电源更加方便。
+**ThinkPad W520** 得配一块大电源砖：官方的 **ThinkPad 170W 电源**，或最初随 **ThinkPad W510** 销售的 **ThinkPad 135W 电源**。而在 **ThinkPad T480** 或我的 **FrankenPad T25** 上，用 [More Undervalued Hardware Companions](https://vermaden.wordpress.com/2025/06/21/more-undervalued-hardware-companions/) 一文中 **Small Powerful USB-C Chargers** 小节介绍的 140W 电源就舒服多了。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/more-hardware-smaller-power-adapters-a.jpg)
 
 ### 鼠标搭档
 
-在参考了多款鼠标（详见文章 [UNIX Mouse Shootout](https://vermaden.wordpress.com/2021/11/09/unix-mouse-shootout/)）后，我最终选择了 **罗技 Triathlon M720** 鼠标。我将 **联想 USB 接收器** 插入侧边 USB 接口。使用 USB 接收器时可以使用该鼠标，你也可以通过蓝牙连接到其他电脑。这款鼠标有一个专用按钮，可在三台不同电脑间切换。可惜它们之间的复制粘贴功能无法使用 🙂。
+试过多款鼠标之后（详见 [UNIX Mouse Shootout](https://vermaden.wordpress.com/2021/11/09/unix-mouse-shootout/)），我最终选了 **罗技 Triathlon M720**。**联想 USB 接收器** 插在侧边的 USB 口上。我平时用接收器连接这只鼠标，也可以用蓝牙连到别的电脑。它有个专用按键，可在三台电脑之间切换。可惜在它们之间复制粘贴行不通 🙂。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2021/11/mouse-m720.jpg)
 
 ## 总结
 
-在使用 **ThinkPad W520** 这么长时间后，没有任何设备是完美的——但 **FrankenPad T25** 是我能迁移到的最“无痛”选择——老实说，使用几个月后，我终于再次有了家的感觉。唯一让我担心的事情是——如果 **F25** 出了问题怎么办？
+用了 **ThinkPad W520** 这么多年，没有什么是完美的，而 **FrankenPad T25** 是我能迁移过去的最不坏的选择。说实话，用了几个月之后，我终于又有了家的感觉。唯一让我放不下心的，是万一 **F25** 坏了怎么办？
 
-在大部分时间使用 **ThinkPad W520** 时，我都有备用设备……而这次我没有任何“备份”。
+用 **ThinkPad W520** 的大部分时间里，我都有备用机……而这台我没有任何“备份”。
 
-为了对潜在问题保持一定准备，我仍然保留了 **ThinkPad T14 GEN1**，并且还将 **ThinkPad T520** 添加到我的“设备库”中……不过不是普通型号——而是搭载 4C/8T CPU 的型号。在我考虑 **ThinkPad W520** 最重要的部分时，发现是 4C/8T CPU 和 1920×1080 FullHD 屏幕……当然还有传奇的 7 排 ThinkPad 键盘——因此我又入手了一台 **ThinkPad T520** 作为备用笔记本，带 4C/8T CPU，价格约 **$70**——至少在波兰当时能买到。
+为了对可能出的问题多少有个准备，我还留着 **ThinkPad T14 GEN1**，又把 **ThinkPad T520** 收进了我的“设备库”……而且不是普通型号，是 4C/8T CPU 的那款。我琢磨过 **ThinkPad W520** 最要紧的部分是什么：4C/8T CPU、1920×1080 FullHD 屏幕……当然还有传奇的 7 排 ThinkPad 键盘。于是我又买了一台 4C/8T 的 **ThinkPad T520** 作备用，价格约 **$70**——至少当时在波兰买得到。
 
-我计划在下个月左右出售我这两台 **ThinkPad W520**……虽然充满了许多回忆……
+接下来一个月左右，我打算把这两台 **ThinkPad W520** 卖掉……虽说回忆满满……

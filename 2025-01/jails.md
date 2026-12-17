@@ -4,19 +4,19 @@
 - 2025 年 8 月 25 日
 - 作者：FreeBSD 基金会
 
-在 FreeBSD 上运行常见服务很简单。但有时你想在同一个操作系统实例上运行多个服务，并且让每个服务都彼此安全地“隔离”。如果不提供互联网连接，web 服务就没多大意义，但这同时也可能带来了安全漏洞。很显然，我们不希望这样。如果某个服务有可能因为安全漏洞而被攻破，那么尽可能减少系统的暴露会更好，不是吗？
+在 FreeBSD 上运行常见服务很简单。但有时你想在同一个操作系统实例上运行多个服务，并且让每个服务都彼此安全地“隔离”。Web 服务不接入互联网就没什么用，可一旦接入，也就有了被攻破的风险。我们当然不希望这样。万一出现安全漏洞、服务被攻破，尽量减少系统的暴露面不是更好吗？
 
-这就是 jail 的用武之地。Jail 是容器化的轻量化答案，早在 Docker 变得流行之前，[很久以前](https://en.wikipedia.org/wiki/FreeBSD_jail#History) 它就已存在。
+这就是 jail 的用武之地。Jail 是容器化的轻量方案，[很久以前](https://en.wikipedia.org/wiki/FreeBSD_jail#History)就已存在，远早于 Docker 流行。
 
 ## 设置 Jail
 
-同科技行业中的所有事情一样，至少有一只手的方法能实现相同的结果。在 FreeBSD 上有许多工具可以用来创建和管理 jail，但我更倾向于 **保持简单**，所以选择使用默认安装系统中自带的工具。
+和科技行业中的其他事情一样，达到同样的结果至少六种方法。FreeBSD 上有许多工具可以创建和管理 jail，但我更倾向于**保持简单**，所以选择默认安装自带的工具。
 
 手册中有 [关于 jail 的优秀文档](https://docs.freebsd.org/en/books/handbook/jails/)，我基本遵循它，仅做了一些细微的调整。
 
-我从 [我们最近 YouTube 视频](https://youtu.be/CWuZLJkUBfw) 中创建的基础虚拟机开始，因为接下来的设置使用 ZFS。
+我从[最近一期 YouTube 视频](https://youtu.be/CWuZLJkUBfw)里创建的基础虚拟机开始，因为下面的设置要用到 ZFS。
 
-这就是我设置 jail 的过程。如果你有五分钟，我们一起来看看。
+下面就是我设置 jail 的步骤。你有五分钟的话，我们一起来过一遍。
 
 ## 配置宿主机
 
@@ -34,11 +34,11 @@ zfs create zroot/jails/media
 zfs create zroot/jails/_base
 ```
 
-手册中有其他挂载方式，你也可以选择使用。我更喜欢稍微简单一些的“base”和模板文件系统，然后通过快照来生成新的 jail。我们稍后会用到。
+手册里还列了其他挂载方式，你也可以选用。我觉得用稍微简单一点的“base”（模板）文件系统就挺好，新 jail 从它的快照生成。这一点稍后再讲。
 
 ## 创建模板 jail
 
-下载 FreeBSD 用户态文件用作我们的模板：
+下载用于模板的 FreeBSD 用户态：
 
 ```sh
 fetch https://download.freebsd.org/ftp/releases/$(uname -m)/$(freebsd-version)/base.txz -o /jails/media/$(freebsd-version)-base.txz
@@ -55,9 +55,9 @@ pkg -c /jails/_base install -y pkg python zsh
 zfs snapshot zroot/jails/_base@$(freebsd-version)-$(date +%d-%b-%y)
 ```
 
-现在我们有了“模板”jail，可以用来创建新的 jail。我不会运行这个 jail，而且通常会在模板里添加常用包，这样每个后续克隆都会包含它们。把你喜欢的工具都放进去 🙂 值得注意的是：如果你打算用 Ansible 来管理 jail 中的包，你也需要在里面安装 pkg。之前为了保持简单，我没有这么做，而是直接在宿主机上用命令 `pkg -j JAILNAME install BLAH` 来安装。我想这算是个哲学问题——你是把 jail 看作是扩展的 chroot，还是微型的虚拟机？
+现在我们有了“模板”jail，可以据此创建新的 jail。我不会运行这个 jail，而且往往会把常用包装进模板，这样之后每次克隆都自带这些包。把你喜欢的工具都放进去 🙂 有一点值得注意：如果你打算用 Ansible 管理 jail 里的包，也得在 jail 里引导安装 pkg。过去为了简单起见，我没这么做，而是直接在宿主机上用 `pkg -j JAILNAME install BLAH` 安装。我想这算是个哲学问题——你把 jail 当成扩展的 chroot，还是微型虚拟机？
 
-差不多快完成了。我们需要 `/etc/jail.conf` ——我选择使用统一的“全局”文件，其中的选项适用于所有 jail，然后在 `/etc/jail.conf.d/` 中为每个 jail 单独创建配置文件：
+差不多了。我们需要 `/etc/jail.conf`——我选择用一个统一的“全局”文件，其中的选项适用于所有 jail，再在 `/etc/jail.conf.d/` 里为每个 jail 单独建配置文件：
 
 `/etc/jail.conf` 模板：
 
@@ -110,7 +110,7 @@ children.max=0;
 
 ## 创建新的 jail
 
-每当我需要新的 jail 时，只需 zfs 克隆模板，在 `/etc/jail.conf.d/` 中创建一个配置文件，并在 `/etc/rc.conf` 的 `jail_list` 中添加新 jail 名称。我写了个简单的 shell 脚本来实现这一点：
+每当我需要新的 jail 时，只需用 zfs 克隆模板，在 `/etc/jail.conf.d/` 中创建一个配置文件，并在 `/etc/rc.conf` 的 `jail_list` 中添加新 jail 名称。我写了个简单的 shell 脚本来实现这一点：
 
 ```sh
 #!/bin/sh
@@ -141,12 +141,12 @@ sysrc jail_list+=${new}
 
 ## 扩展 Jail
 
-这只是关于如何快速启动 jail 的简单介绍。手册文档里有更多细节，包括如何 [管理资源限制](https://docs.freebsd.org/en/books/handbook/jails/#jail-resource-limits)（比如限制内存和 CPU）。如果你想进一步扩展，运行更多的 jail，你可能需要看看手册中列出的一些工具，或者参考 [社区的 Ansible 剧本](https://git.sr.ht/~dch/ansible-jails)。
+以上就是快速跑起 jail 的简单入门。手册里有更多细节，包括如何[管理资源限制](https://docs.freebsd.org/en/books/handbook/jails/#jail-resource-limits)（比如限制内存和 CPU）。如果你想进一步扩容、运行更多 jail，不妨看看手册中列出的一些工具，或参考[社区的 Ansible 剧本](https://git.sr.ht/~dch/ansible-jails)。
 
-正如我们博客文章中常做的那样，我们把本文用到的一些资源放在了 [我们的 GitHub 仓库](https://github.com/FreeBSDFoundation/blog/tree/main/easy-jail-setup)，并制作了视频：
+和往常发博客一样，我们把本文用到的一些资源放进了[我们的 GitHub 仓库](https://github.com/FreeBSDFoundation/blog/tree/main/easy-jail-setup)，并制作了视频版：
 
 <https://www.youtube.com/embed/vVpd34bWCJA>
 
 ## 联系我们
 
-我们会定期发布新的技术主题文章和视频，因此请务必订阅 YouTube 频道，并在你喜欢的 RSS 阅读器中关注此订阅源。如果你希望通过电子邮件接收更新，也可以订阅我们的通讯。
+我们会定期发布技术主题的新文章和新视频，所以请订阅 YouTube 频道，并在你常用的 RSS 阅读器中关注本订阅源。如果你希望通过电子邮件接收更新，也可以订阅我们的邮件通讯。

@@ -4,13 +4,13 @@
 - 2018/11
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 
-这是 FreeBSD 操作系统的格言 —— “The Power to Serve（服务之力）” —— 也非常契合本文的主题。十年前（是的，光阴荏苒）我甚至还制作了一张带有这个格言的壁纸 —— 仍可在 DeviatArt 页面上获取。
+“The Power to Serve（服务之力）”是 FreeBSD 操作系统的格言，也正合本文的主题。十年前（是的，光阴荏苒），我甚至做了一张印着这句格言的壁纸，现在还挂在 DeviatArt 页面上。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2018/11/freebsd_the_power_to_serve_small1.jpg?w=960)
 
-是时候写一篇关于 FreeBSD 电源管理特性的文章了。它也适用于 *FreeBSD 桌面* 系列，但不限于此。流行的观点似乎是 FreeBSD 如此偏向服务器，以至于没有任何电源管理机制。事实完全不是这样。虽然在桌面上不那么重要（但仍能减少你的电费）或服务器上不那么关键，但在笔记本电脑上正确配置电源管理是非常必要的，这样它们会拥有更长的电池寿命，并运行得更安静。
+是时候写一篇谈 FreeBSD 电源管理特性的文章了。内容也适用于 *FreeBSD 桌面* 系列，但不限于此。常见的说法似乎是 FreeBSD 太偏向服务器，根本没有电源管理机制。事实恰恰相反。在台式机和服务器上，电源管理没那么重要（不过在台式机上仍能省点电费），但在笔记本上，正确配置电源管理非常值得，能延长电池续航，也能让机器运行得更安静。
 
-我写这篇文章，是因为 *FreeBSD 手册* 在 [11.13. Power and Resource Management](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/acpi-overview.html) 章节中并未涉及全部这些信息。*FreeBSD on Laptops* 文章的 [4. Power Management](https://docs.freebsd.org/doc/10.1-RELEASE/usr/local/share/doc/freebsd/en_US.ISO8859-1/articles/laptop/power-management.html) 部分来自 FreeBSD 10.1-RELEASE 的远古时代。FreeBSD Wiki 页面上也有一些信息，但部分已过时。
+我写这篇文章，是因为 *FreeBSD 手册* 的 [11.13. Power and Resource Management](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/acpi-overview.html) 章节并未涵盖所有这些信息。*FreeBSD on Laptops* 文章的 [4. Power Management](https://docs.freebsd.org/doc/10.1-RELEASE/usr/local/share/doc/freebsd/en_US.ISO8859-1/articles/laptop/power-management.html) 部分出自 FreeBSD 10.1-RELEASE 那个远古年代。FreeBSD Wiki 页面上也有一些信息，但部分已经过时。
 
 FreeBSD 在电源管理领域有许多机制：
 
@@ -20,7 +20,7 @@ FreeBSD 在电源管理领域有许多机制：
 - 启用/禁用大多数 CPU 可用的睿频
 - 每个 USB 设备的电源管理方案
 - SATA / AHCI 通道/控制器电源管理
-- 挂起/恢复支持（包括用笔记本盖子执行）
+- 挂起/恢复支持（也能用笔记本盖子触发）
 - 支持厂商专有工具帮助测量电源管理
 - 工具与 ACPI 支持风扇速度控制
 - 工具与 ACPI 支持屏幕亮度设置
@@ -32,7 +32,7 @@ FreeBSD 在电源管理领域有许多机制：
 - 支持 AMD Turbo Core
 - 支持 Intel 睿频
 
-关于 FreeBSD 系统中不同设置文件的一句话说明：
+关于 FreeBSD 系统里的几个设置文件，简单说一句：
 
 - **/etc/rc.conf** —— 无需重启，只需重新加载守护进程
 - **/etc/sysctl.conf** —— 无需重启 —— 可在运行时设置
@@ -41,7 +41,7 @@ FreeBSD 在电源管理领域有许多机制：
 
 ## 信息
 
-让我们先从如何获取所需信息开始，例如当前 CPU 速度、已使用的 C 状态、USB 设备当前的电源管理模式、电池容量和剩余时间等。
+先说说从哪里获取需要的信息：当前 CPU 速度、已用的 C 状态、USB 设备当前的电源管理模式、电池容量和剩余时间等。
 
 ### 电池
 
@@ -91,9 +91,9 @@ Present rate:           0 mW
 Present voltage:        12492 mV
 ```
 
-现在，当从笔记本电脑上拔掉电源时，**Remaining time:** 字段会显示该单块电池的剩余时间估计，这里显示为 **2:31**（两小时三十一分钟）。
+拔掉笔记本的电源，**Remaining time:** 字段就会显示这块电池的剩余时间估计，这里是 **2:31**（两小时三十一分钟）。
 
-下面是我的第二块电池的 **acpiconf(8)** 输出（位于 ThinkPad T420s 的 ultrabay，替代了 DVD 驱动器）。
+下面是我的第二块电池的 **acpiconf(8)** 输出（装在 ThinkPad T420s 的 ultrabay 里，代替 DVD 光驱）。
 
 ```sh
 % acpiconf -i 1
@@ -140,16 +140,16 @@ Present rate:           14986 mW
 Present voltage:        11810 mV
 ```
 
-在拔掉电源的情况下，它会将第二块电池的 **Remaining time:** 显示为 **1:36**。
+拔掉电源后，第二块电池的 **Remaining time:** 显示为 **1:36**。
 
-因此，总电池续航时间估计为 **4:07**。同样的时间，以分钟表示（**247**），会显示在名为 **sysctl(8)** 值 **hw.acpi.battery.time** 中，如下所示。
+因此，电池总续航时间估计为 **4:07**。以分钟表示（**247**）也是同一个时间，会显示在 **sysctl(8)** 的值 **hw.acpi.battery.time** 中，如下所示。
 
 ```sh
 % sysctl hw.acpi.battery.time
 hw.acpi.battery.time: 247
 ```
 
-你还可以通过 **sysctl(8)** **hw.acpi.battery**，获取更“完整”的电池信息。
+你还可以用 **sysctl(8)** 查看 **hw.acpi.battery** MIB 下的各项值，获取更“完整”的电池信息。
 
 ```sh
 % sysctl hw.acpi.battery
@@ -173,9 +173,9 @@ hw.acpi.battery.life: 100
 
 ### 电池损耗
 
-随着时间的推移，电池会失去其“设计”容量。经过一到两年，这类电池的实际效率可能只剩下原来的 70% 或更低。
+随着时间流逝，电池会逐渐失去“设计”容量。用过一两年，这类电池的实际效率可能只剩原来的 70% 甚至更低。
 
-检查这些信息所需的全部数据，都可以通过 **acpiconf(8)** 命令中的 **Design capacity:** 和 **Last full capacity:** 获取。我写了个 **battery-capacity.sh** 脚本，可以告诉你当前电池的效率。下面是该脚本运行时的效果示例。
+要查这个，需要的数据全都能从 **acpiconf(8)** 命令的 **Design capacity:** 和 **Last full capacity:** 两项中得到。我写了个 **battery-capacity.sh** 脚本，可以告诉你当前电池的效率。下面是该脚本运行时的效果示例。
 
 ```sh
 % battery-capacity.sh 0
@@ -214,7 +214,7 @@ fi
 
 ### CPU
 
-要获取当前 CPU 的信息，你需要使用 **dev.cpu**，或者使用 **dev.cpu.0** 来获取第一个物理 CPU 核心的信息。
+要查看当前 CPU 的信息，得用 **dev.cpu**；要看第一个物理核心的信息，则用 **dev.cpu.0**。
 
 ```sh
 % sysctl dev.cpu.0
@@ -257,7 +257,7 @@ dev.cpu.0.%driver: cpu
 dev.cpu.0.%desc: ACPI CPU
 ```
 
-让我说下最有用的值。
+下面说几个最有用的值。
 
 CPU 核心温度。
 
@@ -267,13 +267,13 @@ CPU 支持的 C 状态（此 CPU 支持 C1 和 C2）。
 
 **dev.cpu.0.cx_supported: C1/1/1 C2/3/104**
 
-CPU C -states 使用统计（仅使用了 C1 状态）。
+CPU C 状态使用统计（只用到 C1 状态）。
 
 **dev.cpu.0.cx_usage_counters: 16549 0**
 
 **dev.cpu.0.cx_usage: 100.00% 0.00% last 1489us**
 
-CPU 启用的最最深的 C 状态。
+CPU 已启用的最深 C 状态。
 
 **dev.cpu.0.cx_lowest: C1**
 
@@ -281,7 +281,7 @@ CPU 支持的频率级别及其功耗（‘/’后面的数字表示功耗）。
 
 **dev.cpu.0.freq_levels: 2501/35000 2500/35000 2200/29755 2000/26426 1800/23233 1600/20164 1400/17226 1200/14408 1000/11713 800/9140**
 
-CPU 当前频率（使用守护进程 **powerd(8)** 或 **powerdxx(8)** 时会变化）。
+CPU 当前频率（使用 **powerd(8)** 或 **powerdxx(8)** 守护进程时，该值会变化）。
 
 **dev.cpu.0.freq: 800**
 
@@ -293,7 +293,7 @@ CPU 当前频率（使用守护进程 **powerd(8)** 或 **powerdxx(8)** 时会�
 hw.acpi.thermal.tz0.temperature: 49.1C
 ```
 
-要检查你有多少颗 CPU 核心，可以使用以下命令。
+要查看有多少个 CPU 核心，可以用下面这些命令。
 
 ```sh
 % grep FreeBSD/SMP /var/run/dmesg.boot
@@ -304,7 +304,7 @@ FreeBSD/SMP: 1 package(s) x 2 core(s)
 kern.smp.cpus: 2
 ```
 
-如果我的说明不够直观，你还能用 **sysctl(8)** 命令的参数 **-d**，如下所示。
+如果我的说明不够有用，还可以试试 **sysctl(8)** 的 **-d** 参数，如下所示。
 
 ```sh
 % sysctl -d dev.cpu.0.freq
@@ -313,7 +313,7 @@ dev.cpu.0.freq: Current CPU frequency
 
 ### lscpu(1)
 
-还有个第三方工具 **lscpu(8)**，可以显示你的 CPU 特性和型号。你需要从软件包中安装它。
+还有个第三方工具 **lscpu(8)**，可以显示你的 CPU 特性和型号。需要从软件包中安装。
 
 
 ```sh
@@ -347,7 +347,7 @@ Flags:                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mc
 
 ### dmesg(8)
 
-此外，**dmesg(8)** 命令（或长时间运行后查看 **/var/run/dmesg.boot** 文件）也可以显示你的 CPU 型号和特性信息。
+此外，**dmesg(8)** 命令（或长时间运行之后看 **/var/run/dmesg.boot**）也能提供 CPU 型号和特性信息。
 
 ```sh
 % grep CPU /var/run/dmesg.boot
@@ -359,9 +359,9 @@ coretemp0:  on cpu0
 
 ## CPU 调频
 
-对于 CPU 调频功能，你可以使用 FreeBSD 基本系统提供的守护进程 **powerd(8)** ，或者使用来自 FreeBSD Ports 或软件包的 **powerdxx(8)**。守护进程 **powerdxx(8)** 旨在更好地调频多核系统，在系统负载适中时不会将所有核心都调到高状态，但有些人可能更喜欢那种方法，以便在执行所有操作时都拥有全部性能，而在闲置时节省功耗。因此，**powerd(8)** 并不比 **powerdxx(8)** 更好，反之亦然。它们只是不同的实现，为你的需求提供了更多选择。
+要调频 CPU，可以用 FreeBSD 基本系统自带的守护进程 **powerd(8)**，也可以用 FreeBSD Ports 或软件包中的 **powerdxx(8)**。**powerdxx(8)** 守护进程旨在更好地为多核系统调频：系统负载适中时，它不会把所有核心都拉到高状态。不过有些人可能更喜欢另一种做法：干起活来全核满血，闲下来再省电。所以，**powerd(8)** 并不比 **powerdxx(8)** 更好，反之亦然。它们只是实现不同，让你的需求有更多选择。
 
-无论选择何者，都必须在文件 **/etc/rc.conf** 中进行配置。
+无论选择哪一个，都得在 **/etc/rc.conf** 里配置。
 
 ### powerd(8)
 
@@ -400,7 +400,7 @@ powerdxx_flags="-n adaptive -a hiadaptive -b adaptive -m 800 -M 1600"
 - **performance_cx_lowest**
 - **economy_cx_lowest**
 
-**economy_cx_lowest** 参数用于电池供电时，**performance_cx_lowest** 参数用于电源供电时。两者都通过 **rc(8)** 子系统使用的 **/etc/rc.d/power_profile** 脚本进行设置。该脚本会设置 **hw.acpi.cpu.cx_lowest** 参数，从而控制所有 **dev.cpu.*.cx_lowest** 的值。当你连接或断开电源时，也可以在 **/var/log/messages** 文件中跟踪这些变化。
+**economy_cx_lowest** 参数用于电池供电，**performance_cx_lowest** 参数用于电源供电。两者都由 **rc(8)** 子系统使用的 **/etc/rc.d/power_profile** 脚本设置。该脚本设置 **hw.acpi.cpu.cx_lowest** 参数，从而控制所有 **dev.cpu.\*.cx_lowest** 的值。插拔电源时，你还能在 **/var/log/messages** 中跟踪这些变化。
 
 ```sh
 % tail -f /var/log/messages
@@ -408,21 +408,21 @@ Nov 28 13:14:42 t420s power_profile[48231]: changed to 'economy'
 Nov 28 13:14:46 t420s power_profile[56835]: changed to 'performance'
 ```
 
-通常我只是使用这些值。
+通常我只用这几个值。
 
 ```sh
 performance_cx_lowest=C1
 economy_cx_lowest=Cmax
 ```
 
-上述设置对于大多数系统来说通常已经足够。要检查你的 CPU 支持哪些 C 状态，请看看 **dev.cpu.0.cx_supported** 的值。
+上述设置对大多数系统通常已经够用。要查看你的 CPU 支持哪些 C 状态，请看 **dev.cpu.0.cx_supported** MIB 的值。
 
 ```sh
 % sysctl dev.cpu.0.cx_supported
 dev.cpu.0.cx_supported: C1/1/1 C2/3/104
 ```
 
-我的 CPU 仅支持 C1 和 C2，但你的 CPU 可能支持更多。我记得曾经使用一台老旧的 Core 2 Duo 笔记本时，从 C1（运行）状态返回到 C2（休眠）状态会有相当“明显”的延迟，因此需要如下设置。此时不使用参数 **performance_cx_lowest** 和 **economy_cx_lowest**。你可以将第一个核心设置为 C1，其他所有核心设置为 C2。这样即使在电池供电时，你的系统也能完全响应，而其他核心则可以休眠以节省能源。
+我的 CPU 仅支持 C1 和 C2，但你的 CPU 可能支持更多。我记得有台老 Core 2 Duo 笔记本，从 C1（运行）状态回到 C2（休眠）状态时延迟相当“明显”，这时就需要下面这样的设置：不用 **performance_cx_lowest** 和 **economy_cx_lowest** 两个参数，而是把第一个核心设为 C1，其余核心都设为 C2。这样即使在用电池，系统也能保持完全响应，其他核心则可以休眠省电。
 
 例如，如果你有 4 个核心，并且最深支持的 C 状态为 C3，那么你可以将如下内容添加到 **/etc/sysctl.conf** 文件中。
 
@@ -436,7 +436,7 @@ dev.cpu.3.cx_lowest=C3
 
 ### CPU 睿频
 
-启用睿频模式有两种方式。一种是通过设置守护进程 **powerd(8)** 或 **powerdxx(8)**，将最大频率设置高于 CPU 标称速度。例如，如果你的 CPU 描述为双核 2.3 GHz，则可以使用参数 **-M** 将最大速度设置为 **4000**（即 4 GHz）。如果你不使用 CPU 调频守护进程，则可以使用参数 **dev.cpu.0.freq**，将其设置为 **dev.cpu.0.freq_levels** 中的最高（第一个）值。
+启用睿频模式有两种方式。一种是把 **powerd(8)** 或 **powerdxx(8)** 守护进程的最大频率设得高于 CPU 标称速度。例如，如果你的 CPU 标称双核 2.3 GHz，就可以用 **-M** 参数把最大速度设为 **4000**（即 4 GHz）。如果你不用 CPU 调频守护进程，那就把参数 **dev.cpu.0.freq** 设为 **dev.cpu.0.freq_levels** 中的最高（第一个）值。
 
 下面是我系统上支持的 CPU 频率级别。
 
@@ -445,7 +445,7 @@ dev.cpu.3.cx_lowest=C3
 dev.cpu.0.freq_levels: 2501/35000 2500/35000 2200/29755 2000/26426 1800/23233 1600/20164 1400/17226 1200/14408 1000/11713 800/9140
 ```
 
-最高值（左侧）为 **2501/35000**，因此我需要将 **dev.cpu.0.freq** 参数设置为该值以启用睿频模式。你只需要使用“频率”部分的值，因为如果连同功耗描述一起设置，会导致失败。
+最高值（最左边）是 **2501/35000**，所以要把 **dev.cpu.0.freq** 参数设成这个值，才能启用睿频模式。只需用“频率”那一部分的值，因为连功耗数值一起设置会失败。
 
 ```sh
 # sysctl dev.cpu.0.freq=2501/35000
@@ -462,7 +462,7 @@ dev.cpu.0.freq: 800 -> 2501
 
 ## USB 设备
 
-要列出已连接的 USB 设备，请使用工具 **usbconfig(8)** 。
+要列出已连接的 USB 设备，请用 **usbconfig(8)** 工具。
 
 
 ```sh
@@ -482,13 +482,13 @@ ugen2.3:  at usbus2, cfg=0 md=HOST spd=HIGH (480Mbps) pwr=SAVE (0mA)
 - **OFF**
 - **SAVE**
 
-要为 **ugen1.1** 设备设置新的 USB 电源选项，也可以使用 **usbconfig(8)** 工具，并使用参数 **power_save**，方法如下。
+要为 **ugen1.1** 设备设置新的 USB 电源选项，同样可以用 **usbconfig(8)** 工具，带上 **power_save** 参数，方法如下。
 
 ```sh
 # usbconfig -u 1 -a 1 power_save
 ```
 
-FreeBSD 的 USB 电源管理没有专用的配置文件，因此我们将设置放入通用的 **/etc/rc.local** 文件中，该文件在 **rc(8)** 子系统管理的启动过程结束时运行。下面是添加的内容，唯一的例外是我的无线鼠标“**Lenovo USB Receiver 联想 USB 接收器**”。
+FreeBSD 的 USB 电源管理没有专用的配置文件，所以我们把这些设置放进通用的 **/etc/rc.local** 里，它在 **rc(8)** 子系统管理的启动流程末尾运行。下面是我添加的内容；例外的是我的无线鼠标“**Lenovo USB Receiver**”。
 
 ```sh
 % grep -A 10 POWER /etc/rc.local
@@ -506,11 +506,11 @@ usbconfig \
     done
 ```
 
-对于鼠标和触控设备，不保存电源是个好主意，因为每次使用时都需要等待约一秒钟，这会很烦人。我使用一个 for 循环为除无线 USB 鼠标（识别为“**Lenovo USB Receiver**”设备）之外的所有 USB 设备设置节能模式。
+鼠标和触控设备最好不要启用节能，因为每次使用前都得等上约一秒，实在烦人。我用一个循环，为除无线 USB 鼠标（识别为“**Lenovo USB Receiver**”设备）之外的所有 USB 设备设置节能模式。
 
 ## SATA/AHCI 电源管理
 
-FreeBSD 通过 **acpich(4)** 驱动提供 AHCI 通道电源管理。这些电源管理设置可以在启动时通过 **/boot/loader.conf** 文件中的 **hint.ahcich.*.pm_level** 参数进行配置。我为多达 8 个通道进行了配置，尽管我实际上只有三个通道。
+FreeBSD 通过 **acpich(4)** 驱动提供 AHCI 通道的电源管理。这些设置可以在启动时用 **/boot/loader.conf** 中的 **hint.ahcich.*.pm_level** 参数配置。我配置了多达 8 个通道，尽管实际上只有三个。
 
 ```sh
 % grep ahcich /var/run/dmesg.boot
@@ -520,7 +520,7 @@ ahcich4:  at channel 4 on ahci0
 ada0 at ahcich0 bus 0 scbus0 target 0 lun 0
 ```
 
-这是因为对不存在的设备进行设置是无害的，不会显示任何错误信息，而且你也不必为不同系统使用不同设置，从而节省时间。下面是 **ahci(4)** 手册页中关于 **hint.ahcich.*.pm_level** 的说明。
+这是因为为不存在的设备设置也无害，不会显示任何错误信息；而且你不必为不同系统分别使用不同设置，能省下时间。下面是 **ahci(4)** 手册页中对 **hint.ahcich.*.pm_level** 的说明。
 
 ```sh
   hint.ahcich.X.pm_level
@@ -564,7 +564,7 @@ ada0 at ahcich0 bus 0 scbus0 target 0 lun 0
 
 ## 无驱动的设备
 
-FreeBSD 提供了对未附加驱动的设备不供电的节能选项。该选项称为 **hw.pci.do_power_nodriver**，可以在 **/boot/loader.conf** 文件中设置。下面是 **pci(4)** 手册页中的说明。
+FreeBSD 有个省电选项，可以让没有附加驱动的设备断电。该选项称为 **hw.pci.do_power_nodriver**，可以在 **/boot/loader.conf** 中设置。下面是 **pci(4)** 手册页中的说明。
 
 ```sh
   hw.pci.do_power_nodriver (Defaults to 0)
@@ -589,7 +589,7 @@ FreeBSD 提供了对未附加驱动的设备不供电的节能选项。该选项
   hw.pci.do_power_nodriver=3
 ```
 
-**pciconf(8)** 工具可以显示系统中的设备以及附加到它们的驱动程序。如果设备没有附加驱动，你会看到 **none*@**，例如下面的 **none0@**。你还可以查看大多数驱动的手册页，例如 **em(4)** 查看 **em0** 设备，或 **xhci(4)** 查看 **xhci0** 设备。
+**pciconf(8)** 工具可以显示系统里有哪些设备，以及各自加载了什么驱动。如果设备没有附加驱动，你会看到 **none*@**，例如下面的 **none0@**。你也可以查大多数驱动的手册页，比如用 **em(4)** 看 **em0** 设备，或用 **xhci(4)** 看 **xhci0** 设备。
 
 ```sh
 % pciconf -l
@@ -626,7 +626,7 @@ xhci0@pci0:13:0:0:      class=0x0c0330 card=0x01941033 chip=0x01941033 rev=0x04 
 
 ### Nvidia Optimus
 
-如果由于某种原因你的 BIOS/UEFI 固件无法禁用 Nvidia 独显，你可以使用此脚本将其禁用，从而避免消耗系统电源。该操作需要内核模块 **acpi_call(4)**，该模块由软件包 **acpi_call** 提供。
+如果你的 BIOS/UEFI 固件出于某种原因不允许禁用 Nvidia 独显，可以用这个脚本把它关掉，免得它白白耗电。这需要内核模块 **acpi_call(4)**，该模块由 **acpi_call** 软件包提供。
 
 ```sh
 # mkdir /root/bin
@@ -638,18 +638,18 @@ xhci0@pci0:13:0:0:      class=0x0c0330 card=0x01941033 chip=0x01941033 rev=0x04 
 # /root/bin/turn_off_gpu.sh
 ```
 
-你可以在 **/etc/rc.local** 文件中，将其添加到 USB 节能选项之后，使用如下条目。
+你可以在 **/etc/rc.local** 中、USB 节能设置之后，加上下面这一项。
 
 ```sh
 # DISABLE NVIDIA CARD
   /root/bin/turn_off_gpu.sh
 ```
 
-它会将有效的 ACPI 调用存储在 **/root/.gpu_method** 文件中，并在每次启动时执行。
+它会把可用的 ACPI 调用存进 **/root/.gpu_method** 文件，以后每次启动都执行。
 
 ## 挂起与恢复
 
-挂起/恢复机制的最大敌人是硬件 BIOS/UEFI 固件中的错误。例如，有时禁用蓝牙会有所帮助——这是 ThinkPad T420s 中的一个方案。要检查系统支持哪些挂起模式，请查看 **sysctl(8)** 中的 **hw.acpi.supported_sleep_state**。
+挂起/恢复机制最大的敌人，是硬件 BIOS/UEFI 固件中的缺陷。有时禁用蓝牙会有帮助，比如在 ThinkPad T420s 上就是如此。要查看系统支持哪些挂起模式，请看 **sysctl(8)** 中的 **hw.acpi.supported_sleep_state**。
 
 ```sh
 % sysctl hw.acpi.supported_sleep_state
@@ -670,7 +670,7 @@ hw.acpi.supported_sleep_state: S3 S4 S5
 
 这与手册页 **zzz(8)** 中的说明完全相同。
 
-你还可以设置 **sysctl(8)** 值，使每次关闭笔记本盖时系统进入睡眠状态。为此，将 **hw.acpi.lid_switch_state=S3** 添加到 **/etc/sysctl.conf** 文件中。无论是通过命令还是关闭盖子让硬件进入睡眠状态，打开盖子后笔记本都会恢复。当然，如果在执行 **zzz(8)** 命令后没有关闭盖子，你需要关闭并重新打开盖子，或按下电源按钮以恢复。当然，你也可以对桌面或甚至备份服务器执行挂起/恢复操作，这并不仅限于笔记本。
+你还可以设置 **sysctl(8)** 值，让系统在每次合上笔记本盖时进入睡眠。为此，把 **hw.acpi.lid_switch_state=S3** 加进 **/etc/sysctl.conf**。不管是执行命令还是合盖让硬件进入睡眠，打开盖子后笔记本都会恢复。当然，如果执行 **zzz(8)** 命令后没有合盖，你就得合上再打开盖子，或者按电源键才能恢复。另外，如果确实有需要，你也可以挂起/恢复台式机甚至备份服务器，并不限于笔记本。
 
 此外，不同厂商的 ACPI 子系统还有专用内核模块，如下：
 
@@ -692,7 +692,7 @@ hw.acpi.supported_sleep_state: S3 S4 S5
 # kldload acpi_ibm
 ```
 
-加载所需模块后，你会得到新的 **sysctl(8)** 值供使用，例如与风扇速度、键盘背光或屏幕亮度相关的值。下面是在加载 **acpi_ibm(4)** 内核模块后，**sysctl(8)** 中新增的 **dev.acpi_ibm** 部分。
+加载所需模块后，就能得到新的 **sysctl(8)** 值可用，例如与风扇转速、键盘背光或屏幕亮度相关的值。下面是加载 **acpi_ibm(4)** 内核模块后，**sysctl(8)** 中新增的 **dev.acpi_ibm** 部分。
 
 ```sh
 % sysctl dev.acpi_ibm
@@ -720,7 +720,7 @@ dev.acpi_ibm.0.%desc: IBM ThinkPad ACPI Extras
 dev.acpi_ibm.%parent:
 ```
 
-这里是一些更有趣的项的说明。
+下面说说几个比较有意思的项。
 
 控制麦克风静音按钮上的 LED 灯。
 
@@ -762,9 +762,9 @@ dev.acpi_ibm.%parent:
 
 **dev.acpi_ibm.0.lcd_brightness**
 
-在大多数情况下，你可能无需直接使用这些参数，因为通常会使用厂商定义的键盘快捷键（可能需要 **Fn** 键）或厂商特定的专用按键。但有时你可能希望创建或使用自己的设置，或者需要自定义快捷键，或者想根据 CPU 温度以不同于厂商预设的方式控制风扇转速。这时，这些专用的 ACPI 内核模块就非常有用。
+大多数情况下你无需直接使用这些参数，因为通常用的是厂商定义的键盘快捷键（可能需要 **Fn** 键）或厂商专用的按键。但有时你想自己搭一套设置、需要自定义快捷键，或者想按 CPU 温度而不是厂商预设来控制风扇转速，这时这些专用的 ACPI 内核模块就非常有用。
 
-例如，我最近觉得我的 CPU 风扇声音似乎有些大，所以创建了基于 **cron(8)** 的自定义 **acpi-thinkpad-fan.sh** 脚本，在 CPU 温度足够低时使用较低或更安静的风扇转速。简单来说，它的工作逻辑是：CPU 温度低于 50°C 时关闭风扇，温度在 50°C 到 60°C 之间时设置为级别‘1’，温度超过 60°C 时设置为级别‘3’。
+例如，我最近觉得 CPU 风扇的声音似乎有点大，就写了个基于 **cron(8)** 的 **acpi-thinkpad-fan.sh** 脚本，在 CPU 温度足够低时改用较低、更安静的转速。我把它贴在这里，也许对你有用。简单来说，它的逻辑是：CPU 温度低于 50°C 时关闭风扇，在 50°C 到 60°C 之间时设为级别‘1’，超过 60°C 时设为级别‘3’。
 
 
 ```sh
@@ -808,13 +808,13 @@ fi
 
 ## 网卡
 
-如果驱动支持节能功能，**ifconfig(8)** 也要相应选项，称为 **powersave**，用法如下：
+如果驱动支持节能功能，**ifconfig(8)** 也有相应选项，称为 **powersave**，用法如下：
 
 ```
 # ifconfig wlan0 powersave
 ```
 
-我在自己的 **network.sh** 网络管理脚本中使用了它，脚本在文章 [FreeBSD Network Management with network.sh](https://vermaden.wordpress.com/2018/03/24/freebsd-network-management-with-network-sh-script/) 中有详细介绍。
+我在自己的 **network.sh** 网络管理脚本里用到了它，该脚本在 [FreeBSD Network Management with network.sh](https://vermaden.wordpress.com/2018/03/24/freebsd-network-management-with-network-sh-script/) 一文中有详细介绍。
 
 ## 厂商工具
 
@@ -840,7 +840,7 @@ FreeBSD 上也有一些厂商提供的工具，例如 **powermon(8)**。请注�
 
 ## DTrace
 
-动态追踪框架（像 ZFS 一样由 Solaris/Illumos 引入 FreeBSD）在延长电池使用时间方面也可能是款有用的工具。
+动态追踪框架像 ZFS 一样从 Solaris/Illumos 传到了 FreeBSD，在争取更长电池续航的战斗中也可能是一件利器。
 
 首先安装软件包 **dtrace-toolkit**：
 
@@ -848,9 +848,9 @@ FreeBSD 上也有一些厂商提供的工具，例如 **powermon(8)**。请注�
 # pkg install dtrace-toolkit
 ```
 
-系统停止节能或唤醒 CPU，通常是因为有任务需要执行。你大多数情况下会使用 **ps(1)** 或 **top(1)** 来查看运行情况，但这些工具无法显示具体启动了哪些命令或命令的执行频率。这时 DTrace 就派上用场了。
+系统停止节能或唤醒 CPU，通常是因为有任务要跑。平时你大多用 **ps(1)** 或 **top(1)** 查看系统在跑什么，但它们显示不出具体启动了哪些命令、某条命令又跑了多少次。这时 DTrace 就派上用场了。
 
-我们将使用软件包 **dtrace-toolkit** 中的 **/usr/share/dtrace/toolkit/execsnoop** 脚本。它会打印系统中执行的每一个命令及其所有参数。当没有命令执行时，它将保持静默，请注意。
+我们将使用 **dtrace-toolkit** 软件包中的 **/usr/share/dtrace/toolkit/execsnoop** 脚本。它会打印系统中执行的每一个命令及其所有参数。请注意，没有命令运行时，它不会输出任何内容。
 
 下面是我在更新 **dzen2** 工具栏时的示例输出。
 
@@ -912,35 +912,35 @@ FreeBSD 上也有一些厂商提供的工具，例如 **powermon(8)**。请注�
  1000  64634  93198 tail -1 /home/vermaden/.dzen2-fifo
 ```
 
-屏幕顶部的信息更新会启动许多进程。这就是为什么我只每 5 分钟刷新一次 **dzen2** 信息，如果我想获得当前时刻的精确信息和系统状态，我只需点击 **dzen2** 工具栏，它就会执行所有这些命令并刷新自己。
+仅仅为了更新屏幕顶部的信息，就启动了这么多进程。所以我只每 5 分钟刷新一次 **dzen2** 的信息；想要当前时刻的准确信息和系统状态时，我只要点一下 **dzen2** 工具栏，它就会跑一遍这些命令，刷新自己。
 
-通过这种方式使用 DTrace，你可以知道是否有不必要的进程消耗了宝贵的电池时间。你可以在我的文章 [FreeBSD Desktop – Part 13 – Configuration – Dzen2](https://vermaden.wordpress.com/2018/07/05/freebsd-desktop-part-13-configuration-dzen2/) 中找到相关 **dzen2** 配置。
+这样用 DTrace，你就能知道是否有不必要的东西在偷走宝贵的电池时间。相关的 **dzen2** 配置可以在我那篇 [FreeBSD Desktop – Part 13 – Configuration – Dzen2](https://vermaden.wordpress.com/2018/07/05/freebsd-desktop-part-13-configuration-dzen2/) 文章中找到。
 
 ## 其他
 
 ### ZFS
 
-默认情况下，ZFS 每 5 秒提交一次事务组，这对于 **vfs.zfs.txg.timeout** 参数是一个良好的默认设置。如果需要，你可以稍微增加该值，例如设为 10。我之所以提到这个参数，是因为很多指南出于性能原因建议将其设置为 1，但请记住，将其设置为 1 会阻止你的磁盘（和 CPU）进入休眠，从而消耗更多电池寿命。
+默认情况下，ZFS 每 5 秒提交一次事务组，这对 **vfs.zfs.txg.timeout** 参数来说是个不错的默认值。如有需要，你可以稍微调大，比如设为 10。我之所以提到这个参数，是因为很多指南出于各种性能原因建议设为 1；但请记住，设为 1 会让磁盘（和 CPU）无法休眠，反而更耗电。
 
 如果你想调整 **vfs.zfs.txg.timeout** 值，可以在 **/boot/loader.conf** 文件中设置。
 
 ### 应用程序
 
-延长电池使用时间时，所使用的应用程序也至关重要。例如，Thunar 比 Caja 或 Nautilus 占用更少的 CPU 时间。Geany 文本编辑器比 Scite 或 Gedit 占用更少的 CPU 资源和内存，即便是 GVim 也会占用更多资源。更不用说基于自定义 Openbox/Fluxbox/**${YOUR_FAVORITE_WM}** 的窗口管理器设置，其 CPU 占用远低于整个 Gnome 或 Mate 环境。
+想延长电池续航，用什么应用也很关键。例如，Thunar 比 Caja 或 Nautilus 占用的 CPU 时间更少。Geany 编辑器比 Scite 或 Gedit 占用更少的 CPU 资源和内存，连 GVim 都比它更吃资源。更不用说用 Openbox/Fluxbox/**${YOUR_FAVORITE_WM}** 自己搭的窗口管理器，CPU 占用比整个 Gnome 或 Mate 环境低得多。
 
 ## 硬件
 
-有时可以通过硬件本身获得更多电池时间。例如，当你为笔记本购买新的固态硬盘时，可以选择速度不是最快但最节能的型号。你可能感受不到性能差异，但会明显获得更长的电池使用时间。
+有时真的可以靠买硬件换来更多电池续航。例如给笔记本换新固态硬盘时，可以挑不是最快、但最省电的型号。性能上的差别你多半感觉不到，而更长的续航却会让你受用。
 
-大多数内存模块的电压为 1.5V，但你的笔记本可能支持 LPDDR 模块（1.35V），从而延长电池续航。此外，每根内存条大约消耗 0.5–1.0W 功率，因此使用单根 8 GB 内存条比使用两根 4 GB 内存条能拥有更多电池时间。当然这也有性能上的缺点，因为单条内存无法使用双通道技术，会限制内存速度。一些笔记本甚至有四条内存槽（例如 ThinkPad W520），因此为了更长的电池寿命，可以选择使用两根 8 GB 内存条而不是四根 4 GB 内存条，而不会损失性能。
+大多数内存条的电压是 1.5V，但你的笔记本也可能支持 1.35V 的低功耗 DDR 模块，从而延长续航。另外，每根内存条约耗 0.5–1.0W 功率，所以用单根 8 GB 内存条比用两根 4 GB 的续航更久。当然这也有性能代价：单条内存用不了双通道，内存速度会受限。有些笔记本甚至有四条内存槽（例如 ThinkPad W520），所以在不损失什么的前提下，为了更长续航，应该用两根 8 GB 而不是四根 4 GB。
 
-有时你可以将 DVD 光驱替换为内部辅助电池。例如 Dell Latitude D630、ThinkPad T420s 或 ThinkPad T500/W500。有些厂商提供整块贴合笔记本底部的扩展电池，例如 ThinkPad X220、T420/T520/W520 或第一代 ThinkPad X1 笔记本的扩展电池。
+有时还可以把 DVD 光驱换成内置的第二块电池。这类笔记本有 Dell Latitude D630、ThinkPad T420s、ThinkPad T500/W500 等。有些厂商会提供整块贴在笔记本底部的底座电池，比如 ThinkPad X220、T420/T520/W520 以及第一代 ThinkPad X1 用的那种。
 
-希望这些信息能帮助你在 FreeBSD 上延长一些电池使用时间（或至少节省一些电量） :🙂:
+希望这些信息能帮你在 FreeBSD 上多挤出一点电池续航（至少也能省点电）🙂
 
 ## 更新 1 – 显卡节能
 
-如果你安装了 **graphics/drm-kmod** 包，你可能使用的是最新的内核模块 **i915kms.ko** 。
+如果你装了 **graphics/drm-kmod** 包，那用的多半就是最新的内核模块 **i915kms.ko**。
 
 要为 Intel 核显设置最大化电源管理，请将以下内容添加到 **/boot/loader.conf** 文件中：
 
@@ -969,17 +969,17 @@ FreeBSD 上也有一些厂商提供的工具，例如 **powermon(8)**。请注�
 
 ## 更新 2 – AMD CPU 温度
 
-对于 Intel CPU 使用 **coretemp(4)** 内核模块，而 **amdtemp(4)** 内核模块可提供 AMD CPU 的额外温度信息。
+Intel CPU 用 **coretemp(4)** 内核模块；AMD CPU 的额外温度信息，则由 **amdtemp(4)** 内核模块提供。
 
 ## 更新 3 – Suspend/Resume 提示
 
-Suspend/resume 子系统最大的敌人是 BIOS/UEFI 固件中的 BUG。有时禁用 *Bluetooth* 有助于解决问题——例如 *Lenovo ThinkPad T420s* 的做法。在 *Lenovo ThinkPad X240* 上，需要禁用 *TPM*（*Trusted Platform Module*）。
+挂起/恢复子系统最大的敌人，是 BIOS/UEFI 固件中的缺陷。有时禁用 *Bluetooth* 能解决问题，比如在 *Lenovo ThinkPad T420s* 上就是如此。在 *Lenovo ThinkPad X240* 上，则是禁用 *TPM*（*Trusted Platform Module*）。
 
 ## 更新 4 – Intel Speed Shift
 
-我在较老的 2011 年 *ThinkPad W520* 上运行 FreeBSD，因此这个选项对我来说仍然是个谜——但对于运行更新系统的用户可能会有帮助。
+我用的是一台相当不错、但也相当老的 2011 年 *ThinkPad W520*，所以这个选项对我来说还是个谜——不过用较新系统的人也许会受益。
 
-随着 *Intel Skylake*（第六代）CPU 的引入，FreeBSD 能够利用 *Intel Speed Shift* 技术。你可以在 [**hwpstate_intel(4)**](https://man.freebsd.org/hwpstate_intel) 手册页中了解更多信息。要启用该功能，请在 **/boot/loader.conf** 文件中添加以下行：
+从 *Intel Skylake*（第六代）CPU 开始，FreeBSD 就能利用 *Intel Speed Shift* 技术了。你可以在 [**hwpstate_intel(4)**](https://man.freebsd.org/hwpstate_intel) 手册页中了解更多。要启用它，请在 **/boot/loader.conf** 中添加以下行：
 
 ```ini
 machdep.hwpstate_pkg_ctrl=0
@@ -991,7 +991,7 @@ machdep.hwpstate_pkg_ctrl=0
 dev.hwpstate_intel.N.epp=Y
 ```
 
-这里的 **N** 代表线程编号。对于双核四线程 CPU，你将有 4 行这样的设置；对于八核 CPU，你将有 8 行。
+这里的 **N** 代表线程编号。双核四线程的 CPU 会有 4 行这样的设置；八核八线程的 CPU 则有 8 行。
 
 **Y** 的取值含义如下：
 
@@ -999,7 +999,7 @@ dev.hwpstate_intel.N.epp=Y
 - **50** – 平衡（默认）
 - **100** – 最大节能
 
-若希望获得最大化节能，可以为所有线程使用 **100**，如下所示：
+若想最大限度省电，可以给所有线程都用 **100**，如下所示：
 
 ```ini
 dev.hwpstate_intel.0.epp=100
@@ -1012,7 +1012,7 @@ dev.hwpstate_intel.6.epp=100
 dev.hwpstate_intel.7.epp=100
 ```
 
-当然，你也可以为单个线程使用全性能，将一个线程设置为平衡，其余线程节能，如下所示：
+当然，你也可以让一个线程跑满性能、留一个线程平衡，其余线程省电，如下所示：
 
 ```ini
 dev.hwpstate_intel.0.epp=0
@@ -1025,7 +1025,7 @@ dev.hwpstate_intel.6.epp=100
 dev.hwpstate_intel.7.epp=100
 ```
 
-… 当你接入电源而非使用电池时，你可能希望全部线程都使用无限制性能，将所有值设为 **0**。
+… 而插着电源而不是用电池时，你也许想让所有线程都放开性能，把值全设为 **0**。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2018/11/unlimited-power.gif?w=960)
 
@@ -1042,7 +1042,7 @@ dev.hwpstate_intel.6.epp=0
 dev.hwpstate_intel.7.epp=0
 ```
 
-理想情况下，当使用电源时，你会使用 *performance*（性能）设置，而在使用电池时则运行 *power save*（节能）模式。你可以通过下面这个简单脚本实现，并让它在 **cron(8)** 守护进程中运行。
+理想情况下，插着电源时用 *performance*（性能）设置，用电池时则运行 *power save*（节能）模式。下面这个简单脚本就能做到，让它跑在 **cron(8)** 里即可。
 
 ```sh
 #! /bin/sh
@@ -1082,15 +1082,15 @@ esac
   * * * * * ~/scripts/acpi-intel-speed-shift.sh
 ```
 
-遗憾的是，我目前没有搭载 Intel Speed Shift CPU 的笔记本，所以不确定为前两个线程分别设置 **0** 和 **50** 是否最佳。也许将所有线程都设为 **100** 以节省更多电力会更好。当我将来拥有这样的笔记本时，会再做更新 🙂
+遗憾的是，我手头没有搭载 Intel Speed Shift CPU 的笔记本，所以不确定前两个线程分别设为 **0** 和 **50** 是否最佳。也许把所有线程都设为 **100** 更省电。等将来有了这样的笔记本，我再来更新 🙂
 
 ## 更新 5 – Intel CPU 功耗包络
 
-看来管理 CPU 速度和电源管理的方式实在太少，于是 Intel 又推出了另一种……它叫 Intel RAPL。
+看来管理 CPU 速度和功耗的手段实在太少，于是 Intel 又推出了另一种……它叫 Intel RAPL。
 
-幸运的是，FreeBSD 驱动位于 https://github.com/spagu/intel_rapl 这个 Microslop GitHub 仓库。
+幸运的是，FreeBSD 驱动就在这个 Microslop GitHub 仓库里：https://github.com/spagu/intel_rapl。
 
-我没有需要这套玩意儿的笔记本——所以如果你运气不如我——请按照那个 Microslop GitHub 页面上的说明操作。
+我没有需要这套玩意儿的笔记本，所以如果你运气不如我，就按那个 Microslop GitHub 页面上的说明操作吧。
 
 保重，vermaden
 

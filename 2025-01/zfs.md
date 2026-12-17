@@ -17,42 +17,42 @@ zpool create mypool disk1
 ```
 
 **条带（RAID-0）**  
-无冗余，任意一块磁盘损坏都会导致数据全部丢失。性能高，可用容量为所有磁盘总和。  
+无冗余，任意一块磁盘损坏都会导致数据全部丢失。性能高，所有磁盘的容量都可使用。  
 
 ```sh
 zpool create mystripe disk1 disk2
 ```
 
 **镜像（RAID-1）**  
-可承受一块磁盘损坏，VDEV 在 `zpool status` 输出中显示为 `mirror-0`，可并行读取所有磁盘，写入速度较慢，总容量低于 RAID-0。  
+可容忍 1 块磁盘故障，VDEV 在 `zpool status` 的输出中显示为 `mirror-0`，读取时所有磁盘并行工作，写入较慢，总容量低于 RAID-0。  
 
 ```sh
 zpool create mymirror mirror disk1 disk2
 ```
 
 **单奇偶校验（RAID-Z1）**  
-至少需要 3 块磁盘，可承受 1 块磁盘损坏，奇偶校验信息分布在所有磁盘上，读写速度较快，性能相当，容量约为 66%。在 `zpool status` 输出中显示为 `raidz1-0` VDEV。  
+至少需要 3 块磁盘，可容忍 1 块磁盘故障。奇偶校验信息分布在所有磁盘上，读写速度快，性能相当，总容量的 66% 可用。在 `zpool status` 的输出中显示为 VDEV `raidz1-0`。  
 
 ```sh
 zpool create paritypool raidz disk1 disk2 disk3
 ```
 
 **双奇偶校验（RAID-Z2）**  
-每个 VDEV 可承受 2 块磁盘损坏，比 RAID-Z1 慢，至少需要 4 块磁盘，可用容量约为 50%。  
+每个 VDEV 可容忍 2 块磁盘故障，比 RAID-Z1 慢，需要 4 块磁盘，可用容量为 50%。  
 
 ```sh
 zpool create myraidz2 raidz2 disk1 disk2 disk3 disk4
 ```
 
 **RAID10**  
-至少需要 4 块磁盘，每个 VDEV 可承受 1 块磁盘损坏，读速快，写速为单个磁盘的一半，容量为 50%。是冗余性、容量和性能的良好折中方案。  
+至少需要 4 块磁盘，可容忍 2 块磁盘故障（每个 VDEV 各 1 块）。读取速度快，写入速度是读取速度的一半，容量为 50%，在冗余性、容量和性能之间取得了良好的折中。  
 
 ```sh
 zpool create myr10 mirror disk1 disk2 mirror disk3 disk4
 ```
 
 **三奇偶校验（RAID-Z3）**  
-比 RAID-Z2 稍慢，每个 VDEV 可承受 3 块磁盘损坏，至少需要 5 块磁盘，可用容量约为 40%。  
+比 RAID-Z2 稍慢，每个 VDEV 可容忍 3 块磁盘故障，至少需要 5 块磁盘，可用容量为 40%。  
 
 ```sh
 zpool create myz3 raidz3 disk1 disk2 disk3 disk4 disk5
@@ -60,7 +60,7 @@ zpool create myz3 raidz3 disk1 disk2 disk3 disk4 disk5
 
 ### 显示存储池状态  
 
-**显示存储池状态**【包括磁盘配置、错误信息、适用的更新、上次 scrub 时间（若有）】
+**显示存储池状态**，包括磁盘配置、错误信息、适用的更新以及上次 scrub 时间（若有）
 
 ```sh
 zpool status
@@ -95,7 +95,7 @@ zpool history
 选项：
 
 - `-l` 详细格式  
-- `-i` 仅显示事务组等事件  
+- `-i` 显示事务组等事件  
 
 **获取存储池属性及其值，并可使用 `zpool set` 修改默认值**  
 
@@ -107,7 +107,7 @@ zpool get
 
 #### **二级 ARC（L2ARC）**  
 
-当数据不再适合存储在 ZFS 主内存缓存（ARC：自适应替换缓存）时，L2ARC 充当快速读取缓存。读取请求将由 L2ARC 处理，需使用高速存储设备（如闪存）才能获得显著效果。使用 `cache` 关键字将设备添加到存储池。  
+当数据不再适合放在 ZFS 主内存缓存（ARC，即自适应替换缓存）里时，L2ARC 就充当快速的读取缓存，之后的读取由 L2ARC 完成。要想见效，需要使用高速存储设备（如闪存）。用 `cache` 关键字可以把这类设备添加到存储池。  
 
 ```sh
 zpool add mypool cache /dev/nda0
@@ -115,7 +115,7 @@ zpool add mypool cache /dev/nda0
 
 #### **ZFS 意图日志（ZFS intent log, ZIL）**  
 
-将同步写入转换为异步写入（不影响读取），使应用程序能更快确认数据已写入，类似于数据库事务日志。当写入完成并存储到底层存储介质后，ZIL 将被清除。ZIL 需要快速存储设备，但无需大容量。使用关键字 `log` 将设备添加到存储池。  
+把同步写入转为异步写入（不影响读取），让应用程序更快确认数据已写入，作用类似数据库事务日志。一旦写入的数据落到存储池底层介质上，ZIL 中的内容就会清除。ZIL 需要快速存储设备，但不需要很大容量。用 `log` 关键字可以把设备添加到存储池。  
 
 ```sh
 zpool add mypool log /dev/nda1
@@ -123,7 +123,7 @@ zpool add mypool log /dev/nda1
 
 #### **备用盘（Spare）**  
 
-备用盘在替换故障磁盘之前不会参与 I/O 操作，可以由手动操作或外部故障管理软件触发替换。使用关键字 `spare` 添加备用盘。  
+备用盘在替换故障磁盘之前不承担 I/O，替换可由人工完成，也可由外部故障管理软件完成。用 `spare` 关键字添加备用盘。  
 
 ```sh
 zpool add mypool spare /dev/nda2
@@ -155,7 +155,7 @@ zpool replace mypool /dev/nda2 /dev/nda3
 
 #### **导出存储池**  
 
-完成 I/O 操作后，从文件系统层次结构中卸载存储池。可在其他系统上导入以恢复存储池状态。  
+先完成并关闭 I/O 操作，再从文件系统层次结构中卸载存储池。之后可接到其他系统上导入，以恢复存储池状态。  
 
 ```sh
 zpool export mypool
@@ -183,7 +183,7 @@ zpool export mypool
   zpool import oldname newname
   ```
 
-- **在不同路径下挂载已导入的存储池（防止覆盖现有存储池）**  
+- **把导入的存储池挂载到其他路径（避免遮蔽现有的存储池）**  
 
   ```sh
   zpool import -R /media mypool
@@ -205,13 +205,13 @@ zpool export mypool
 
 ### **ZFS 数据集**  
 
-数据集位于存储池之上，并占用其空间。访问方式如下：`mypool/data`。每个存储池创建时，都会默认生成一个与其同名的顶级数据集。例如，执行以下命令：  
+数据集建立在存储池之上，并占用存储池的空间，访问路径形如 `mypool/data`。每创建一个存储池，都会默认生成一个同名的顶级数据集。例如，执行以下命令：  
 
 ```sh
 zpool create test disk1
 ```
 
-将创建一个名为 `test` 的存储池和数据集，顶级数据集将挂载为 `/test`，并可包含子数据集。  
+将创建一个名为 `test` 的存储池和数据集，顶级数据集挂载在 `/test`，其下还可以包含子数据集。  
 
 #### **创建数据集**  
 
@@ -287,7 +287,7 @@ zfs list -rS refer mypool/home
 
 ### **显示存储池可用空间**  
 
-列出每个数据集及其子数据集的可用空间和已用空间，包括快照和任何预留空间：  
+列出每个数据集及其子数据集可用的和已用的空间，包括快照和任何预留空间：  
 
 ```sh
 zfs list -o space
@@ -309,7 +309,7 @@ zfs rename mypool/home/fred mypool/home/eva
 
 ### **销毁数据集**  
 
-**模拟销毁**（不会执行实际删除）：  
+**先模拟销毁**：  
 
 ```sh
 zfs destroy -nv mypool/old
@@ -343,11 +343,11 @@ zfs destroy -r mypool/testdata
 
 ### **属性管理**  
 
-数据集通过继承父数据集的大部分属性来提高灵活性。子数据集可根据需要覆盖这些属性。仅可更改 `SOURCE` 列中的默认属性，存储池的属性规则相同。  
+数据集之所以灵活，是因为大部分属性都继承自父数据集，子数据集也可以按需覆盖。只能修改 `SOURCE` 列为 `default` 的属性；存储池属性同理。  
 
 #### **显示属性**  
 
-多种方式可以查看存储池和数据集的属性：  
+查看存储池和数据集属性的方式有多种：  
 
 - **查看存储池的属性**  
 
@@ -355,7 +355,7 @@ zfs destroy -r mypool/testdata
   zpool get all mypool
   ```
 
-- **查看数据集的属性**  
+- **查看数据集的所有属性**  
 
   ```sh
   zfs get all mypool/dataset
@@ -367,7 +367,7 @@ zfs destroy -r mypool/testdata
   zpool get capacity mypool
   ```
 
-- **查看多个属性（容量与健康状态）**  
+- **查看多个属性**  
 
   ```sh
   zpool get capacity,health mypool
@@ -375,7 +375,7 @@ zfs destroy -r mypool/testdata
 
 #### **修改属性**  
 
-- **禁用访问时间更新**（可提高性能）：  
+- **禁用访问时间更新**：  
 
   ```sh
   zfs set atime=off mypool
@@ -403,13 +403,13 @@ zfs destroy -r mypool/testdata
   zfs get warranty:expires mypool
   ```
 
-- **重置属性值**（继承父级值）：  
+- **重置属性值**：  
 
   ```sh
   zfs inherit warranty:expires mypool
   ```
 
-- **删除自定义属性**（递归删除）：  
+- **删除自定义属性**：  
 
   ```sh
   zfs inherit -r warranty:expires mypool
@@ -419,11 +419,11 @@ zfs destroy -r mypool/testdata
 
 ### **数据完整性检查（Scrub）**  
 
-ZFS 在数据存储时会计算并存储校验和，覆盖整个数据集层次结构。I/O 错误、驱动故障、内存损坏、损坏的电缆等因素可能导致校验和不匹配。  
+ZFS 存储数据时会把校验和一并存下，整个数据集层次结构都如此。I/O 错误、驱动程序异常、内存故障、电缆损坏等因素，都可能让校验和对不上。  
 
-如果存储池具有足够的冗余（如镜像或 RAID-Z），ZFS 可以检测到这些错误并自动修复（**自我修复**）。  
+只要存储池（VDEV）有足够的冗余，比如镜像或 RAID-Z，ZFS 就能发现这些错误并加以纠正（**自愈**）。  
 
-建议 **每月运行一次 Scrub**，重新计算校验和。如果发现数据损坏，ZFS 会从冗余 VDEV 获取正确的数据并修正错误。  
+建议 **每月对存储池运行一次 scrub**，重新计算校验和。校验和不一致时，ZFS 会向冗余 VDEV 索取正确的数据，核对无误后修正。  
 
 **启动 Scrub**：  
 
@@ -441,7 +441,7 @@ zpool status
 
 ### **卷（Volumes）**  
 
-ZFS 卷使用连续的存储池空间，并可通过 iSCSI 在网络上导出。当使用非 ZFS 文件系统格式化卷时，该文件系统仍可自动利用 ZFS 的底层功能。  
+ZFS 卷使用连续的存储池空间，可通过 iSCSI 在网络上导出。用非 ZFS 文件系统格式化卷时，该文件系统会自动用上 ZFS 的全部底层功能。  
 
 ---
 
@@ -467,7 +467,7 @@ zfs create -V 1P -s mypool/sparse1PBvol
 
 ### **配额（Quota）**  
 
-每个数据集默认可以使用整个存储池的空间。配额用于限制数据集的最大存储量。ZFS **严格** 执行配额限制，任何超出配额的写入都会被阻止。  
+默认情况下，每个数据集都可以用完整个存储池的空间。配额则把它限制在用户设定的额度内。ZFS 会 **严格** 执行配额，拦截所有超出配额的写入。  
 
 ---
 
@@ -489,7 +489,7 @@ zfs set refquota=10G mypool/dataset
 
 #### **用户和组配额**  
 
-- **限制特定用户的存储空间**：
+- **限制特定用户或守护进程的存储空间**：
 
   ```sh
   zfs set userquota@fred=10G mypool/home/fred
@@ -533,7 +533,7 @@ zfs set refquota=10G mypool/dataset
 
 ### **移除配额**  
 
-将数据集的配额取消（`refquota` 也同样适用）：  
+取消数据集的配额（`refquota` 同理）：  
 
 ```sh
 zfs set quota=none mypool/home/fred
@@ -543,7 +543,7 @@ zfs set quota=none mypool/home/fred
 
 ### **预留空间（Reservation）**  
 
-预留（Reservation）确保存储池中一定量的空间始终可用，不受其他数据集占用。这减少了存储池的可用空间，但可以防止单个数据集占满整个池，有助于容量规划。  
+预留（Reservation）保证存储池中留有一定量的可用空间，无论其他数据集用了多少。这部分空间不再供其他用途使用，但可以防止单个数据集占满整个池，也便于做容量规划。  
 
 #### **定义预留空间**  
 
@@ -553,7 +553,7 @@ zfs set quota=none mypool/home/fred
 zfs set reservation=100G mypool/home
 ```
 
-预留空间 **会被子数据集继承**。如果只想对该数据集本身生效，而不影响子数据集，则使用 `refreservation`：  
+预留空间 **对子数据集同样生效**。如果只想让该数据集本身预留，而不影响子数据集，则使用 `refreservation`：  
 
 ```sh
 zfs set refreservation=10G mypool/home/eve
@@ -585,9 +585,9 @@ zfs set reservation=none mypool/home/eve
 
 ### **快照（Snapshots）**  
 
-快照提供了一种 **快速保存数据集只读状态** 的方法，可用于恢复数据集到特定时间点的状态。无需回滚整个快照，也可以单独恢复其中的文件。  
+快照可以 **快速保存数据集在某一时刻的只读状态**，需要时回滚，就能把数据集恢复到该时刻。不必整体回滚，也能从快照中单独恢复文件。  
 
-**ZFS 通过 `.zfs` 目录提供只读访问**，可从快照中读取文件。  
+为此，ZFS 提供隐藏的 `.zfs` 目录，可以只读访问单个文件。  
 
 ---
 
@@ -632,7 +632,7 @@ zfs set reservation=none mypool/home/eve
 ### **显示自上次快照以来的写入数据量**  
 
 - `written` 属性显示自上次快照以来写入的数据量。  
-- 配合 `used` 和 `referenced` 属性可以直观查看存储池空间使用情况：  
+- 结合 `used` 和 `referenced` 属性，可以很好地了解所需的存储池空间：  
 
 ```sh
 zfs list -rt all -o name,used,refer,written mypool
@@ -665,7 +665,7 @@ zfs diff mypool/ds@backup1 mypool/ds@backup2
 
 ### **快照回滚（Snapshot Rollback）**  
 
-回滚操作会 **丢弃当前数据集的状态**，恢复到指定快照的状态。所有在该快照之后创建的数据 **都会被删除**。  
+回滚会 **丢弃数据集当前的状态**，回到指定快照时的状态。该快照之后创建的数据也会一并删除。  
 
 ```sh
 zfs rollback mypool/ds@backup2
@@ -747,7 +747,7 @@ mypool@e
 
 ### **快照保护（ZFS Holds）**  
 
-ZFS 能为快照创建 **保护标记**（tag），被标记的快照不能删除。可以对一个快照添加 **多个** 保护标记，只有 **所有标记都被移除** 后，快照才可以删除。  
+ZFS 可以为快照设置 **保护标记**（tag），带标记的快照不能删除。一个快照可以有 **多个** 标记，只有 **把所有标记都解除**，快照才能删除。  
 
 #### **创建快照保护（Hold）**  
 
@@ -771,7 +771,7 @@ zfs release keepme mypool/home@important
 
 ### **克隆（Clones）**  
 
-克隆是 **可写的快照副本**，创建的克隆数据集 **包含原快照的所有数据**。  
+克隆是 **可写的快照副本**，克隆数据集 **包含原快照的全部数据**。  
 
 #### **创建克隆**  
 
@@ -787,7 +787,7 @@ zfs get origin mypool/myclone
 
 #### **解除克隆对原快照的依赖（Promote Clone）**  
 
-ZFS **不允许删除** 有依赖克隆的快照。要删除原快照，必须 **先提升克隆为独立数据集**（`promote`）：  
+只要还有依赖它的克隆，ZFS 就 **不允许删除** 该快照。要删除原快照，必须 **先把克隆提升为完整数据集**（`promote`）：  
 
 ```sh
 zfs promote mypool/myclone
@@ -809,7 +809,7 @@ zfs destroy mypool/myclone
 
 ### **加密（Encryption）**  
 
-ZFS 支持数据集加密，每个数据集可以有独立的密钥。一些元数据仍然保持未加密状态，以便执行 **scrub** 等操作。  
+ZFS 支持数据集加密，每个数据集可以使用独立的密钥。部分元数据保持未加密，以便运行 **scrub** 等操作。  
 
 #### **创建加密数据集（Create Encrypted Dataset）**  
 
@@ -839,7 +839,7 @@ zfs load-key mypool/secret
 
 ### **权限委派（Delegation）**  
 
-ZFS 允许将 **ZFS 命令的权限** 委派给非 root 用户。  
+ZFS 允许把 **ZFS 命令的权限** 委派给非 root 用户。  
 
 #### **授权用户（Delegate Permission to User）**  
 
@@ -873,7 +873,7 @@ zfs allow -g mygroup atime mypool/dataset
 
 #### **允许用户委派权限（Delegate Permission to Delegate）**  
 
-授予 `jill` 允许其他用户管理数据集权限的权限：  
+把权限再委派给他人：ZFS 只允许委派你自己拥有的权限。授予 `jill` 再委派权限的能力，让她能为其他用户管理数据集权限：  
 
 ```sh
 zfs allow -u jill allow mypool/dataset
@@ -899,7 +899,7 @@ zfs allow -u jill @myset mypool/dataset
 
 ### **快照发送与接收（Sending and Receiving Snapshots）**  
 
-ZFS 能以字节流的方式 **本地和通过网络传输快照**，可用于备份。  
+ZFS 可以把快照当作字节流传输，**既能在本地传输，也能通过网络传输**，用于备份到同一或不同的存储池。  
 
 #### **将快照写入文件（Write Snapshot to a File）**  
 
@@ -925,7 +925,7 @@ zfs recv mypool/backup < dsbackup
 zfs recv -v mypool/backup < dsbackup
 ```
 
-#### **不使用中间文件进行复制（Replication Without Intermediary File）**  
+#### **不经中间文件复制（Replication Without Intermediary File）**  
 
 直接通过管道传输快照数据：  
 
@@ -935,7 +935,7 @@ zfs send mypool/ds@backup | zfs recv mypool/new
 
 #### **通过 SSH 复制（Replication via SSH）**  
 
-使用 SSH 传输快照到另一台主机的 ZFS 池：  
+通过 SSH 把快照发送到另一台主机上的 ZFS 池：  
 
 ```sh
 zfs send poolA/ds@backup | ssh host zfs recv poolB/new
@@ -943,7 +943,7 @@ zfs send poolA/ds@backup | ssh host zfs recv poolB/new
 
 ---
 
-### **权限管理（Send and Receive Permissions）**  
+### **发送与接收权限（Send and Receive Permissions）**  
 
 #### **发送权限（Send Permissions）**  
 
