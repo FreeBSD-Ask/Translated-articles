@@ -6,9 +6,9 @@
 
 ## 介绍
 
-在创建 Ports 时，参考模板和手册进行操作时，可能会遇到一些无法按照常规模式处理的情况，或者需要处理一些特殊行为的情况。这时，我们可能会对如何追踪这些情况、如何正确插入操作产生困惑。
+创建 Ports 时，照着模板和手册操作，难免遇到不合常规模式的情况，或者行为特殊的场合：该怎么追踪、该怎么正确插入操作，往往让人犯难。
 
-例如，当从 Ports 安装时（`make install`），通常会按以下顺序执行：
+例如，从 Ports 安装（`make install`）时，通常会按以下顺序执行：
 
 ```sh
 make fetch
@@ -18,7 +18,7 @@ make build
 make install
 ```
 
-此外，通过在各个目标前加上 `pre-` 或 `post-` 前缀（例如 `pre-fetch` 或 `post-patch`），可以在执行某个目标之前或之后插入自定义操作。更进一步，通过指定 `do-` 前缀（覆盖默认行为），也可以控制 Ports 的默认行为。关于这些顺序和控制，详细内容如下：
+此外，给各个目标加上 `pre-` 或 `post-` 前缀（如 `pre-fetch`、`post-patch`），就能在目标执行前后插入想做的操作。甚至可以用 `do-` 前缀覆盖默认行为，连 Ports 原本的处理方式也能控制。这些顺序和控制关系如下：
 
 ```sh
 make fetch
@@ -47,9 +47,9 @@ make install
  +- make post-install
 ```
 
-在某些情况下，可能需要禁用某个目标（例如 `NO_BUILD`、`NO_INSTALL`、`NO_TEST`，分别使 `make build`、`make install`、`make test` 失效），或显式启用某个目标（例如 `HAS_CONFIGURE`、`GNU_CONFIGURE`，使 `make configure` 生效）。这些设置在不同的 Ports 中有不同的处理方式。
+在某些情况下，可能需要禁用某个目标（例如 `NO_BUILD`、`NO_INSTALL`、`NO_TEST`，分别使 `make build`、`make install`、`make test` 失效），或显式启用某个目标（例如 `HAS_CONFIGURE`、`GNU_CONFIGURE`，使 `make configure` 生效）。每个 Ports 的情况都千差万别。
 
-实际上，在更多的细节处，还会有各种各样的钩子。要完全列出这些钩子非常困难，因此可以记录一些调试和调查的关键点。
+实际上，更细的地方还有各种各样的钩子。要全部列出来实在痛苦，所以这里先记几个调查要点。
 
 ## 目标阶段
 
@@ -63,7 +63,7 @@ make install
 - `build`
 - `install`
 
-除此之外，还应了解一些其他目标：
+除此之外，还有几个应该了解的目标：
 
 - `config` / `showconfig` / `rmconfig`
 - `package` / `repackage`
@@ -72,9 +72,9 @@ make install
 - `deinstall` / `reinstall`
 - `makesum` / `makepatch`
 
-在 Ports 构建过程中，执行的一系列目标由 `_TARGETS_STAGES` 变量定义。这个变量在 `bsd.port.mk` 中定义，并不打算被覆盖。在适当的 Ports 目录中运行 `make -V_TARGETS_STAGES`，可以看到类似 `SANITY PKG FETCH EXTRACT PATCH CONFIGURE BUILD INSTALL TEST PACKAGE STAGE` 的内容。
+在 Ports 构建过程中，执行的一系列目标由 `_TARGETS_STAGES` 变量定义。这个变量在 `bsd.port.mk` 中定义，并不预期会被覆盖。在任意一个 Ports 目录中运行 `make -V_TARGETS_STAGES`，可以看到类似 `SANITY PKG FETCH EXTRACT PATCH CONFIGURE BUILD INSTALL TEST PACKAGE STAGE` 的内容。
 
-基于上述变量的内容，每个阶段都会通过 `_阶段名_SEQ` 变量详细设置顺序，依赖关系则通过 `_阶段名_DEP` 进行定义。特别是以 `_SEQ` 结尾的变量，定义了“优先级：目标”，即使后来添加的目标也会按照顺序执行。
+基于上述变量的内容，每个阶段都会通过 `_阶段名_SEQ` 变量详细设置顺序，依赖关系则由 `_阶段名_DEP` 定义。特别是以 `_SEQ` 结尾的变量，定义的是“优先级：目标”，即使后来又追加目标，也会按顺序执行。
 
 例如，在 Go 语言应用程序中，特有的 Go 获取操作 `go mod download` 会在以下阶段执行：
 
@@ -83,31 +83,31 @@ make -V_FETCH_SEQ
 make -V_FETCH_REAL_SEQ
 ```
 
-如果需要在极其特殊的时机插入操作，则需要按照这个流程来进行插入。
+如果要在极其特殊的时机插入操作，就得顺着这个流程来安排。
 
-## 使用 make 命令进行调试
+## 用 make 命令调试
 
-在 Ports 中，为了实现各种简化的表达，表面上看起来可能更加简单。然而，结果是实现变得极为复杂。尽管你可能大致理解了先前提到的目标阶段，但实际发生了什么，为什么会失败，进行调查是非常困难的。这时，`make` 命令的调试选项（`-dX`，其中 `X` 是针对特定功能的选项）就派上了用场。
+在 Ports 中，为了提供各种简化的写法，表面上看确实简单了不少。但代价是内部实现变得极其复杂。先前提到的目标阶段，你也许能大致理解，但要查清实际发生了什么、为什么会失败，却非常困难。这时，`make` 命令的调试选项（`-dX`，其中 `X` 是针对特定功能的选项）就派上了用场。
 
-特别是 `-dl` 选项，它会显示包括 `bsd.port.mk` 等文件中的 `@` 隐藏的命令执行过程。
+特别是 `-dl` 选项，它会显示被 `@` 隐藏的命令执行过程，包括 `bsd.port.mk` 等 Makefile 中的命令。
 
 ```sh
 make -dl
 ```
 
-或者使用 `make -de`。这个选项仅显示执行失败的命令。如果在构建过程中出现失败，并且你想知道具体是哪条命令执行失败，可以先使用 `make -de` 查看失败的命令，再通过 `make -dl` 查看整体流程，这样有助于更容易地掌握问题。
+或者用 `make -de`，它只显示执行失败的命令。构建失败时，若想知道是哪条命令失败，可以先看 `make -de`，再用 `make -dl` 看整体流程，这样就更容易把握问题所在。
 
-此外，`make -dx` 选项会使得调用的 shell 命令带上 `-x` 选项，从而使得在 shell 脚本中执行的内容被显示出来。由于是每次调用时显示，因此与 `make -dl` 的区别可能不太明显。
+此外，`make -dx` 会让调用的 shell 带上 `-x` 选项，从而显示 shell 脚本中实际执行的内容。当然，由于每次调用命令都会输出，有时与 `make -dl` 难以区分。
 
 ## 常见问题与解答
 
 ### Q. 为什么这篇文章写得有点杂乱？
 
-A. 这都是 Maven 或 Gradle 的错！它们像 Go 语言一样频繁地进行预获取（prefetch），这点我可以勉强接受。但问题是，它们没有很好地进行缓存，所以我查了很久，最后不得不想办法解决这个问题。
+A. 都是 Maven，不对，是 Gradle 的错！它们像 Go 一样疯狂预取（prefetch），这一点我退一百步还能忍；但它们不好好缓存，我一边琢磨“到底该怎么办”，一边查了个遍。
 
 ### Q. 那么你最终解决了吗？
 
-A. 继续关注网站上的更新吧！
+A. 详情请见网站！
 
 ## 参考文献
 
