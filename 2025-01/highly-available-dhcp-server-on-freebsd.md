@@ -5,17 +5,17 @@
 - 2018/08
 
 
-今天我想分享在 FreeBSD 系统上搭建高可用 DHCP 服务器的方法，但在其他 UNIX 和类 UNIX 系统上也应该一样简单。我将在这里使用最显而易见的选择——*Internet Systems Consortium* 的实现——ISC DHCP server——它也可以在 FreeBSD Ports 和软件包中获得。
+今天我想分享在 FreeBSD 系统上搭建高可用 DHCP 服务器的方法，不过在别的 UNIX 和类 UNIX 系统上也应该同样简单。这里我用最显而易见的选择——*Internet Systems Consortium* 的实现，即 ISC DHCP server——它在 FreeBSD Ports 和软件包里也能找到。
 
 ![ISC](https://vermaden.wordpress.com/wp-content/uploads/2018/08/isc.png?w=960)
 
-因为一些时间的推进，ISC 正在开发一款新的 DHCP 服务器——Kea——他们打算最终在大多数服务器实现中用它替代 ISC DHCP。他们也建议新的实现者考虑使用 Kea 而不是 ISC DHCP，仅在 Kea 无法满足需求时才实现 ISC DHCP。例如，Kea 当前不包含客户端和中继。也许我以后会对这篇文章进行更新或者单独再写一篇文章。
+一段时间以来，ISC 一直在开发新的 DHCP 服务器——Kea，打算最终在大多数服务器实现中用 Kea 取代 ISC DHCP。他们也建议新实现者考虑 Kea 而不是 ISC DHCP，只有在 Kea 无法满足需求时才用 ISC DHCP。比如，Kea 目前连客户端和中继都还没有。也许我以后会更新这篇文章，或另写一篇。
 
-同时 Kea 在一个月前刚拥有了高可用模式，因此如果我更早写这篇文章，那么这样的设置在 Kea 上将不可行。这也显示了 Kea 实现是多么年轻，所以目前我会坚持使用 ISC DHCP server，并在后续“观察”Kea 的发展。
+另外，Kea 一个月前才刚支持高可用模式，所以我要是早写一点，这样的设置在 Kea 上就行不通。这也说明 Kea 的实现还很年轻，因此目前我会继续用 ISC DHCP server，以后再“观望” Kea 的发展。
 
 ## 架构
 
-下面是我们的 ISC DHCP 设置的 [POOR MAN’S ASCII 架构图](https://en.wikipedia.org/wiki/Enterprise_Architect_%28software%29) 图。
+下面的 [POOR MAN’S ASCII 架构图](https://en.wikipedia.org/wiki/Enterprise_Architect_%28software%29) 展示了我们这套 ISC DHCP 设置。
 
 ```sh
 +-------------+              +-------------+
@@ -33,7 +33,7 @@
                +----------------+
 ```
 
-每个 DHCP 服务器节点的设置都非常简单。它的 FreeBSD 11.2-RELEASE 安装在 4 GB 的 GPT 分区上，/ 文件系统是 UFS，如下所示只使用了 666 MB。
+每个 DHCP 服务器节点的配置都非常简单。节点上装的是 FreeBSD 11.2-RELEASE，系统位于 4 GB 的 GPT 分区，/ 文件系统用 UFS，如下所示只用了 666 MB。
 
 ```sh
 root@DHCPs1:/ # uname -v
@@ -68,7 +68,7 @@ root@DHCPs1:/ # du -smc * | sort -n
 666     total
 ```
 
-对于少量客户端来说 128 MB 的内存已经足够。仍然有 32 MB 的空闲内存，以及 32 MB 的 Inactive 和 Buffered 内存可以被交换出去。更不用说每个 `getty` 进程大约占用 2 MB 内存，而你只需要其中 1 个，而不是 8 个。换言之，即使只有 64 MB 的内存，你也能跑起来。
+客户端不多时，128 MB 内存就够用了。另外还有 32 MB 空闲内存，以及 32 MB 可换出的 Inactive 和 Buffered 内存。更别说每个 `getty` 进程约占 2 MB 内存，8 个里你只需要 1 个。换句话说，哪怕只有 64 MB 内存也跑得起来。
 
 ```sh
 root@DHCPs1:~ # top -b -o res
@@ -98,7 +98,7 @@ Swap:
 29392 root          1  52    0  6408K  2124K ttyin    0:00   0.00% getty
 ```
 
-DHCP 节点 `DHCPs1` 和 `DHCPs2` 的 `/etc/rc.conf` 文件是相同的（除了主机名和地址不同）。
+DHCP 节点 `DHCPs1` 和 `DHCPs2` 的 `/etc/rc.conf` 相同（主机名和地址除外）。
 
 ```sh
 root@DHCPs1:/ # cat /etc/rc.conf
@@ -112,9 +112,9 @@ dumpdev=NO
 
 ```
 
-`/etc/sysctl.conf` 和 `/boot/loader.conf` 文件不需要修改。
+`/etc/sysctl.conf` 和 `/boot/loader.conf` 无需修改。
 
-现在你需要安装 ISC DHCP 服务器，由于当前版本是 4.4.x，软件包名相应为 `isc-dhcp44-server`，我们使用命令 `pkg(8)` 来安装。
+现在需要安装 ISC DHCP 服务器。当前版本是 4.4.x，软件包名也相应为 `isc-dhcp44-server`，我们用 `pkg(8)` 命令安装。
 
 ```sh
 root@DHCPs1:/ # pkg update -f -y
@@ -135,7 +135,7 @@ root@DHCPs1:/ # echo ?
 root@DHCPs1:/ #
 ```
 
-现在让我们安装软件包 `isc-dhcp44-server`。
+现在安装 `isc-dhcp44-server` 软件包。
 
 
 ```sh
@@ -192,7 +192,7 @@ Message from isc-dhcp44-server-4.4.1_3:
 
 现在更新 `pkg(8)` 仓库数据，并在 `DHCPs2` 节点上安装 `isc-dhcp44-server`。
 
-配置使用单一网络段 10.0.10.0/24，为客户端分配最后一段在 10-250 的地址。参数 `split 128` 会将负载在 DHCP 服务器节点之间平均分配。由于这只是示例，我们将使用 1.1.1.1 和 9.9.9.9 作为 DNS 服务器，以及 `domain.com` 作为域名。需要说明的是，仅在 `primary` 节点（在我们的例子中为 `DHCPs1`）上设置参数 `split 128`。正如 `man dhcpd.conf` 页面所建议的，我们将 **“为两个服务器使用相同的主配置文件，并有一个单独的文件包含对等声明以及主文件。”**，这样做 **“有助于避免配置不一致。”**
+配置只用一个网段 10.0.10.0/24，客户端地址最后一段的范围是 10-250。参数 `split 128` 会把负载平均分到各 DHCP 服务器节点。这里仅作示例，DNS 服务器用 1.1.1.1 和 9.9.9.9，域名用 `domain.com`。顺带说明，`split 128` 参数只在 `primary` 节点（本例中为 `DHCPs1`）上设置。正如 `man dhcpd.conf` 所建议：**“两个服务器使用同一份主配置文件，另用一个单独的文件存放对等声明并引入主文件。”** 这样 **“有助于避免配置不一致。”**
 
 ```sh
 root@DHCPs1:/ # cat /usr/local/etc/dhcpd.conf
@@ -232,7 +232,7 @@ subnet 10.0.10.0 netmask 255.255.255.0 {
 }
 ```
 
-……secondary 节点
+……secondary 节点上的配置也是如此。
 
 ```sh
 root@DHCPs2:~ # cat /usr/local/etc/dhcpd.conf
@@ -271,9 +271,9 @@ subnet 10.0.10.0 netmask 255.255.255.0 {
 }
 ```
 
-`/usr/local/etc/dhcpd.conf.SHARED` 文件在两个节点上是相同的。
+两个节点上的 `/usr/local/etc/dhcpd.conf.SHARED` 文件完全相同。
 
-现在让我们在两个节点上启动 DHCP 服务器。
+现在在两个节点上启动 DHCP 服务器。
 
 ```sh
 root@DHCPs1:~ # sysrc dhcpd_enable=YES
@@ -294,7 +294,7 @@ Sending on   Socket/fallback/fallback-net
 failover peer ha-dhcp: I move from normal to startup
 ```
 
-……在 secondary 节点上也是一样。
+……secondary 节点上同样如此。
 
 ```sh
 root@DHCPs2:~ # sysrc dhcpd_enable=YES
@@ -315,7 +315,7 @@ Sending on   Socket/fallback/fallback-net
 failover peer ha-dhcp: I move from communications-interrupted to startup
 ```
 
-现在，由于高可用 DHCP 服务器的两个节点都已启动，让我们在 DHCP 客户端——在我们的示例中为 **`DHCPc`**——上尝试获取 DHCP 租约。
+高可用 DHCP 服务器的两个节点都已启动，现在我们在 DHCP 客户端上试着获取一个 DHCP 租约——本例中的客户端是 **`DHCPc`**。
 
 ```sh
 root@DHCPc:~ # dhclient em0
@@ -337,9 +337,9 @@ em0: flags=8843 metric 0 mtu 1500
         status: active
 ```
 
-我们可以看到 DHCP 客户端 **`DHCPc`** 获得了 10.0.10.131 的地址。
+可以看到，DHCP 客户端 **`DHCPc`** 拿到了 10.0.10.131 这个地址。
 
-当然，我们可以在 `/usr/local/etc/dhcpd.conf.SHARED` 配置文件中使用 host 选项为它设置固定地址，如下所示。
+当然，也可以在 `/usr/local/etc/dhcpd.conf.SHARED` 配置文件中用 host 选项给它设置固定地址，如下所示。
 
 所需的“额外配置”如下。
 
@@ -353,7 +353,7 @@ group
   }
 ```
 
-需要在两个节点的 `/usr/local/etc/dhcpd.conf.SHARED` 配置文件中都添加，新的共享配置文件如下所示。
+两个节点的 `/usr/local/etc/dhcpd.conf.SHARED` 配置文件都要加上这段内容，新的共享配置文件如下所示。
 
 ```sh
 root@DHCPs1:~ # cat /usr/local/etc/dhcpd.conf.SHARED
@@ -449,9 +449,9 @@ media: Ethernet autoselect (1000baseT )
 status: active
 ```
 
-现在我们已经获得了固定地址 10.0.10.9。
+现在我们拿到了固定的 10.0.10.9 地址。
 
-你现在可以在 `/etc/rc.conf` 文件中尝试修改以下值：
+你现在可以在 `/etc/rc.conf` 文件中试着调整以下值：
 
 - `dhcpd_flags`
 - `dhcpd_ifaces`
@@ -464,5 +464,5 @@ status: active
 - `dhcpd_rootdir`
 - `dhcpd_includedirnclude`
 
-……以及 `man dhcpd.conf` 页面上所有其他可能的选项 🙂
+……以及 `man dhcpd.conf` 页面上其他所有可能的选项 🙂
 
