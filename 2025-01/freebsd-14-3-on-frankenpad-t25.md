@@ -805,3 +805,75 @@ F25 % battery-info.sh 1
 为了对可能出的问题多少有个准备，我还留着 **ThinkPad T14 GEN1**，又把 **ThinkPad T520** 收进了我的“设备库”……而且不是普通型号，是 4C/8T CPU 的那款。我琢磨过 **ThinkPad W520** 最要紧的部分是什么：4C/8T CPU、1920×1080 FullHD 屏幕……当然还有传奇的 7 排 ThinkPad 键盘。于是我又买了一台 4C/8T 的 **ThinkPad T520** 作备用，价格约 **$70**——至少当时在波兰买得到。
 
 接下来一个月左右，我打算把这两台 **ThinkPad W520** 卖掉……虽说回忆满满……
+
+译注：以下更新节来自原文后续版本。
+
+## 更新 1 – 稳如磐石
+
+当初决定从久经考验的 **ThinkPad W520** 迁移时，有一件事让我担心：挂起/恢复能否正常工作……以及系统整体是否稳定——因为我用 ThinkPad 更像用服务器：它们要么 24/7/365 全天候开机，要么处于挂起状态。
+
+所幸我的担心是多余的：在这台改装过的 **ThinkPad T480** 上，我在数十天里经历了多次挂起/恢复循环。
+
+![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-uptime.png)
+
+……下面是更近期的例子。
+
+![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/frankenpad-t25-uptime-later.png)
+
+最近一次“连续运行”纪录是已开机 **39 天**，而且还在增加……如果我记得的话，我会回来更新这个数字，说明我为了更新而重启之前总共坚持了多久 🙂
+
+把 FreeBSD 用在桌面上——是一种平静的生活。
+
+## 更新 2 – 禁用 NopeVidia（nVidia）显卡，延长电池续航
+
+我那台更老的（如今已 15 岁）主力机 **ThinkPad W520**，BIOS 里有完全禁用 nVidia 显卡的选项。
+
+![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/thinkpad-w520-bios-nvidia.jpg)
+
+但遗憾的是，**ThinkPad T480** 的 BIOS 没有类似的选项。
+
+所以只能用别的方式禁用它——为它加载 **`ppt(4)`** 驱动。
+
+我把所需的脚本移到了 **`/etc/rc.local`** 文件中，让它在每次启动时执行。
+
+Shell 中的示例。
+
+```sh
+F25 # pciconf -lv | grep -B 1 -A 3 -i nvidia
+vgapci1@pci0:1:0:0:     class=0x030200 rev=0xa1 hdr=0x00 vendor=0x10de device=0x1d10 subvendor=0x17aa subdevice=0x225e
+    vendor     = 'NVIDIA Corporation'
+    device     = 'GP108M [GeForce MX150]'
+    class      = display
+    subclass   = 3D
+
+F25 # pciconf -lv | grep -B 1 NVIDIA | awk '{print $1}' | head -1 | awk -F '@' '{print $2}' | sed '$s/.$//'
+pci0:1:0:0
+
+F25 # devctl detach pci0:1:0:0
+
+F25 # devctl set driver pci0:1:0:0 ppt
+```
+
+……以及在 **`/etc/rc.local`** 文件中。
+
+```sh
+F25 % grep -A 3 NopeVidia /etc/rc.local
+# DISABLE NopeVidia CARD
+PCI=$( pciconf -lv | grep -B 1 NVIDIA | awk '{print $1}' | awk -F '@' '{print $2}' ) 
+devctl detach     ${PCI}
+devctl set driver ${PCI} ppt
+```
+
+多亏这简单的一步，我多获得了大约 **30 分钟** 的电池续航时间。
+
+你也可以查看禁用 nVidia 显卡“之前”和“之后”的 Intel **`powermon(8)`** 输出。结果不言自明。
+
+启用 NopeVidia 时。
+
+![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/intel-powermon-nvidia-enabled.png)
+
+禁用 NopeVidia 后。
+
+![](https://vermaden.wordpress.com/wp-content/uploads/2025/06/intel-powermon-nvidia-disabled.png)
+
+希望这对你有帮助。

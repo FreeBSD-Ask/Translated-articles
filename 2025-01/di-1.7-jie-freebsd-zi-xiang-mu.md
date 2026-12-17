@@ -121,7 +121,7 @@ Doug 还撰写了一篇 [文章](https://freebsdfoundation.org/freebsd-container
     * **[D44288](https://reviews.freebsd.org/D44288)：** 实现了 VOP\_UNP\_\*，并移除了对 VSOCK vnode 的特殊处理。
     * **[D44601](https://reviews.freebsd.org/D44601)：** 解决了对 vnode 私有数据的非法访问问题，并提出了强制卸载的测试方案。
     * **[D44788](https://reviews.freebsd.org/D44788)：** 修复了 unionfs\_rename 中的多个锁定问题，并尽量缩小变更范围以保证稳定性。
-    * * **[D45398](https://reviews.freebsd.org/D45398)：** 重新设计了锁方案，使其只锁定一个 vnode；经过多轮审查，最终于 7 月 13 日提交。
+    * **[D45398](https://reviews.freebsd.org/D45398)：** 重新设计了锁方案，使其只锁定一个 vnode；经过多轮审查，最终于 7 月 13 日提交。
 
 4. **咨询：**
 

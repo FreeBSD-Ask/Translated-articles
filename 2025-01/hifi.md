@@ -572,6 +572,14 @@ peq 16kHz q2 3dB
 
 本文介绍了如何配置 FreeBSD 系统及其音频子系统以获得最佳音质，也讨论了音频处理架构的几个方面：FreeBSD 的实时调度器、比特完美信号模式，以及如何启用并正确配置系统均衡器以提升音频处理质量。最后，我演示了如何在 MPD 播放器中使用 FFmpeg 滤镜实现高品质的图形均衡器（这一部分也推荐 Linux 用户阅读）。音频链路的最后一段和最终音质，更多取决于硬件规格：声卡、DAC、耳机、功放、音箱等。所以可以说，音频的冒险才刚刚重新开始 😉
 
+我还推荐我的下一篇文章：**[FreeBSD audio diagnostics and optimization](https://m4c.pl/blog/freebsd-audio-diagnostics-and-optimization/)**，它是一份全面的指南，尤其适合以比特完美模式和实时方式运行的 USB DAC 设备与音乐接口。文中对音响系统分析与校准的实用解决方案做了扎实的记录。
+
+译注：以下更新节来自原文后续版本。
+
+### 更新（2026 年 1 月 29 日）
+
+我推荐 Christos Margiolis 在季刊“FreeBSD Journal”上发表的 **[Vox FreeBSD: How Sound Works](https://freebsdfoundation.org/our-work/journal/browser-based-edition/freebsd-15-0/vox-freebsd-how-sound-works/)** 一文：它全面讨论了 FreeBSD 的声音子系统架构——从 1993 年 VoxWare 驱动的历史，到 sound(4) 架构与 OSS API，再到虚拟通道实现、音频处理和比特完美支持的细节。文中还介绍了 FreeBSD 15.0 的最新改进，包括 USB 音频设备的热插拔、对 qqueue(2) 的支持，以及 sndctl(8)、mixer(8) 和 virtual_oss(8) 等工具，并展望了将这套系统用于音乐制作的前景。
+
 ---
 
 作者简介：我叫 Marcin Szewczyk-Wilgan，是一名全栈设计师，专业从事排版、出版设计和视觉传播。作为认证的 UX 设计师，我还基于 WordPress 和 Woocommerce 制作易用、排名靠前的网站和网店。此外，我管理 Linux 和 FreeBSD 系统，主要负责主机托管、数据存储、备份和安全。联系邮箱：contact@m4c.pl。
