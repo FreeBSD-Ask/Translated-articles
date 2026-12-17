@@ -4,32 +4,32 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2019/06
 
-今天 FreeBSD 操作系统迎来了 26 周岁生日。6 月 19 日是 **国际 FreeBSD 日**。所以今天我准备了一些特别的内容 🙂。如何在真实硬件上使用 FreeBSD 构建企业级存储解决方案？这正是 FreeBSD 发挥其所有存储特性（包括 ZFS）优势的地方。
+今天，FreeBSD 操作系统迎来了 26 岁生日。6 月 19 日是 **国际 FreeBSD 日**，所以我准备了一些特别的内容 🙂。在真实硬件上用 FreeBSD 搭建企业级存储方案，怎么样？存储正是 FreeBSD 的强项，它具备各种存储特性，ZFS 也在其中。
 
-今天我将展示我如何基于 FreeBSD 系统构建所谓的企业级存储，同时提供逾 1 PB（拍字节）的原始存储容量。
+今天我要展示的是：如何在 FreeBSD 系统上搭建所谓“企业级存储”，并让它拥有超过 1 PB（拍字节）的原始容量。
 
-我曾基于 FreeBSD 构建过各种存储相关系统：
+过去我用 FreeBSD 搭建过多种存储系统：
 
 - [FreeBSD 上基于 Minio 的分布式对象存储](https://vermaden.wordpress.com/2018/04/16/distributed-object-storage-with-minio-on-freebsd/)
 - [FreeBSD 上的 GlusterFS 集群，结合 Ansible 和 GNU Parallel](https://vermaden.wordpress.com/2019/01/07/glusterfs-cluster-on-freebsd-with-ansible-and-gnu-parallel/)
 - [静音无风扇 FreeBSD 服务器 —— 冗余备份](https://vermaden.wordpress.com/2019/04/03/silent-fanless-freebsd-server-redundant-backup/)
 
-这个项目有所不同。一台 4U 服务器最多能提供多少存储空间？事实证明，非常多！绝对大于 1 PB（1024 TB）的原始存储空间。
+这个项目不一样。一台 4U 服务器到底能塞下多少存储空间？答案是很多！肯定超过 1 PB（1024 TB）的原始容量。
 
 ## 硬件
 
-这些是 4U 服务器，带有 90-100 个 3.5 寸硬盘位，可以安装 1260-1400 TB 数据（使用 14 TB 硬盘）。此类系统示例有：
+这类 4U 服务器有 90-100 个 3.5 英寸硬盘位，使用 14 TB 硬盘时可容纳 1260-1400 TB 数据。例如：
 
 - [TYAN Thunder SX FA100](https://www.tyan.com/Barebones_FA100B7118_B7118F100V100HR)（100 个硬盘位）
 - [Supermicro SuperStorage 6048R-E1CR90L](https://www.supermicro.com/products/system/4U/6048/SSG-6048R-E1CR90L.cfm)（90 个硬盘位）
 
-我会选择第一款 —— 简称 TYAN FA100。
+我选的是第一台，简称 TYAN FA100。
 
 ![logo-tyan.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/logo-tyan.png?w=960)
 
-虽然之前的 *GlusterFS* 和 *Minio* 集群是在虚拟硬件（甚至 FreeBSD Jail 容器）上搭建的，但这个项目使用了真实物理硬件。
+此前 *GlusterFS* 和 *Minio* 集群都搭在虚拟硬件（甚至 FreeBSD Jail 容器）上，这个项目用的却是真实的物理硬件。
 
-该系统的规格如下：
+配置如下：
 
 ```
 2 x 10 核 Intel Xeon Silver 4114 CPU @ 2.20GHz
@@ -41,65 +41,65 @@
 2 x 电源
 ```
 
-整套系统价格约为 **$65,000**（含硬盘）。外观如下：
+整套系统（含硬盘）约 **$65,000**。外观如下：
 
 ![tyan-fa100-small.jpg](https://vermaden.wordpress.com/wp-content/uploads/2019/06/tyan-fa100-small.jpg?w=960)
 
-你需要长达 1200 mm 的机架机柜来放置这台巨兽 :🙂:
+要把这头巨兽装进去，你需要一个 1200 mm 长的机柜 :🙂:
 
 ## 管理界面
 
-所谓的 *Lights Out* 管理界面非常优秀。界面简洁、组织良好、响应迅速。可以创建多个独立用户账户，也可以连接外部用户服务，如 LDAP/AD/RADIUS。
+所谓的 *Lights Out* 管理界面相当不错：不臃肿，井井有条，响应也很快。你可以创建多个独立的用户账户，也可以接入 LDAP/AD/RADIUS 等外部用户服务。
 
 ![n01.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n01.png?w=960)
 
-登录后，简洁的 *Dashboard* 在欢迎我们。
+登录后，简洁的 *Dashboard* 页面映入眼帘。
 
 ![n02.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n02.png?w=960)
 
-可以获取各种 *传感器* 信息，包括系统组件温度。
+在这里可以查看各种*传感器*信息，包括系统各部件的温度。
 
 ![n03](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n03.png?w=960)
 
-还可以查看 *系统库存* 信息，了解已安装硬件。
+还能查看*系统清单*，了解已安装的硬件。
 
 ![n04.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n04.png?w=960)
 
-有独立的 *设置* 菜单，用于各种配置选项。
+另有独立的*设置*菜单，提供各种配置选项。
 
 ![n05.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n05.png?w=960)
 
-虽然是 2019 年，但只需 HTML5 的 *远程控制*（远程控制台），无需任何第三方插件如 Java/Silverlight/Flash 等，非常方便，也运行良好。
+我知道现在是 2019 年，但*远程控制*（远程控制台）只用 HTML5，不需要 Java/Silverlight/Flash 之类的第三方插件。这实在令人欣慰，而且它运行得很好。
 
 ![n06.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n06.png?w=960)
 
 ![n07.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n07.png?w=960)
 
-当然可以远程开关机或循环重启主机。
+当然，也可以远程开机、关机或重启主机。
 
 ![n08.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n08.png?w=960)
 
-*维护* 菜单用于 BIOS 更新。
+*维护*菜单则用于更新 BIOS。
 
 ![n09.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n09.png?w=960)
 
 ## BIOS/UEFI
 
-进入 BIOS/UEFI 后，可以选择从哪些硬盘启动。截图中显示为两块固态系统盘。
+进入 BIOS/UEFI 设置后，可以选择从哪块硬盘启动。截图里显示的是两块准备用作系统盘的固态硬盘。
 
 ![nas01.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/nas01.png?w=960)
 
-BIOS/UEFI 界面显示两个 *Enclosures*，实际上是两块 Broadcom SAS3008 控制器。一些硬盘连接到第一个 SAS 控制器，其余连接到第二个，他们称之为 *Enclosures* 而非控制器，原因不明。
+BIOS/UEFI 界面显示两个 *Enclosures*，实际上对应两块 Broadcom SAS3008 控制器。一部分硬盘接在第一块控制器上，其余接在第二块上。不知为何，他们把控制器叫作 *Enclosures*。
 
 ![nas05.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/nas05.png?w=960)
 
 ## FreeBSD 系统
 
-我选择了最新的 FreeBSD 12.0-RELEASE 来进行安装。这是非常“默认”的安装方式，系统盘使用两块 SSD 做 ZFS 镜像，没有特别配置。
+安装时我选了最新的 FreeBSD 12.0-RELEASE。基本是“默认”安装，两块 SSD 组成 ZFS 镜像作为系统盘，没什么特别的。
 
 ![logo-freebsd.jpg](https://vermaden.wordpress.com/wp-content/uploads/2019/06/logo-freebsd.jpg?w=960)
 
-该安装当然支持 [ZFS Boot Environments](https://vermaden.wordpress.com/2018/11/15/zfs-boot-environments-reloaded-at-nluug-autumn-conference-2018/) 功能，可实现安全升级和系统变更。
+这种安装方式当然支持 [ZFS Boot Environments](https://vermaden.wordpress.com/2018/11/15/zfs-boot-environments-reloaded-at-nluug-autumn-conference-2018/)，升级和系统变更都能做到万无一失。
 
 ```sh
 # zpool list zroot
@@ -141,7 +141,7 @@ default NR     /            2.4G 2019-05-24 13:24
 
 ## 硬盘准备
 
-在所有 90 块 12 TB 硬盘的可能方案中，我选择使用 RAID60 —— 当然这是 ZFS 的等效方案。每个 RAID6（raidz2）组使用 12 块硬盘，总共会有 7 个这样的组 —— 这样 ZFS 池将使用 84 块硬盘，剩下 6 块作为备用（SPARE）硬盘 —— 对我来说非常合适。硬盘分布大致如下。
+90 块 12 TB 硬盘有很多种组合方式，我选择了 RAID60 的思路，当然在 ZFS 里是等效的做法。每个 RAID6（raidz2）组用 12 块硬盘，共 7 组，这样 ZFS 池用 84 块，剩下 6 块作备用（SPARE）盘，正合我意。硬盘分布大致如下。
 
 ```sh
 DISKS  CONTENT
@@ -156,7 +156,7 @@ DISKS  CONTENT
    90  TOTAL
 ```
 
-下面是 FreeBSD 系统通过命令 **camcontrol(8)** 看到的这些硬盘情况。按连接的 SAS 控制器 —— **scbus(4)** 排序。
+下面是用 **camcontrol(8)** 查到的硬盘列表，按所连的 SAS 控制器（**scbus(4)**）排序。
 
 
 ```sh
@@ -259,16 +259,16 @@ DISKS  CONTENT
 (ATA TOSHIBA MG07ACA1 0101)        at scbus4 target 125 lun 0 (da3,pass4)
 ```
 
-有人可能会问，当硬盘出现故障时如何识别是哪一块……这时 FreeBSD 的 **sesutil(8)** 命令就非常有用了。
+有人可能会问：硬盘坏了，怎么认出是哪一块……这时候 FreeBSD 的 **sesutil(8)** 就派上用场了。
 
 ```sh
 # sesutil locate all off
 # sesutil locate da64 on
 ```
 
-第一条 **sesutil(8)** 命令关闭机箱中所有硬盘的位置指示灯。第二条命令则点亮了 **da64** 硬盘的识别灯。
+第一条 **sesutil(8)** 命令关闭机箱内所有硬盘的定位灯，第二条则点亮 **da64** 的识别灯。
 
-我还会确保不会使用每块硬盘的全部容量。这个想法看似无意义，但设想以下情况：五块 12 TB 硬盘在三年后同时损坏，你无法获得相同型号的硬盘，只能用其他 12 TB 硬盘替代，甚至可能来自不同厂商。
+另外，我有意不让每块硬盘用满全部容量。这想法看似多此一举，但不妨设想：五块 12 TB 硬盘三年后坏了，你买不到同型号的，只能换成别的 12 TB 硬盘，甚至可能来自其他厂商。
 
 ```sh
 # grep da64 /var/run/dmesg.boot
@@ -280,18 +280,18 @@ da64: Command Queueing enabled
 da64: 11444224MB (23437770752 512 byte sectors)
 ```
 
-单块 12 TB 硬盘共有 **23437770752** 个 **512** 字节的扇区，总原始容量为 **12000138625024** 字节。
+一块 12 TB 硬盘共有 **23437770752** 个 **512** 字节扇区，原始容量合计 **12000138625024** 字节。
 
 ```sh
 # expr 23437770752 \* 512
 12000138625024
 ```
 
-现在假设这些来自其他厂商的 12 TB 硬盘每块比原来的少 4 字节 —— ZFS 将不允许使用它们，因为容量不足。
+现在设想一下：其他厂商的 12 TB 硬盘每块小了 4 字节……ZFS 会因容量不足而拒绝使用。
 
-因此我会将每块硬盘的容量设置为 **11175 GB**，大约比其总容量 **11176 GB** 少 1 GB。
+所以我把每块硬盘的容量定为 **11175 GB**，比它 **11176 GB** 的总容量大约少 1 GB。
 
-下面是可以对所有 90 块硬盘执行此操作的命令。
+下面的命令可以对全部 90 块硬盘完成这项操作。
 
 ```sh
 # camcontrol devlist \
@@ -314,9 +314,9 @@ da64: 11444224MB (23437770752 512 byte sectors)
 
 ### 配置 ZFS 池
 
-接下来，我们需要创建 ZFS 池，这可能是我执行过的最长的 **zpool** 命令了 :🙂:
+接下来要创建 ZFS 池。这大概是我执行过的最长的 **zpool** 命令了 :🙂:
 
-由于东芝 12 TB 硬盘使用 4k 扇区，我们需要将 **vfs.zfs.min_auto_ashift** 设置为 12 来强制使用该扇区大小。
+东芝 12 TB 硬盘使用 4k 扇区，所以要把 **vfs.zfs.min_auto_ashift** 设为 12，强制按这个扇区大小处理。
 
 ```sh
 # sysctl vfs.zfs.min_auto_ashift=12
@@ -452,9 +452,9 @@ nas02    88K   675T   201K  none
 
 ### ZFS 设置
 
-由于该存储的主要用途是存放文件，我将使用 **recordsize** 的最大值之一 —— 1 MB —— 以获得更好的压缩比。
+这套存储主要用于存放文件，所以 **recordsize** 采用最大的取值之一，即 1 MB，以获得更好的压缩比。
 
-…但它也将作为 iSCSI 目标使用，在 iSCSI 中我们会使用原生的 4k 块，因此 iSCSI 设置为 4096 字节。
+……不过它同时还要用作 iSCSI 目标，而 iSCSI 要用原生的 4k 块，所以设为 4096 字节。
 
 ```sh
 # zfs set compression=lz4         nas02
@@ -468,7 +468,7 @@ nas02    88K   675T   201K  none
 # zfs set recordsize=4k           nas02/iscsi
 ```
 
-另外说明一下参数 **redundant_metadata** ，因为它不是很直观。引用 **zfs(8)** 手册中的说明。
+再说明一下 **redundant_metadata** 参数，因为它不太直观。下面引用 **zfs(8)** 手册。
 
 ```sh
 # man zfs
@@ -515,19 +515,19 @@ ZFS 会存储额外的元数据副本，以便当单个块损坏时，用户数�
 (...)
 ```
 
-从上面的文字可以看出，它主要在单设备池中有用，因为当我们基于 RAIDZ2（RAID6 等价）提供冗余时，就不需要保留额外的元数据副本。
+从上面的说明可以看出，这个参数主要用于单盘池：如果已经有 RAIDZ2（相当于 RAID6）提供的冗余，就不必再保留额外的元数据副本。
 
 这样做能提升写入性能。
 
-为了记录——iSCSI 的 ZFS zvol 是通过如下命令创建的——作为稀疏文件，也称为 *薄配置（Thin Provisioning）* 模式。
+顺带记一笔：iSCSI 的 ZFS zvol 用下面这样的命令创建，采用稀疏文件，也就是所谓的*薄配置（Thin Provisioning）*模式。
 
 ```sh
 # zfs create -s -V 16T nas02/iscsi/test
 ```
 
-由于我们有备用（SPARE）磁盘，我们还需要通过在 **/etc/rc.conf** 文件中添加 **zfsd_enable=YES** 来启用 **zfsd(8)** 守护进程。
+既然有备用（SPARE）盘，还需要启用 **zfsd(8)** 守护进程：在 **/etc/rc.conf** 中加入 **zfsd_enable=YES**。
 
-我们还需要为池启用 **autoreplace** 属性，因为默认情况下它是 **off**。
+另外，池的 **autoreplace** 属性也要打开，它默认是 **off**。
 
 ```sh
 # zpool get autoreplace nas02
@@ -541,7 +541,7 @@ NAME   PROPERTY     VALUE    SOURCE
 nas02  autoreplace  on       local
 ```
 
-其他 ZFS 设置位于 **/boot/loader.conf** 文件中。由于该系统有 128 GB 内存，我们将允许 ZFS 使用其中的 50% 到 75% 作为 ARC。
+其余的 ZFS 设置放在 **/boot/loader.conf** 中。这套系统有 128 GB 内存，我们让 ZFS 用其中的 50% 到 75% 作 ARC。
 
 ```sh
 # grep vfs.zfs /boot/loader.conf
@@ -555,7 +555,7 @@ nas02  autoreplace  on       local
 
 ## 配置网络
 
-这正是我非常喜欢 FreeBSD 的地方。要设置 LACP 链路聚合，你只需在 **/etc/rc.conf** 文件中写 5 行。在 RHEL 上，你可能需要多个文件，每个文件还要写很多行。
+这正是我特别喜欢 FreeBSD 的地方。设置 LACP 链路聚合，只需在 **/etc/rc.conf** 里写 5 行。换成 RHEL，可能要改好几个文件，每个文件都得写上一大堆。
 
 ```sh
 # head -5 /etc/rc.conf
@@ -579,13 +579,13 @@ lagg0: flags=8843 metric 0 mtu 1500
         nd6 options=29
 ```
 
-**Intel X710 DA-2** 10GE 网卡在 FreeBSD 下由 **ixl(4)** 驱动完美支持。
+**Intel X710 DA-2** 10GE 网卡在 FreeBSD 下由 **ixl(4)** 驱动提供完整支持。
 
 ![intel-x710-da-2.jpg](https://vermaden.wordpress.com/wp-content/uploads/2019/06/intel-x710-da-2.jpg?w=960)
 
 ### 配置 Cisco Nexus
 
-这是启用 LACP 聚合所需的 *Cisco Nexus* 配置。
+启用 LACP 聚合，需要在 *Cisco Nexus* 上这样配置。
 
 首先是端口设置。
 
@@ -594,7 +594,7 @@ NEXUS-1  Eth1/32  NAS02_IXL0  connected 3  full  a-10G  SFP-H10GB-A
 NEXUS-2  Eth1/32  NAS02_IXL1  connected 3  full  a-10G  SFP-H10GB-A
 ```
 
-… 现在进行聚合配置。
+……然后是聚合配置。
 
 ```ini
 interface Ethernet1/32
@@ -613,13 +613,13 @@ interface port-channel128
   vpc 128
 ```
 
-… 在第二台 *Cisco Nexus* **NEXUS-2** 交换机上也进行相同/类似配置。
+……第二台 *Cisco Nexus* 交换机 **NEXUS-2** 上也做相同或类似的配置。
 
 ## FreeBSD 配置
 
-这些是在 FreeBSD 系统上最重要的三个配置文件。
+在 FreeBSD 系统上，以下三个配置文件最重要。
 
-现在我将发布我在这台存储系统上使用的所有设置。
+下面是我在这台存储系统上使用的全部设置。
 
 **/etc/rc.conf** 文件。
 
@@ -713,7 +713,7 @@ interface port-channel128
 ```
 
 
-**/etc/sysctl.conf** 文件
+**/etc/sysctl.conf** 文件。
 
 ```ini
 # cat /etc/sysctl.conf
@@ -766,17 +766,17 @@ interface port-channel128
 
 ## 目的
 
-为什么要构建这种设备？因为它比购买“品牌”设备便宜得多。以 *Dell EMC Data Domain* 为例——而且不是“普通”的 *Data Domain*，而是几乎最高端的型号——至少是 *Data Domain DD9300*。它的价格至少要高十倍……容量更小，而且占用机架空间不是 4U，而是接近 14U，需要三个 *DS60* 扩展器。
+为什么要自己攒这种设备？因为比买“品牌货”便宜太多。以 *Dell EMC Data Domain* 为例，还不是“普通”型号，而是接近最高端的型号，至少也得是 *Data Domain DD9300*。它的价格至少高出十倍……容量反而更小，占用的机架空间不是 4U 而是接近 14U，还要三个 *DS60* 扩展柜。
 
-但你实际上可以让这个 *FreeBSD 企业存储* 的行为类似于 *Dell EMC Data Domain*……或者比如他们的 *Dell EMC Elastic Cloud Storage*。
+不过，你完全可以让这台 *FreeBSD 企业存储* 表现得像 *Dell EMC Data Domain*……或者像他们的 *Dell EMC Elastic Cloud Storage*。
 
-*Dell EMC CloudBoost* 可以部署在你的 *VMware* 环境中，以提供 DDBoost 去重功能。然后你还需要 *OpenStack Swift*，因为它是支持的后端设备之一。
+*Dell EMC CloudBoost* 可以部署在你的 *VMware* 环境里，提供 DDBoost 去重功能。然后还得有 *OpenStack Swift*，因为它是受支持的后端设备之一。
 
 ![emc-cloudboost-swift-cover.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/emc-cloudboost-swift-cover.png?w=960)
 
 ![emc-cloudboost-swift-support.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/emc-cloudboost-swift-support.png?w=960)
 
-FreeBSD 上的 OpenStack Swift 包大约落后现实 4-5 年（版本 2.2.2）（**译注：目前版本已经更新了**），所以这里你需要使用 Bhyve。
+FreeBSD 上的 OpenStack Swift 包比现实版本落后大约 4-5 年（版本 2.2.2）（**译注：目前版本已经更新了**）。所以这里只能改用 Bhyve。
 
 ```sh
 # pkg search swift
@@ -785,33 +785,33 @@ py27-swift-2.2.2_1             Highly available, distributed, eventually consist
 (...)
 ```
 
-在这台 *FreeBSD 企业存储* 上可以创建 Bhyve 虚拟机，例如安装 CentOS 7.6 系统，然后在其中设置 *Swift*，这样完全可行。利用 20 个物理核心和 128 GB 内存，你几乎感觉不到虚拟机的存在。
+可以在这台 *FreeBSD 企业存储* 上开一台 Bhyve 虚拟机，比如装 CentOS 7.6，再在里面配置 *Swift*，这样也能跑通。反正有 20 个物理核心和 128 GB 内存富余，你几乎感觉不到它的存在。
 
-这样，你可以使用 *Dell EMC Networker*，而存储成本却降低到了原来的十分之一还多。
+这样，你就能用 *Dell EMC Networker*，而存储成本便宜十倍以上。
 
-以前我也写过关于 [IBM Spectrum Protect (TSM)](https://vermaden.wordpress.com/2018/08/23/ibm-tsm-spectrum-protect-on-veritas-cluster-server/) 的文章，这种 FreeBSD 企业存储对它也非常有利。我实际上也将这个基于 FreeBSD 的存储用作 *IBM Spectrum Protect (TSM)* 容器池目录的空间。通过 iSCSI 导出效果非常好。
+以前我也写过 [IBM Spectrum Protect (TSM)](https://vermaden.wordpress.com/2018/08/23/ibm-tsm-spectrum-protect-on-veritas-cluster-server/) 的文章，它同样能从这个 *FreeBSD 企业存储* 大大受益。实际上，我就在用这套基于 FreeBSD 的存储存放 *IBM Spectrum Protect (TSM)* 的容器池目录。通过 iSCSI 导出，效果非常好。
 
-你还可以将这个 *FreeBSD 企业存储* 与其他存储设备进行比较，比如 *iXsystems TrueNAS* 或 *EXAGRID*。
+你也可以把这台 *FreeBSD 企业存储* 与 *iXsystems TrueNAS*、*EXAGRID* 等其他存储设备作比较。
 
 ## 性能
 
-你肯定想知道这个 *FreeBSD 企业存储* 的性能水平 :🙂:
+你肯定想知道这台 *FreeBSD 企业存储* 跑得有多快 :🙂:
 
-我会分享我收集到的所有性能数据。
+下面我把收集到的性能数据悉数分享出来。
 
 ### 网络性能
 
-首先是网络性能。
+先看网络性能。
 
-我使用 **iperf3** 作为基准测试工具。
+基准测试用的是 **iperf3**。
 
-我在 FreeBSD 端启动服务器：
+先在 FreeBSD 端启动服务端：
 
 ```sh
 # iperf3 -s
 ```
 
-然后在 *Windows Server 2016* 机器上启动客户端：
+然后在 *Windows Server 2016* 机器上运行客户端：
 
 ```sh
 C:\iperf-3.1.3-win64>iperf3.exe -c nas02 -P 8
@@ -820,17 +820,17 @@ C:\iperf-3.1.3-win64>iperf3.exe -c nas02 -P 8
 (..)
 ```
 
-这是在 MTU 1500 下的结果——不使用 Jumbo 帧 :😦:
+这是 MTU 1500 下的结果，很遗憾没有用 Jumbo 帧 :😦:
 
-不幸的是，这套系统只有一个物理 10GE 接口，但我也做了其他测试。使用两台单 10GE 接口的服务器，可以很好地饱和 FreeBSD 端的双 10GE LACP。
+遗憾的是，这套系统只有一个物理 10GE 接口，所以我又做了别的测试：用两台各带单 10GE 接口的机器，很好地跑满了 FreeBSD 端的双 10GE LACP。
 
-我还将 NFS 和 iSCSI 导出到 *RHEL* 系统。单个 10GE 接口下网络性能约为 500-600 MB/s。在 LACP 聚合下可以达到 1000-1200 MB/s。
+我还把 NFS 和 iSCSI 导出到 *RHEL* 系统。单 10GE 接口下，网络性能约为 500-600 MB/s；走 LACP 聚合则能达到 1000-1200 MB/s。
 
 ### 磁盘子系统性能
 
-现在是磁盘子系统。
+接下来看磁盘子系统。
 
-先用一些简单的测试，使用 FreeBSD 自带工具 **diskinfo(8)**。
+先用 FreeBSD 自带的 **diskinfo(8)** 做几项简单测试。
 
 ```sh
 # diskinfo -ctv /dev/da12
@@ -870,9 +870,9 @@ Transfer rates:
         inside:        102400 kbytes in   1.303909 sec =    78533 kbytes/sec
 ```
 
-现在我们已经知道单块磁盘的速度了。
+这样就知道单块硬盘的速度了。
 
-接下来，让我们在 ZFS zvol 设备上重复同样的测试。
+接下来在 ZFS zvol 设备上重复同样的测试。
 
 ```sh
 # diskinfo -ctv /dev/zvol/nas02/iscsi/test
@@ -905,13 +905,13 @@ Transfer rates:
         inside:        102400 kbytes in   0.034260 sec =  2988908 kbytes/sec
 ```
 
-接近 3 GB/s —— 不错。
+接近 3 GB/s，不错。
 
-接下来进行更传统的测试 —— 不朽的 **dd(8)** 命令。
+接下来是更老派的测试，永不过时的 **dd(8)** 命令。
 
-这是在 **compression=off** 设置下进行的测试。
+以下测试均在 **compression=off** 下进行。
 
-单进程运行。
+单进程：
 
 ```sh
 # dd if=/dev/zero of=FILE bs=128m status=progress
@@ -921,7 +921,7 @@ Transfer rates:
 26977763328 bytes transferred in 16.660884 secs (1619227644 bytes/sec)
 ```
 
-四个并发进程运行。
+四个并发进程：
 
 ```sh
 # dd if=/dev/zero of=FILE${X} bs=128m status=progress
@@ -931,7 +931,7 @@ Transfer rates:
 81604378624 bytes transferred in 98.990579 secs (824365101 bytes/sec)
 ```
 
-八个并发进程运行。
+八个并发进程：
 
 ```sh
 # dd if=/dev/zero of=FILE${X} bs=128m status=progress
@@ -941,7 +941,7 @@ Transfer rates:
 174617264128 bytes transferred in 385.379296 secs (453104943 bytes/sec)
 ```
 
-总结这些数据。
+汇总一下这些数据。
 
 ```sh
 1 STREAM(s) ~ 1600 MB/s ~ 1.5 GB/s
@@ -949,15 +949,15 @@ Transfer rates:
 8 STREAM(s) ~ 3600 MB/s ~ 3.5 GB/s
 ```
 
-所以磁盘子系统在顺序写入时能够达到约 3.5 GB/s 的持续速度。这意味着如果想要完全饱和网络，需要再添加两个 10GE 接口。
+可见，磁盘子系统在顺序写入时能跑到约 3.5 GB/s 的持续速度。也就是说，如果想把它跑满，还需要再加两个 10GE 接口。
 
-磁盘的压力测试仅达到约 55%，这可以通过 FreeBSD 的另一个实用工具 **gstat(8)** 命令看到。
+硬盘的负载只到约 55%，这一点从 FreeBSD 另一个实用工具 **gstat(8)** 的输出中可以看到。
 
 ![n10.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/n10.png?w=960)
 
-接下来进行更“智能”的测试——**blogbench** 测试。
+接下来做更“智能”的测试：**blogbench**。
 
-首先禁用压缩进行测试。
+先关闭压缩测一轮。
 
 ```sh
 # time blogbench -d .
@@ -976,7 +976,7 @@ Final score for reads :        660436
 blogbench -d .  280.58s user 4974.41s system 1748% cpu 5:00.54 total
 ```
 
-接下来设置压缩为 LZ4 进行第二轮测试。
+再把压缩设为 LZ4，测第二轮。
 
 ```sh
 # time blogbench -d .
@@ -995,11 +995,11 @@ Final score for reads :        733932
 blogbench -d .  299.08s user 5415.04s system 1900% cpu 5:00.68 total
 ```
 
-压缩效果不大，但确实有一定帮助。
+压缩带来的提升不大，但确实有效。
 
-为了对比，我们将在系统 ZFS 池上运行相同的测试——该池由两块 Intel SSD DC S3500 240 GB 硬盘组成镜像，其性能如下：
+为便于对比，我们在系统 ZFS 池上再跑一遍同样的测试。该池由两块 Intel SSD DC S3500 240 GB 硬盘组成镜像，性能如下：
 
-**Intel SSD DC S3500 240 GB 硬盘特性：**
+**Intel SSD DC S3500 240 GB 硬盘的规格：**
 
 - 顺序读取（最大）**500 MB/s**
 - 顺序写入（最大）**260 MB/s**
@@ -1023,9 +1023,9 @@ Final score for reads :        654099
 blogbench -d .  278.73s user 5058.75s system 1777% cpu 5:00.30 total
 ```
 
-现在进行 **randomio** 测试。这是一个多线程磁盘 I/O 微基准测试。
+接下来是 **randomio** 测试，这是一个多线程磁盘 I/O 微基准工具。
 
-使用方法如下：
+用法如下：
 
 ```sh
 usage: randomio filename nr_threads write_fraction_of_io fsync_fraction_of_writes io_size nr_seconds_between_samples
@@ -1037,7 +1037,7 @@ io_size                     How many bytes to read/write (multiple of 512 bytes)
 nr_seconds_between_samples  How many seconds to average samples over.
 ```
 
-使用 **4k 块** 进行的 **随机 I/O** 测试。
+用 **4k 块** 做的**随机 I/O** 测试。
 
 ```sh
 # zfs create -s -V 1T nas02/iscsi/test
@@ -1058,7 +1058,7 @@ nr_seconds_between_samples  How many seconds to average samples over.
 ^C
 ```
 
-… 使用 **512 字节扇区** 进行测试。
+……再换 **512 字节扇区** 测一遍。
 
 
 ```sh
@@ -1080,9 +1080,9 @@ nr_seconds_between_samples  How many seconds to average samples over.
 ^C
 ```
 
-两个 **随机 I/O** 测试都是在启用 LZ4 压缩的情况下运行的。
+两轮 **随机 I/O** 测试都在启用 LZ4 压缩的情况下运行。
 
-接下来是 **bonnie++** 基准测试。同样是在启用 LZ4 压缩的情况下运行的。
+接下来是 **bonnie++** 基准测试，同样启用了 LZ4 压缩。
 
 
 ```sh
@@ -1112,7 +1112,7 @@ nas02.local         -Create-- --Read--- -Delete-- -Create-- --Read--- -Delete--
 Latency              2619us      43us     714ms    2748us      28us      58us
 ```
 
-最后但同样重要的是 **fio** 基准测试。同样启用了 LZ4 压缩。
+最后是压轴的 **fio** 基准测试，同样启用了 LZ4 压缩。
 
 ```sh
 # fio --randrepeat=1 --direct=1 --gtod_reduce=1 --name=test --filename=random_read_write.fio --bs=4k --iodepth=64 --size=4G --readwrite=randrw --rwmixread=75
@@ -1139,13 +1139,13 @@ Run status group 0 (all jobs):
   WRITE: bw=4222KiB/s (4323kB/s), 4222KiB/s-4222KiB/s (4323kB/s-4323kB/s), io=1026MiB (1076MB), run=248872-248872msec
 ```
 
-不知道你怎么看，我对性能是非常满意的 :🙂:
+不知道你觉得如何，反正我对性能很满意 :🙂:
 
 ## FreeNAS
 
-最初我确实想在这些服务器上使用 *FreeNAS*，甚至还安装了 *FreeNAS*。它运行得不错，但…… *FreeNAS* 的安全部分并不是最佳。
+起初我确实想在这些机器上用 *FreeNAS*，甚至已经装上了。它跑得不错，但…… *FreeNAS* 在安全方面做得并不好。
 
-这是 **pkg audit** 命令的输出，非常吓人。
+下面是 **pkg audit** 命令的输出，看着相当吓人。
 
 ```sh
 root@freenas[~]# pkg audit -F
@@ -1253,13 +1253,13 @@ nobody   mdnsd      2134  5  udp4   *:5353                *:*
 root     python3.6  236   22 tcp4   *:6000                *:*
 ```
 
-我甚至试图了解为什么 *FreeNAS* 在其最新版本中会包含如此过时且不安全的包——[FreeNAS 11.2-U3 Vulnerabilities](https://www.ixsystems.com/community/threads/freenas-11-2-u3-vulnerabilities.75353/)——这是我在他们论坛上发起的讨论贴。
+我甚至去问过，为什么 *FreeNAS* 最新版本里会有这么过时、这么不安全的包，还在他们论坛上发了帖：[FreeNAS 11.2-U3 Vulnerabilities](https://www.ixsystems.com/community/threads/freenas-11-2-u3-vulnerabilities.75353/)。
 
-不幸的是，这反映了他们的政策，可以总结为“只要能用，就不要动/更改版本”——至少我得出了这个印象。
+遗憾的是，这反映了他们的政策，用一句话概括就是“能用就别动版本”，至少给我的印象如此。
 
-因为这些安全漏洞，我无法推荐使用 *FreeNAS*，于是我转向了原生的 FreeBSD 系统。
+因为这些安全漏洞，我没法推荐 *FreeNAS*，于是改用原生的 FreeBSD 系统。
 
-另一个有趣的情况是，在我安装 FreeBSD 后，我想导入 *FreeNAS* 创建的 ZFS pool。这是我执行 **zpool import** 命令后的结果。
+还有一件有意思的事。装好 FreeBSD 后，我想导入 *FreeNAS* 创建的 ZFS 池，执行 **zpool import** 得到的结果如下。
 
 ```sh
 # zpool import
@@ -1432,17 +1432,17 @@ root     python3.6  236   22 tcp4   *:6000                *:*
           da87p2
 ```
 
-看起来 *FreeNAS* 对 ZFS 的处理方式略有不同，他们为每个 RAIDZ2 目标创建了单独的 pool，并配置了专用的备用盘。有趣……
+看起来 *FreeNAS* 的 ZFS 做法略有不同：每个 RAIDZ2 组都单独建一个池，并配专用的备用盘。有意思……
 
 ## 更新 1 – BSD Now 305
 
-[FreeBSD Enterprise 1 PB Storage](https://vermaden.wordpress.com/2019/06/19/freebsd-enterprise-1-pb-storage/) 文章出现在 [BSD Now 305 – Changing Face of Unix](https://www.bsdnow.tv/305) 节目中。
+[FreeBSD Enterprise 1 PB Storage](https://vermaden.wordpress.com/2019/06/19/freebsd-enterprise-1-pb-storage/) 一文登上了 [BSD Now 305 – Changing Face of Unix](https://www.bsdnow.tv/305) 这期节目。
 
 感谢提及！
 
 ## 更新 2 – 数据中心实景照片
 
-有些读者希望看到这台“怪兽”的实景照片。下面是数据中心拍摄的几张图片。
+有读者想看看这头“怪兽”的实景照，下面几张是在数据中心拍的。
 
 机箱正面及布线。
 
