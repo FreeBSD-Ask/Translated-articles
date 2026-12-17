@@ -2,7 +2,7 @@
 
 - 原地址：<https://unixsheikh.com/articles/openbsd-is-fantastic.html>
 - 译者：ykla & ChatGPT
-- 最后发布日期：2020-11-20
+- 最后更新日期：2023-10-26
 
 我从 2004 年左右开始使用 OpenBSD，工作和个人环境都用。它是一个免费、跨平台、基于 4.4BSD 的类 UNIX 操作系统。今天我想分享一些使用体会。
 
@@ -74,12 +74,10 @@ OpenBSD 维护了许多基本系统组件的可移植版本，包括：
 
 这些都在操作系统的基本系统里，属于 OpenBSD 标准安装的一部分。基本系统的所有组件都带有 OpenBSD 专属的补丁、改动和改进，以提升安全性。
 
-除了上述功能之外，截至撰写本文时，OpenBSD 还通过 OpenBSD [软件包管理器](https://www.openbsd.org/faq/faq15.html) 提供了超过 9700 个可安装的第三方应用。不过要注意：尽管官方建议使用预编译软件包，而不是手动从 Ports 构建，但 OpenBSD “release”和“stable”分支的软件包不会更新。也就是说，只有跟着“stable”分支的 Port，才能拿到软件包的安全更新。
-
-一旦在 Ports 里的应用中发现严重 Bug 或安全漏洞，就会在 Ports 的“stable”分支中修复。与基本系统不同，“stable”分支的 Port 只为最新版本提供安全补丁的后向移植。这意味着，如果你使用第三方应用，就得确认自己用的是正确的 Port 分支，并手动构建软件。可以用 CVS 让 Ports 保持最新，也可以订阅 ports-changes 邮件列表，接收 Ports 中应用的安全公告。
-
-另一个非常有效的办法是运行 OpenBSD 的“current”分支。“current”分支是活跃开发所在之处，但开发者非常谨慎，不会引入可能让系统出问题的新功能。“current”分支大致相当于“滚动发布”模式。
+除了上述功能之外，截至撰写本文时，OpenBSD 还通过 OpenBSD [软件包管理器](https://www.openbsd.org/faq/faq15.html) 提供了超过 10,000 个可安装的第三方应用。
 
 Ports 里的软件来自第三方，因此不会经历 OpenBSD 本身所受的那种安全审计。OpenBSD 项目也没有足够的资源，确保 Ports 达到与基本系统相同水平的健壮性和安全性。
+
+OpenBSD 有三种[分支类型](https://www.openbsd.org/faq/faq5.html#Flavors)，我使用 [stable](https://www.openbsd.org/stable.html) 和 [current](https://www.openbsd.org/faq/current.html) 两个分支。路由器与防火墙用 stable 分支，桌面和服务器（主要用于 Web 开发）用 current 分支。尽管 current 分支是活跃开发所在之处，开发者仍非常谨慎，不会引入可能给系统带来问题的新功能。我用 current 分支已有多年，从未遇到任何问题。不过，正如网站上所说，有时会有激进的改动进入 current 分支，因而可能出现各种麻烦。current 分支大致相当于[滚动发布](https://en.wikipedia.org/wiki/Rolling_release)模式。
 
 如果你想找一个既安全又好用的类 UNIX 操作系统，可以到 [OpenBSD 项目网站](https://www.openbsd.org/) 了解更多信息。

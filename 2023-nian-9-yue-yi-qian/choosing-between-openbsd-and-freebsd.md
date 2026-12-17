@@ -2,11 +2,9 @@
 
 - 原地址：<https://unixsheikh.com/articles/choosing-between-openbsd-and-freebsd.html>
 - 译者：ykla & ChatGPT
-- 最后发布日期：2020-02-07
+- 最后更新日期：2023-10-20
 
 经常有人问我：OpenBSD 和 FreeBSD 这两个操作系统该怎么选。这篇短文就试着回答这个问题。
-
-在这两个出色的系统之间做选择，既取决于系统功能，也取决于一些个人偏好。
 
 和任何工具一样，你首先要回答的问题是：你要解决的是哪类问题。这比个人偏好更重要：OpenBSD 和 FreeBSD 虽然都是通用操作系统，却并非每个问题都能解决得同样出色。
 
@@ -30,6 +28,6 @@ OpenBSD 和 FreeBSD 虽然同源，也都是出色的类 UNIX 操作系统，但
 
 最后，两个系统都能解决许多相同的问题，只是方式不同。想知道哪个最适合你，最好的办法就是两个都试一试。
 
-在其他文章中，我谈过 OpenBSD 多么出色、FreeBSD 是多么了不起的操作系统，也谈过[选择 FreeBSD 而非 GNU/Linux 的技术理由](https://unixsheikh.com/articles/technical-reasons-to-choose-freebsd-over-linux.html)，分享了许多我认为这两个系统都很棒的理由。
+在其他文章中，我谈过 [OpenBSD 多么出色](https://unixsheikh.com/articles/openbsd-is-fantastic.html)、[FreeBSD 是多么了不起的操作系统](https://unixsheikh.com/articles/freebsd-is-an-amazing-operating-system.html)，也谈过[选择 FreeBSD 而非 GNU/Linux 的技术理由](https://unixsheikh.com/articles/technical-reasons-to-choose-freebsd-over-linux.html)，分享了许多我认为这两个系统都很棒的理由。
 
 如果你有任何评论或指正，请随时通过邮件发给我。

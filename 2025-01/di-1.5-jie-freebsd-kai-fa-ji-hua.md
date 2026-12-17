@@ -92,7 +92,7 @@
 | 项目                                                    | 负责人                        | 已提交 / 审查 / 补丁 / 状态                                                               |
 | ------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------- |
 | 新的 ELF 内核转储格式                                     | jhb markj                     |                                                                                         |
-| pkg 组                                                    | allanjude                       |                                                                                         |
+| pkg 组                                                    | bapt                       |                                                                                         |
 | Poudriere 对无工具链 jail 的支持                   | allanjude                     |                                                                                         |
 | 外部工具链支持                                          | brooks                        |                                                                                         |
 | 改进 `make ci`，使其对提交者更有用                      | imp、bofh                     |                                                                                         |
@@ -167,7 +167,6 @@
 |移除引导加载程序中的 Forth 支持 🔪                                                                                               | imp/stevek       |                                                                                           |
 | 如果使用 EFI 启动安装程序但请求了 BIOS 安装，则发出警告                                                           |                  |                                                                                           |
 | NIS 服务器组件                                                                                                | ~~des?~~         | 仍在使用，请加入 ports（chuck）                                                          |
-| publicwkey(5)                                                                                                 | manu             | [D30683](https://reviews.freebsd.org/D30683) [D30682](https://reviews.freebsd.org/D30682) |
 | targ(4) CAM 目标驱动程序                                                                                      | imp              |                                                                                           |
 | fingerd                                                                                                       | ??               | Meena 想做这件事                                                                    |
 | 3dfx(4) & `*_isa`                                                                                             | jhb              |                                                                                           |

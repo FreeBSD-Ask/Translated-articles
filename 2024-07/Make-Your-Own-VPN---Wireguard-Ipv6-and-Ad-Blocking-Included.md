@@ -2,6 +2,8 @@
 
 原文链接：<https://it-notes.dragas.net/2023/04/03/make-your-own-vpn-wireguard-ipv6-and-ad-blocking-included/>
 
+*注：本文假定配置基于 OpenBSD。如果你更喜欢基于 FreeBSD 的版本，[可在此处获取](https://it-notes.dragas.net/2023/09/23/make-your-own-vpn-freebsd-wireguard-ipv6-and-ad-blocking-included/)。*
+
 VPN 是安全地连接自己的服务器和设备的必备工具。许多人出于各种原因使用商业 VPN。有人不信任 VPN 提供商（尤其在公共热点上网时），有人则希望以不同的 IP 地址（也许是其他国家的）在互联网上“露面”。
 
 不管出于什么原因，可选的方案都不少。我一直搭建用于管理的 VPN，让服务器和/或客户端通过安全通道互相通信。最近，我在所有设备（桌面机、服务器和移动设备）上都启用了 IPv6，还需要快速搭一个节点，把几个网络汇聚起来，让它们能通过 IPv6 访问外部网络。我用到的工具、也是下文要介绍的工具如下：
@@ -24,11 +26,9 @@ VPN 是安全地连接自己的服务器和设备的必备工具。许多人出�
 
 文件 `/etc/hostname.vio0` 应该看起来如下：
 
-> 译注：原文已于后续版本更新部分示例地址，本文正文沿用旧版译文。
-
 ```fallback
 inet autoconf
-inet6 2a01:4f8:cafe:cafe::1 72 
+inet6 2001:db8:cafe:cafe::1 72 
 !route add -net ::/0 fe80::1%vio0
 ```
 
@@ -73,11 +73,11 @@ openssl rand -base64 32
 现在创建一个名为 `/etc/hostname.wg0` 的新文件：
 
 ```fallback
-172.14.0.1/24 wgport 51820 wgkey YUkS6cNTyPbXmtVf/23ppVW3gX2hZIBzlHtXNFRp80w=
-inet6 2a01:4f8:cafe:cafe:100::1 72
+172.16.0.1/24 wgport 51820 wgkey YUkS6cNTyPbXmtVf/23ppVW3gX2hZIBzlHtXNFRp80w=
+inet6 2001:db8:cafe:cafe:100::1 72
 ```
 
-这样就创建了一个名为 wg0 的新 Wireguard 接口：IPv4 地址为“172.14.0.1”，Wireguard 监听 51820 端口，并使用刚才生成的私钥。它还会在供应商提供的某个子网上拥有一个 IPv6 地址。
+这样就创建了一个名为 wg0 的新 Wireguard 接口：IPv4 地址为“172.16.0.1”，Wireguard 监听 51820 端口，并使用刚才生成的私钥。它还会在供应商提供的某个子网上拥有一个 IPv6 地址。
 
 保存并激活该接口：
 
@@ -99,8 +99,8 @@ wg0: flags=80c3<UP,BROADCAST,RUNNING,NOARP,MULTICAST> mtu 1420
 	wgport 51820
 	wgpubkey xxxxxxxxxxxxxxx=
 	groups: wg
-	inet 172.14.0.1 netmask 0xffffff00 broadcast 172.14.0.255
-	inet6 2a01:4f8:cafe:cafe:100::1 prefixlen 72
+	inet 172.16.0.1 netmask 0xffffff00 broadcast 172.16.0.255
+	inet6 2001:db8:cafe:cafe:100::1 prefixlen 72
 ```
 
 记下 wgpubkey，配置客户端时要用到它。
@@ -114,10 +114,8 @@ wg0: flags=80c3<UP,BROADCAST,RUNNING,NOARP,MULTICAST> mtu 1420
 ```sh
 #!/bin/sh
 #
-
 # this is normally run once per day via /etc/daily.local.
 #
-
 echo updating Spamhaus DROP lists:
 (
   { ftp -o - https://www.spamhaus.org/drop/drop.txt && \
@@ -327,16 +325,16 @@ rcctl enable unbound
 rcctl start unbound
 ```
 
-如果一切正确，unbound 就能在 `172.14.0.1` 和 `2a01:4f8:cafe:cafe:100::1` 上响应各自局域网发来的请求。
+如果一切正确，unbound 就能在 `172.16.0.1` 和 `2001:db8:cafe:cafe:100::1` 上响应各自局域网发来的请求。
 
 现在可以配置 Wireguard 客户端了。每种实现（Android、iOS、MikroTik、Linux 等）的步骤各不相同，但基本上只要在服务器和客户端上分别写对配置即可。例如，在 OpenBSD 服务器上执行“ifconfig wg0”可以查看服务器公钥，它应填入客户端将要创建的 peer 配置；而客户端公钥则在服务器上这样使用：
 
 重新打开文件 `/etc/hostname.wg0`，添加：
 
 ```fallback
-172.14.0.1/24 wgport 51820 wgkey YUkS6cNTyPbXmtVf/23ppVW3gX2hZIBzlHtXNFRp80w=
-inet6 2a01:4f8:cafe:cafe:100::1 72
-wgpeer *client's public key* wgaip 172.14.0.2/32 wgaip 2a01:4f8:cafe:cafe:100::2/128
+172.16.0.1/24 wgport 51820 wgkey YUkS6cNTyPbXmtVf/23ppVW3gX2hZIBzlHtXNFRp80w=
+inet6 2001:db8:cafe:cafe:100::1 72
+wgpeer *client's public key* wgaip 172.16.0.2/32 wgaip 2001:db8:cafe:cafe:100::2/128
 ```
 
 重新加载配置：
@@ -345,9 +343,9 @@ wgpeer *client's public key* wgaip 172.14.0.2/32 wgaip 2a01:4f8:cafe:cafe:100::2
 sh /etc/netstart wg0
 ```
 
-在客户端上新建一个配置：在本地 IP 地址中填入“172.14.0.2/32, 2a01:4f8:cafe:cafe:100::2/128”（即 `/etc/hostname.wg0` 的 peer 配置中填过的地址）。把 DNS 服务器地址设为“172.14.0.1”和/或其对应的 IPv6 地址（本例中为 2a01:4f8:cafe:cafe:100::1，你的会不一样）。在 peer 一端填入服务器的信息：公钥、IP 地址和端口（示例中端口为 51820），以及允许的地址（设为“0.0.0.0/0, ::0/0”意味着“所有连接都经 Wireguard 发送”，即无论 IPv4 还是 IPv6，所有流量都走 VPN）。
+在客户端上新建一个配置：在本地 IP 地址中填入“172.16.0.2/32, 2001:db8:cafe:cafe:100::2/128”（即 `/etc/hostname.wg0` 的 peer 配置中填过的地址）。把 DNS 服务器地址设为“172.16.0.1”和/或其对应的 IPv6 地址（本例中为 2001:db8:cafe:cafe:100::1，你的会不一样）。在 peer 一端填入服务器的信息：公钥、IP 地址和端口（示例中端口为 51820），以及允许的地址（设为“0.0.0.0/0, ::0/0”意味着“所有连接都经 Wireguard 发送”，即无论 IPv4 还是 IPv6，所有流量都走 VPN）。
 
-也可以把 VPN 只当作广告拦截器，仅让 DNS 流量走它。要做到这一点，只需配置客户端，使唯一允许的地址是刚配置好的 Unbound 地址（本例中为 172.14.0.1 或 2a01:4f8:cafe:cafe:100::1）：DNS 解析会走 VPN，但上网仍走原来的网络提供商。
+也可以把 VPN 只当作广告拦截器，仅让 DNS 流量走它。要做到这一点，只需配置客户端，使唯一允许的地址是刚配置好的 Unbound 地址（本例中为 172.16.0.1 或 2001:db8:cafe:cafe:100::1）：DNS 解析会走 VPN，但上网仍走原来的网络提供商。
 
 如果你希望 Spamhaus 和广告拦截列表自动更新，创建 /etc/daily.local 文件并添加以下行：
 

@@ -18,7 +18,7 @@
 
 ## 作为 HiFi 发烧友音频系统一部分的 FreeBSD
 
-在我看来，FreeBSD 胜过 Linux 的地方，是它能精确追踪音频设备与系统内核的各项参数，并能直接修改。当然，这里只谈操作系统层面的音频处理（FreeBSD 由 OSS/[`sound(4)`](https://man.freebsd.org/cgi/man.cgi?sound%284%29) 驱动负责，Linux 由 ALSA 负责），以及如何配置系统，让音频数据只在听音设备的硬件层面以 **比特完美** 模式处理：在送往外部 DAC 或声卡的途中，不重采样、不路由、不混声道。因此，Jack 服务器、PulseAudio，以及 RedHat 旗下令人头疼的 PipeWire 这类额外音频层，我都索性不用、不配置。当然，软件信号解码器的问题依然存在，后文再详细讨论。
+在我看来，FreeBSD 胜过 Linux 的地方，是它能精确追踪音频设备与系统内核的各项参数，并能直接修改。当然，这里只谈操作系统层面的音频处理（FreeBSD 由 OSS/[`sound(4)`](https://man.freebsd.org/cgi/man.cgi?sound%284%29) 驱动负责，Linux 由 ALSA 负责），以及如何配置系统，让音频数据只在听音设备的硬件层面以 [比特完美](https://wiki.jriver.com/index.php/Bit-perfect_Audio) 模式处理：在送往外部 DAC 或声卡的途中，不重采样、不路由、不混声道。因此，Jack 服务器、PulseAudio，以及 RedHat 旗下令人头疼的 PipeWire 这类额外音频层，我都索性不用、不配置。当然，软件信号解码器的问题依然存在，后文再详细讨论。
 
 用 FreeBSD 还有一个好处：它对[实时操作系统](https://en.wikipedia.org/wiki/Real-time_operating_system)（RTOS）和实时程序的支持更好。当然，“更好”不等于完美，可在这方面，Linux 落后得多。直到 2024 年，实时 Linux（PREEMPT\_RT）才正式并入内核主线。
 
@@ -107,7 +107,7 @@ hw.snd.default_unit=5 ⑥
 
 ① 这是个非常重要的参数：**它提高用于同步进程唤醒的软件时钟精度，从而尽量减少处理器在进入和退出空闲状态时所做的开销相对较高的操作**。
 
-想深入了解进程唤醒延迟以及系统时钟频率对它的影响，推荐阅读 [Paul Herman 的文章](https://www.dragonflybsd.org/presentations/nanosleep/)；文中除测试结果外，还附有[基准测试源码](https://www.dragonflybsd.org/presentations/nanosleep/wakeup_latency.c)。
+想深入了解进程唤醒延迟以及系统时钟频率对它的影响，推荐阅读 [Paul Herman 的文章](https://github.com/m4c/nanosleep)；文中除测试结果外，还附有基准测试源码。
 
 为直观说明参数 `kern.timecounter.alloweddeviation` 对延迟的影响，下面是我在自己系统上的测试结果：
 
@@ -478,7 +478,7 @@ dev.pcm.5.eq_preamp: +0.0dB -> -5.0dB
 
 也可以折中：适度使用均衡器，在自然音质与个性化调音之间寻找平衡。合适的图形均衡器能在不明显失真的前提下提升听感。
 
-FFmpeg 项目的 [libavfilter](https://ffmpeg.org/ffmpeg-filters.html) 库就提供了这样出色的高级滤镜。我们可以在 MPD 播放器中轻松用上它们，FFmpeg 同时充当信号解码器。FreeBSD ports 仓库中的 MPD 已内置 libavfilter，Debian 12 则需从 `backports` 仓库更新 MPD 才能支持。
+[FFmpeg 项目](https://ffmpeg.org/)的 [libavfilter](https://ffmpeg.org/ffmpeg-filters.html) 库就提供了这样出色的高级滤镜。我们可以在 MPD 播放器中轻松用上它们，FFmpeg 同时充当信号解码器。FreeBSD ports 仓库中的 MPD 已内置 libavfilter，Debian 12 则需从 `backports` 仓库更新 MPD 才能支持。
 
 当然，用均衡器就谈不上完全的比特完美模式；不过在本配置中，比特完美信号会在数据链中送入 FFmpeg 解码器，再经 libavfilter 送到 DAC 设备或声卡。**这类图形均衡器的音质，远胜 FreeBSD `sound(4)` 驱动实现的系统均衡器，以及 Linux 的 `alsaequal` 插件。**
 
@@ -563,7 +563,9 @@ peq 16kHz q2 3dB
 
 定义中给出的 `w` 参数，与 `q` 参数（[Q 因子](https://en.wikipedia.org/wiki/Q_factor)）的对应关系如下：
 
-<img width="172" height="88" alt="~4WTCG370H5}1%QEL 750 U" src="https://github.com/user-attachments/assets/0d57c3cd-c885-4a08-a758-4c0365a6612d" />
+``` math
+\left. q = \frac{f}{w}\Longrightarrow w = \frac{f}{q} \right.
+```
 
 
 不妨按自己的喜好设计一款图形均衡器。

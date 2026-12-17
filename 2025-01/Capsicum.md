@@ -27,7 +27,7 @@ main(void)
 {
     /* 进入 Capsicum 的能力模式。 */
     cap_enter();
-    printf("能力模式下的 Hello world\n");
+    printf("Hello world from capability mode\n");
     return (0);
 }
 ```
@@ -52,7 +52,7 @@ cap_enter();
 
 /* 打开 "/home/jfree/foo"。 */
 if (openat(dirfd, "foo", O_RDONLY) < 0)
-    printf("这不会发生\n");
+    printf("This will not happen\n");
 ```
 
 在这个例子中，`dirfd` 是在进入能力模式之前获取的。程序进入能力模式后，`dirfd` 就能作为相对参考点访问 `home/jfree/foo`。相对引用所划定的子目录域之外，则无法访问。
@@ -65,7 +65,7 @@ cap_enter();
 
 /* 打开 "/home/beastie"。 */
 if (openat(dirfd, "../beastie", O_RDONLY) < 0)
-    printf("这将会发生\n");
+    printf("This will happen\n");
 ```
 
 该 `openat(2)` 调用会失败，因为 `../beastie` 路径指向的目录不在 `dirfd` 提供的目录层级之内。
@@ -503,10 +503,10 @@ cap_rights_init(&rights, CAP_READ);
 cap_rights_limit(fd, &rights);
 
 if (read(fd, buf, sizeof(buf)) < 0)
-    printf("这不会发生，因为我们有 CAP_READ\n");
+    printf("This will not happen because we have CAP_READ\n");
 
 if (write(fd, buf, sizeof(buf)) < 0)
-    printf("这将会发生，因为我们缺少 CAP_WRITE\n");
+    printf("This will happen because we are missing CAP_WRITE\n");
 ```
 
 能力的设计原则是最小化权限。描述符的权限一旦受限，就不应再执行超出权限的操作。描述符的权限随时可以限制，却永远不能扩展。
@@ -525,7 +525,7 @@ cap_rights_limit(fd, &rights);
 
 cap_rights_set(&rights, CAP_WRITE);
 if (cap_rights_limit(fd, &rights) < 0)
-    printf("应用权限失败；权限永远不能被提升\n");
+    printf("Failed to apply rights; rights can never be extended\n");
 ```
 
 如果对程序做沙箱化限制得太死，开发者可以改为限制能力描述符。能力能精细控制允许哪些操作，但使用这种保护的程序容易受人为疏忽影响。开发者一旦忘记限制某项能力，恶意代码就有了滥用的可乘之机。

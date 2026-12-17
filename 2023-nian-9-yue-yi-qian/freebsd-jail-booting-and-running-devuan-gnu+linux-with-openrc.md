@@ -244,7 +244,3 @@ echo '/native/route add default 10.0.0.1' >> /etc/rc.local
 就这些了，朋友们……
 
 PS：感谢我的导师 [norayr](http://norayr.am/) 演示了如何手动启动/停止 OpenRC，也感谢 [#devuan](https://www.devuan.org/os/community) 社区的热心人们提供的帮助。
-
----
-
-作者简介：Antranig Vartanian 在 Illuria 安全公司从事工作。涉及 Unix、BSD、信息安全、Elixir/Erlang、DNS、XMPP 领域。通常没有太大问题。

@@ -20,10 +20,10 @@
 
 这类 4U 服务器有 90-100 个 3.5 英寸硬盘位，使用 14 TB 硬盘时可容纳 1260-1400 TB 数据。例如：
 
-- [TYAN Thunder SX FA100](https://www.tyan.com/Barebones_FA100B7118_B7118F100V100HR)（100 个硬盘位）
 - [Supermicro SuperStorage 6048R-E1CR90L](https://www.supermicro.com/products/system/4U/6048/SSG-6048R-E1CR90L.cfm)（90 个硬盘位）
+- [TYAN Thunder SX FA100](https://www.tyan.com/Barebones_FA100B7118_B7118F100V100HR)（100 个硬盘位）
 
-我选的是第一台，简称 TYAN FA100。
+我选的是第一台，简称 TYAN FA100（译注：原文如此；上文列表第一项实为 Supermicro）。
 
 ![logo-tyan.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/logo-tyan.png?w=960)
 
