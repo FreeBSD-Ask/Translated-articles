@@ -35,6 +35,8 @@ Linux 是内核，各发行版围绕它构建，用户空间组件的实现各�
 
 你的第一件事是用 `adduser` 给自己加一个日常用户；而在给自己 sudo 权限之前，你还得先安装 `sudo`。这也是你第一次接触 `pkg` 包管理器。我长期使用 Linux 发行版里类似的包管理器，觉得 pkg 相当容易上手。我想要桌面环境，于是又用 pkg 装了 X，接着装[桌面环境](https://docs.freebsd.org/en/books/handbook/desktop/)（我选了 [Lumina](https://lumina-desktop.org/)，其实还有很多别的选择），以及 Firefox、GIMP、OpenSCAD、KiCAD 这些常用软件。这些都不算难，不过配置桌面环境时，我确实上网找了几篇指南。
 
+## 确保硬件足够新（但不要太新）
+
 一块 Nvidia GeForce GT520 显卡，古老得早已不再受支持。
 
 ![image](https://github.com/FreeBSD-Ask/Translated-articles/assets/10327999/f8b87661-766f-42e5-ab62-b2994f9957de)

@@ -4,13 +4,13 @@
 - 译者：ykla & ChatGPT
 - 最后发布日期：2021-02-10
 
-自 2010 年 systemd 发布以来，这个项目一直在增加功能、扩大规模。代码已超过 130 万行：Lennart Poettering 刚把自己维护的 systemd-homed git 树合并进 systemd，又添了 2 万行；未关闭的 issue 约有 1400 个，新问题和漏洞还在不断出现。因此，systemd 应视为实验性软件，不适合在任何地方运行。
+自 2010 年 systemd 发布以来，这个项目一直在持续、稳定地增加新功能和能力。代码已超过 130 万行：Lennart Poettering 刚把他个人的 systemd-homed git 树合并进 systemd，又添了 2 万行；未关闭的 issue 持续维持在 1400 个左右，新问题和缺陷还在不断出现。因此，systemd 应视为实验性软件，不适合在任何地方运行。
 
-即便是 OpenBSD 开发者这样细致、注重安全、代码审查极严的团队，[错误和安全问题也仍然时有发生](https://www.openbsd.org/errata.html)。
+即便是 OpenBSD 开发者这样细致、注重安全、代码审计极严的团队，[缺陷和安全问题也仍然时有发生](https://www.openbsd.org/errata.html)。
 
-就 systemd 的开发方式而言，据我所知，代码甚至连一次代码审查都没有经过；开发者还不断添加新功能，而不是专注解决 [漏洞](https://github.com/systemd/systemd/issues?q=is%3Aissue+is%3Aopen+sort%3Acreated-asc+label%3A%22bug+%F0%9F%90%9B%22)、安全和稳定性问题。这样的项目不该出现在任何 GNU/Linux 发行版里，除非是“测试阶段”。
+就 systemd 的开发方式而言，据我所知，代码甚至连一次代码审计都没有经过；开发者还不断添加新功能，而不是专注解决 [缺陷](https://github.com/systemd/systemd/issues?q=is%3Aissue+is%3Aopen+sort%3Acreated-asc+label%3A%22bug+%F0%9F%90%9B%22)、安全和稳定性问题。这样的项目不该出现在任何 GNU/Linux 发行版里，除非是“测试阶段”。
 
-就连在“testing”和“unstable”分支上做了大量测试的 Debian GNU/Linux，也不适合用于生产系统，因为 systemd 仍有许多可以追溯到 2015 年的漏洞。
+就连在“testing”和“unstable”分支上做了大量测试的 Debian GNU/Linux，也不适合用于生产系统，因为 systemd 仍有许多可以追溯到 2015 年的未解决缺陷。
 
 给现有代码库添加一个契合度很高的简单功能是一回事，合并一个成千上万行的项目完全是另一回事。这等于新增了一个完整的应用。
 

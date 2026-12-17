@@ -5,7 +5,7 @@
 
 >在这篇文章中，我们将深入探讨 systemd 开发背后的真实动机，并展望 GNU/Linux 作为操作系统的一些未来前景。
 
-**2022-10-31 更新：** 情况并未改善，这并不令人意外。随着微软在 systemd 开发中扮演主导角色，以及其[受信启动的美丽新世界](https://0pointer.net/blog/brave-new-trusted-boot-world.html)的推进，再加上对大量开源基础设施的掌控，这正在慢慢演变为一种“暗中接管”Linux 世界的局面，而这是无人希望看到的。现在的确是回归[社区驱动开发](https://en.wikipedia.org/wiki/Community-driven_development)的时候了。
+**2022-10-31 更新：** 情况并未改善，这并不令人意外。微软如今在 systemd 开发中扮演主导角色，又推进其[可信启动的美丽新世界](https://0pointer.net/blog/brave-new-trusted-boot-world.html)，还掌控了大量开源基础设施。这一切正在慢慢演变成一场“暗中接管”Linux 世界的局面，而这是无人希望看到的。现在的确是回归[社区驱动开发](https://en.wikipedia.org/wiki/Community-driven_development)的时候了。
 
 ## 引言
 
@@ -19,13 +19,13 @@ Linux 内核、GNU 工具以及各大独立的 Linux 发行版，最初都是社
 
 红帽最初发布 systemd，是把它当作一个替代 init 系统。随后它突然变成“**提供 Linux 操作系统基础构建模块的软件套件**”。红帽接着发起一场运动，影响其他所有主要 Linux 发行版，施压它们采用 systemd。
 
-他们的做法是：systemd 开发者找上若干第三方项目，试图说服它们依赖 systemd，例如 Lennart Poettering 在 [GNOME 邮件列表](https://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00427.html)的尝试，以及红帽开发者 "keszybz" 在 [tmux 项目](https://github.com/tmux/tmux/issues/428)的尝试。这些尝试大多以技术问题的形式提出，但 GNOME 邮件列表（及其他地方）的长篇邮件往来表明，事实并非如此。
+他们的做法是：systemd 开发者找上若干第三方项目，试图说服它们依赖 systemd。例如 Lennart Poettering 在 [GNOME 邮件列表](https://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00427.html)的尝试，以及红帽开发者 "keszybz" 在 [tmux 项目](https://github.com/tmux/tmux/issues/428)的尝试。这些尝试大多以技术问题的形式提出，但 GNOME 邮件列表（及其他地方）的长篇邮件往来表明，事实并非如此。
 
-这个讨论串讨论的是 GNOME 是否应当[只做基于 Linux 的操作系统](https://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00439.html)，随后有人提出了几条[重要的](http://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00437.html)[反对意见](http://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00432.html)。
+这个讨论串的主题是 GNOME 是否应当[只做基于 Linux 的操作系统](https://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00439.html)，随后有人提出了几条[重要的](http://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00437.html)[反对意见](http://mail.gnome.org/archives/desktop-devel-list/2011-May/msg00432.html)。
 
 红帽还采取了其他策略：从 GNOME 和 Debian 等其他 Linux 发行版挖来开发者，再让这些人去推广 systemd。
 
-所有这些在开源 Linux 社区掀起轩然大波，Debian 开发者 Joey Hess、Debian 技术委员会成员 Russ Allbery 与 Ian Jackson，以及 systemd 软件包维护者 Tollef Fog Heen 纷纷辞职。四人都公开说明了理由：围绕 systemd 在 Debian 与开源社区中的整合，争论不断，他们承受了巨大的压力，日常维护几乎无法进行。
+所有这些在开源 Linux 社区掀起轩然大波。Debian 开发者 Joey Hess、Debian 技术委员会成员 Russ Allbery 与 Ian Jackson，以及 systemd 软件包维护者 Tollef Fog Heen 纷纷辞职。四人都曾在 Debian 公共邮件列表和个人博客中说明理由：围绕 systemd 在 Debian 与开源社区中的整合，争论不断，他们承受了巨大的压力，日常维护几乎无法进行。
 
 2014 年 12 月，一群自称“资深 Unix 管理员”的人宣布从 Debian 分支出 Devuan，打算提供一个不含 systemd 的 Debian 衍生系统。Devuan 1.0.0 于 2017 年 5 月 26 日发布。
 
@@ -33,7 +33,7 @@ Linux 内核、GNU 工具以及各大独立的 Linux 发行版，最初都是社
 
 Lennart Poettering 的最新发明 [systemd-homed](https://systemd.io/HOME_DIRECTORY/)，被宣传为处理用户主目录的新方式，实际上只是向消除 `/etc` 更进一步，而这是红帽梦寐以求的事情。
 
-观看 [FOSSDEM 2020 视频](https://www.youtube.com/watch?v=ZYOHvzv2T64)：Poettering 介绍 systemd-homed 时，站在 Linux 是多用户系统的立场批评全盘加密的处理方式；可同时，他又把 systemd-homed 面对的至少五个挑战斥为“无关紧要”，理由是笔记本电脑实际上只有一个人用。
+观看 [FOSSDEM 2020 视频](https://www.youtube.com/watch?v=ZYOHvzv2T64)：Poettering 介绍 systemd-homed 时，站在 Linux 是多用户系统的立场批评全盘加密的处理方式。可同时，他又把 systemd-homed 面对的至少五种不同挑战斥为“无关紧要”，理由是笔记本电脑实际上只有一个人用。
 
 事实上，即使在内核开发中，Linux 世界的主要开发也几乎完全被大公司把持。它已不再主要是社区驱动的开发。Linux 已成为许多公司眼中的大生意，它们确实想尽可能控制开发进程。
 
@@ -96,9 +96,9 @@ systemd-resolved 把 Cloudflare、Quad9 和谷歌的 DNS 服务器硬编码为�
 
 ## 事实 6：红帽需要其他主要 Linux 发行版的配合
 
-红帽清楚，如果他们的长期计划要成功开发出“互联网的下一代操作系统”，就必须设法影响其他主要 Linux 发行版。原因在于，如果 Debian、Ubuntu、Arch Linux 等主要发行版拒绝 systemd，红帽的计划就无法推进，因为太多第三方项目根本不会理会红帽希望事情怎么运作。
+红帽清楚，如果他们的长期计划要成功开发出“互联网的下一代操作系统”，就必须设法影响其他主要 Linux 发行版。原因在于：如果 Debian、Ubuntu、Arch Linux 等主要发行版拒绝 systemd，红帽的计划就无法推进。太多第三方项目根本不会理会红帽希望事情怎么运作。
 
-这一点很值得注意，因为许多开源项目在开发时都会考虑 [POSIX](https://en.wikipedia.org/wiki/POSIX) 兼容性。它们尽量确保项目能在多个类 UNIX 系统上编译和运行。这不符合红帽的利益。只要你必须考虑 [Solaris](https://en.wikipedia.org/wiki/Oracle_Solaris)、[FreeBSD](https://www.freebsd.org/)、[OpenBSD](https://www.openbsd.org/)、[NetBSD](https://www.netbsd.org/) 等其他操作系统，Linux 的功能就会被“拖后腿”，没法和 Microsoft Windows 相比。比如自动挂载与卸载、简单的权限提升等功能。
+这一点非常重要，因为许多开源项目在开发时都会考虑 [POSIX](https://en.wikipedia.org/wiki/POSIX) 兼容性。它们尽量确保项目能在多个类 UNIX 系统上编译和运行。这不符合红帽的利益。只要你必须考虑 [Solaris](https://en.wikipedia.org/wiki/Oracle_Solaris)、[FreeBSD](https://www.freebsd.org/)、[OpenBSD](https://www.openbsd.org/)、[NetBSD](https://www.netbsd.org/) 等其他操作系统，Linux 的功能就会被“拖后腿”，没法和 Microsoft Windows 相比。比如自动挂载与卸载、简单的权限提升等功能。
 
 对红帽来说还有另一个问题：如果其他主要 Linux 发行版拒绝 systemd，他们就很难把与 systemd 相关的改动和代码送进内核。但当其他主要发行版也采用 systemd 后，这就容易多了。
 
@@ -112,7 +112,7 @@ systemd-resolved 把 Cloudflare、Quad9 和谷歌的 DNS 服务器硬编码为�
 
 另一个重大问题是前面提到的 systemd-resolved 的硬编码 DNS 服务器。
 
-Lennart Poettering [解释](https://github.com/systemd/systemd/issues/494) 说，硬编码这些值是出于防备：万一配置文件灾难性损坏，或者网络上没有 DHCP（备用 DNS 可以改，但需要重新编译）。然而，这是“嵌入式开发者”的立场。如果应用里出现 Bug，导致你明明已禁用这些 DNS 服务器却仍在使用，或者出现 [竞争条件类 Bug](https://github.com/systemd/systemd/issues/4175)，你就可能面临严重的隐私问题。此外，把 Cloudflare、Quad9 和谷歌的 DNS 服务器硬编码进 systemd 代码，本身就非常有问题：这些公司不仅以侵犯用户隐私闻名，而且 NSA 曾渗透谷歌的数据中心（由 [斯诺登文件](https://www.washingtonpost.com/world/national-security/nsa-infiltrates-links-to-yahoo-google-data-centers-worldwide-snowden-documents-say/2013/10/30/e51d661e-4166-11e3-8b74-d89d714ca4dd_story.html)披露）。这类设置绝不该是“退出式”（opt-out，必须记得手动关掉），而应是“选择加入式”（opt-in），更绝不能作为默认选项。
+Lennart Poettering [解释](https://github.com/systemd/systemd/issues/494) 说，硬编码这些值是出于防备：万一配置文件灾难性损坏，或者网络上没有 DHCP（备用 DNS 可以改，但需要重新编译）。然而，这是“嵌入式开发者”的立场。如果应用里出现 Bug，导致你明明已禁用这些 DNS 服务器却仍在使用，或者出现 [竞争条件类 Bug](https://github.com/systemd/systemd/issues/4175)，你就可能面临严重的隐私问题。此外，把 Cloudflare、Quad9 和谷歌的 DNS 服务器硬编码进 systemd 代码，本身就非常有问题。这些公司不仅以侵犯用户隐私闻名，NSA 还曾渗透谷歌的数据中心（由 [斯诺登文件](https://www.washingtonpost.com/world/national-security/nsa-infiltrates-links-to-yahoo-google-data-centers-worldwide-snowden-documents-say/2013/10/30/e51d661e-4166-11e3-8b74-d89d714ca4dd_story.html)披露）。这类设置绝不该是“退出式”（opt-out，必须记得手动关掉），而应是“选择加入式”（opt-in），更绝不能作为默认选项。
 
 这些问题通常的处理方式，加上 Lennart Poettering 极其傲慢的态度，表明他完全无视用户隐私，也无视开源 Linux 社区的利益。
 
