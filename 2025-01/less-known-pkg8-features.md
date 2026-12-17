@@ -19,7 +19,7 @@
 
 如今我们有了功能完备的 **pkg(8)**，用 **pkg upgrade** 就能更新已安装的软件包。有了 **pkg audit**，第三方工具 **portaudit** 也不再需要。甚至还有 **pkg autoremove**，可以自动删除不再需要的依赖。
 
-《FreeBSD 手册》已经写得很好，其中 [4.4. 使用 pkg 管理二进制软件包](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/pkgng-intro.html) 一章讲过的内容，我尽量不再重复。
+[《FreeBSD 手册》](https://freebsd.org/handbook) 已经写得很好，其中 [4.4. 使用 pkg 管理二进制软件包](https://www.freebsd.org/doc/en_US.ISO8859-1/books/handbook/pkgng-intro.html) 一章讲过的内容，我尽量不再重复。
 
 ## 较旧的 FreeBSD 版本
 
