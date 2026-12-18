@@ -4,21 +4,21 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2020/09/03
 
-我一直很想找到适合 FreeBSD 系统的“正统”集群软件。最近我有机会在 Linux 系统上运行几个基于 Pacemaker/Corosync 的集群。我开始思考如何在 FreeBSD 上实现类似的高可用性解决方案，当我发现 Pacemaker 和 Corosync 工具在 FreeBSD Ports 和包中分别可以通过 **net/pacemaker2** 和 **net/corosync2** 获得时，我真的非常震惊。
+我一直很想找到适合 FreeBSD 系统的“正统”集群软件。最近我有机会在 Linux 上跑几个基于 Pacemaker/Corosync 的集群，于是开始琢磨如何在 FreeBSD 上实现类似的高可用方案。后来发现 Pacemaker 和 Corosync 在 FreeBSD Ports 和软件包里分别以 **net/pacemaker2** 和 **net/corosync2** 的形式提供，我真是大吃一惊。
 
-在本文中，我将检查 Pacemaker 和 Corosync 集群在 FreeBSD 上的运行情况。
+本文将考察 Pacemaker 和 Corosync 集群在 FreeBSD 上的运行情况。
 
 ![pacemaker](https://vermaden.wordpress.com/wp-content/uploads/2020/09/pacemaker.png?w=960)
 
-集群，有很多定义。我最喜欢的定义是：集群是即使失去其中一个节点仍保持冗余的系统（仍然是集群）。这意味着根据这个定义，集群的最少节点数是 3 个。两节点集群存在较大问题，因为它们最容易出现脑裂问题。这就是为什么在两节点集群中，通常会添加额外的设备或系统，以确保不会发生脑裂。例如，可以添加第三个节点，不提供任何资源或服务，仅作为“见证者”角色。另一种方式是添加共享磁盘资源，其作用相同，通常是使用 SCSI-3 持久保留机制的原始卷。
+集群的定义有很多。我最喜欢的是：集群即使失去其中一个节点，仍保持冗余（仍然算一个集群）。按这个定义，集群至少要有 3 个节点。两节点集群问题较大，最容易发生脑裂。所以两节点集群通常会额外添加设备或系统，确保不会脑裂。例如加第三个节点，不提供任何资源或服务，只充当“见证者”。另一种做法是添加共享磁盘资源，作用相同，通常是采用 SCSI-3 持久保留机制的原始卷。
 
 ## 搭建实验室
 
-一如既往，整个实验将基于 VirtualBox，并由 3 台主机组成。为了不创建 3 个相同的 FreeBSD 安装，我直接使用了由 FreeBSD 项目提供的 12.1-RELEASE 虚拟机镜像：
+照例，整个实验在 VirtualBox 上进行，由 3 台主机构成。为了不必安装 3 遍相同的 FreeBSD，我直接用 FreeBSD 项目提供的 12.1-RELEASE 虚拟机镜像：
 
 - [https://download.freebsd.org/ftp/releases/VM-IMAGES/12.1-RELEASE/](https://download.freebsd.org/ftp/releases/VM-IMAGES/12.1-RELEASE/)
 
-有多种格式可选 – **qcow2**/**raw**/**vhd**/**vmdk** – 因为我将使用 VirtualBox，所以选择了格式 [VMDK](https://download.freebsd.org/ftp/releases/VM-IMAGES/12.1-RELEASE/amd64/Latest/FreeBSD-12.1-RELEASE-amd64.vmdk.xz) 。
+可选格式很多：**qcow2**/**raw**/**vhd**/**vmdk**。因为要用 VirtualBox，我选择了 [VMDK](https://download.freebsd.org/ftp/releases/VM-IMAGES/12.1-RELEASE/amd64/Latest/FreeBSD-12.1-RELEASE-amd64.vmdk.xz)。
 
 下面是 GlusterFS 集群的主机列表：
 
@@ -26,7 +26,7 @@
 - 10.0.10.112 node2
 - 10.0.10.113 node3
 
-每个 VirtualBox 的 FreeBSD 虚拟机均为默认配置（如 VirtualBox 向导所建议），内存为 512 MB，网络模式为 *NAT Network（NAT 网络）*，如下图所示。
+每台 FreeBSD 虚拟机都采用 VirtualBox 向导建议的默认配置：内存 512 MB，网络模式为 *NAT Network（NAT 网络）*，如下图所示。
 
 ![machine](https://vermaden.wordpress.com/wp-content/uploads/2020/09/machine-1.jpg?w=960)
 
@@ -36,7 +36,7 @@
 
 ![nat-network-02](https://vermaden.wordpress.com/wp-content/uploads/2020/09/nat-network-02.jpg?w=960)
 
-在尝试连接 FreeBSD 主机之前，需要在每台虚拟机内进行最简网络配置。每台 FreeBSD 主机将具有如下示例的最简 **/etc/rc.conf** 文件（以 **node1** 为例）。
+连接 FreeBSD 主机之前，先要在每台虚拟机里做最基本的网络配置。每台主机的 **/etc/rc.conf** 只需如下内容（以 **node1** 为例）。
 
 ```ini
 root@node1:~ # cat /etc/rc.conf
@@ -46,7 +46,7 @@ defaultrouter=10.0.10.1
 sshd_enable=YES
 ```
 
-为了搭建实验环境，我们需要允许 **root** 登录这些 FreeBSD 主机，在 **/etc/ssh/sshd_config** 文件中设置 **PermitRootLogin yes**。更改以后，还需要重启 **sshd(8)** 服务。
+实验环境还需要允许 **root** 登录这些主机，因此要在 **/etc/ssh/sshd_config** 中设置 **PermitRootLogin yes**。改完后重启 **sshd(8)** 服务。
 
 ```sh
 root@node1:~ # grep PermitRootLogin /etc/ssh/sshd_config
@@ -55,14 +55,14 @@ PermitRootLogin yes
 root@node1:~ # service sshd restart
 ```
 
-通过使用带有 *端口转发* 的 NAT Network（NAT 网络），FreeBSD 主机可以通过本地主机端口访问。例如，可以通过端口 **2211** 访问 **node1**，可以通过端口 **2212** 访问 **node2**，依此类推。如下 **sockstat** 工具输出所示。
+NAT Network 配置了 *端口转发*，因此可以通过宿主机端口访问各台 FreeBSD 主机：**node1** 对应 **2211**，**node2** 对应 **2212**，依此类推。**sockstat** 的输出如下。
 
 
 ![nat-network-03-sockstat](https://vermaden.wordpress.com/wp-content/uploads/2020/09/nat-network-03-sockstat.jpg?w=960)
 
 ![nat-network-04-ssh](https://vermaden.wordpress.com/wp-content/uploads/2020/09/nat-network-04-ssh.jpg?w=960)
 
-要从 VirtualBox 主机系统连接到这样的虚拟机，需要使用如下命令：
+要在 VirtualBox 宿主机上连接这些虚拟机，可使用如下命令：
 
 ```sh
 vboxhost % ssh -l root localhost -p 2211
@@ -70,16 +70,16 @@ vboxhost % ssh -l root localhost -p 2211
 
 ## 软件包
 
-现在我们已经可以通过 **ssh(1)** 连接，需要安装所需的软件包。为了让我们的虚拟机能够解析 DNS 查询，还需要做最后一件事。同时，我们将切换 **pkg(8)** 软件包到 “quarterly” 分支。
+现在已能通过 **ssh(1)** 连接，接下来要安装所需的软件包。还有最后一件事要做：让虚拟机能够解析 DNS 查询。同时，我们把 **pkg(8)** 软件包切换到 “quarterly” 分支。
 
 ```sh
 root@node1:~ # echo 'nameserver 1.1.1.1' > /etc/resolv.conf
 root@node1:~ # sed -i '' s/quarterly/latest/g /etc/pkg/FreeBSD.conf
 ```
 
-请记得在 **node2** 和 **node3** 系统上重复执行上述两条命令。
+别忘了在 **node2** 和 **node3** 上重复执行这两条命令。
 
-现在我们将安装软件包 Pacemaker 和 Corosync。
+现在安装 Pacemaker 和 Corosync 软件包。
 
 ```sh
 root@node1:~ # pkg install pacemaker2 corosync2 crmsh
@@ -89,7 +89,7 @@ root@node2:~ # pkg install pacemaker2 corosync2 crmsh
 root@node3:~ # pkg install pacemaker2 corosync2 crmsh
 ```
 
-下面是 **pacemaker2** 和 **corosync2** 的一些需要我们处理的信息。
+下面是 **pacemaker2** 和 **corosync2** 给出的提示信息，其中有些需要我们处理。
 
 ```sh
 Message from pacemaker2-2.0.4:
@@ -121,7 +121,7 @@ to /etc/sysctl.conf :
 kern.ipc.maxsockbuf=18874368
 ```
 
-我们需要修改 **kern.ipc.maxsockbuf** 参数。那就开始修改吧。
+我们需要调整 **kern.ipc.maxsockbuf** 参数，这就动手。
 
 ```sh
 root@node1:~ # echo 'kern.ipc.maxsockbuf=18874368' >> /etc/sysctl.conf
@@ -134,7 +134,7 @@ root@node3:~ # echo 'kern.ipc.maxsockbuf=18874368' >> /etc/sysctl.conf
 root@node3:~ # service sysctl restart
 ```
 
-我们来查看这些软件包都包含了哪些可执行文件。
+看看这些软件包都带了哪些可执行文件。
 
 ```sh
 root@node1:~ # pkg info -l pacemaker2 | grep bin
@@ -179,9 +179,9 @@ root@node1:~ # pkg info -l crmsh | grep bin
 
 ## 初始化集群
 
-现在我们将初始化 FreeBSD 集群。
+现在初始化 FreeBSD 集群。
 
-首先需要确保各节点的名称可以通过 DNS 解析。
+首先要确保各节点的主机名能够通过 DNS 解析。
 
 ```sh
 root@node1:~ # tail -3 /etc/hosts
@@ -203,7 +203,7 @@ root@node3:~ # tail -3 /etc/hosts
 10.0.10.113 node3
 ```
 
-现在我们将生成 Corosync 密钥。
+现在生成 Corosync 密钥。
 
 ```sh
 root@node1:~ # corosync-keygen
@@ -219,7 +219,7 @@ root@node1:~ # ls -l /usr/local/etc/corosync/authkey
 -r--------  1 root  wheel  128 Sep  2 20:37 /usr/local/etc/corosync/authkey
 ```
 
-现在是 Corosync 配置文件的部分。当然，软件包维护者已经提供了一些示例。
+接下来是 Corosync 配置文件。软件包维护者当然已经提供了示例。
 
 ```sh
 root@node1:~ # pkg info -l corosync2 | grep example
@@ -227,7 +227,7 @@ root@node1:~ # pkg info -l corosync2 | grep example
         /usr/local/etc/corosync/corosync.conf.example.udpu
 ```
 
-我们将使用第二个示例作为配置的基础。
+我们以第二个示例为基础来配置。
 
 ```sh
 root@node1:~ # cp /usr/local/etc/corosync/corosync.conf.example.udpu /usr/local/etc/corosync/corosync.conf
@@ -290,9 +290,9 @@ quorum {
 }
 ```
 
-现在我们需要将 Corosync 密钥和配置文件分发到集群中的各个节点。
+现在要把 Corosync 密钥和配置文件分发到集群各节点。
 
-可以使用一些专门为此创建的简单工具，例如 net/csync2 集群同步工具，但传统的 net/rsync 也同样可用。
+可以用专门为此设计的简单工具，例如 net/csync2 集群同步工具，传统的 net/rsync 也一样可用。
 
 ```sh
 root@node1:~ # pkg install -y rsync
@@ -332,7 +332,7 @@ sent 1,100 bytes  received 69 bytes  259.78 bytes/sec
 total size is 4,398  speedup is 3.76
 ```
 
-现在我们来检查它们是否一致。
+现在检查两者是否一致。
 
 ```sh
 root@node1:~ # cksum /usr/local/etc/corosync/{authkey,corosync.conf}
@@ -350,7 +350,7 @@ root@node3:~ # cksum /usr/local/etc/corosync/{authkey,corosync.conf}
 
 一致。
 
-现在我们可以在 **/etc/rc.conf** 文件中添加 **corosync_enable=YES** 和 **pacemaker_enable=YES**。
+现在往 **/etc/rc.conf** 里加入 **corosync_enable=YES** 和 **pacemaker_enable=YES**。
 
 ```sh
 root@node1:~ # sysrc corosync_enable=YES
@@ -372,7 +372,7 @@ root@node3:~ # sysrc pacemaker_enable=YES
 pacemaker_enable:  -> YES
 ```
 
-那就启动这些服务吧。
+现在启动这些服务。
 
 ```sh
 root@node1:~ # service corosync start
@@ -387,9 +387,9 @@ root  1695   0.0  7.9 38340 38516  -  S    20:55    0:00.40 /usr/local/sbin/coro
 root  1699   0.0  0.1   524   336  0  R+   20:57    0:00.00 grep corosync
 ```
 
-在 **node2** 和 **node3** 系统上也执行同样操作。
+在 **node2** 和 **node3** 上同样操作。
 
-由于 Pacemaker 还未运行，因此操作会失败。
+Pacemaker 还没运行，所以这一步会失败。
 
 ```sh
 root@node1:~ # crm status
@@ -398,7 +398,7 @@ crm_mon: Error: cluster is not available on this node
 ERROR: status: crm_mon (rc=102):
 ```
 
-现在我们将启动它。
+现在启动它。
 
 ```sh
 root@node1:~ # service pacemaker start
@@ -411,7 +411,7 @@ root@node3:~ # service pacemaker start
 Starting pacemaker.
 ```
 
-需要给它一些启动时间，因为如果你立即执行 **crm status** 命令，会看到如下所示的 **0 nodes configured** 消息。
+要给它一点启动时间：如果马上执行 **crm status**，会看到 **0 nodes configured** 的消息，如下所示。
 
 ```sh
 root@node1:~ # crm status
@@ -428,7 +428,7 @@ Full List of Resources:
   * No resources
 ```
 
-……但过一会儿，所有节点都会被检测到，一切按预期正常工作。
+……但稍等片刻，所有节点就都能检测到，一切按预期正常运行。
 
 ```sh
 root@node1:~ # crm status
@@ -462,7 +462,7 @@ hacluster 1723   0.0  5.4 49304  26300  -  Ss   20:58     0:00.41 /usr/local/lib
 root      1889   0.0  0.6 11348   2728  0  S+   21:56     0:00.00 grep pacemaker
 ```
 
-我们可以查看 Corosync 如何识别其成员。
+也可以看看 Corosync 如何识别成员。
 
 ```sh
 root@node1:~ # corosync-cmapctl | grep members
@@ -509,7 +509,7 @@ Membership information
          3          1 10.0.10.113
 ```
 
-Corosync 日志文件中充满了以下信息。
+Corosync 日志文件里记满了下面这些信息。
 
 ```sh
 root@node1:~ # cat /var/log/cluster/corosync.log
@@ -566,7 +566,7 @@ property cib-bootstrap-options: \
         cluster-infrastructure=corosync
 ```
 
-由于我们不会配置 STONITH 机制，因此将其禁用。
+我们不会配置 STONITH，因此直接禁用它。
 
 ```sh
 root@node1:~ # crm configure property stonith-enabled=false
@@ -586,19 +586,19 @@ property cib-bootstrap-options: \
         stonith-enabled=false
 ```
 
-STONITH 配置超出了本文的范围，但正确配置的 STONITH 如下所示。
+STONITH 的配置超出了本文范围，不过正确配置的 STONITH 如下图所示。
 
 ![stonith](https://vermaden.wordpress.com/wp-content/uploads/2020/09/stonith.jpg?w=960)
 
 ## 第一个服务
 
-现在我们将配置第一个高可用服务——经典示例——一个浮动 IP 地址 :🙂:
+现在配置第一个高可用服务：经典示例，一个浮动 IP 地址 :🙂:
 
 ```sh
 root@node1:~ # crm configure primitive IP ocf:heartbeat:IPaddr2 params ip=10.0.10.200 cidr_netmask="24" op monitor interval="30s"
 ```
 
-让我们看看它的运行情况。
+看看它运行得怎么样。
 
 ```sh
 root@node1:~ # crm configure show
@@ -615,7 +615,7 @@ property cib-bootstrap-options: \
         stonith-enabled=false
 ```
 
-看起来不错——我们来检查一下集群状态。
+看起来不错，再查一下集群状态。
 
 ```sh
 root@node1:~ # crm status
@@ -639,15 +639,15 @@ Failed Resource Actions:
   * IP_monitor_0 on node1 'not installed' (5): call=5, status='complete', exitreason='Setup problem: couldn't find command: ip', last-rc-change='2020-09-02 22:02:53Z', queued=0ms, exec=110ms
 ```
 
-糟糕。Linux 思维模式。系统中预期存在 **ip(8)** 命令。但这是 FreeBSD，像所有 UNIX 系统一样，它提供的是 **ifconfig(8)** 命令。
+糟糕，Linux 思维在作怪：本以为系统里有 **ip(8)** 命令，可这里是 FreeBSD，它和所有 UNIX 系统一样，用的是 **ifconfig(8)**。
 
-我们必须另想办法。目前我们先删除这个无用的 **IP** 服务。
+只好另想办法。先删掉这个没用的 **IP** 资源。
 
 ```sh
 root@node1:~ # crm configure delete IP
 ```
 
-删除后的状态。
+删除后的状态如下。
 
 ```sh
 root@node1:~ # crm status
@@ -668,7 +668,7 @@ Full List of Resources:
 
 ## 自定义资源
 
-让我们查看默认 Pacemaker 安装提供了哪些资源。
+看看默认安装的 Pacemaker 提供了哪些资源。
 
 ```sh
 root@node1:~ # ls -l /usr/local/lib/ocf/resource.d/pacemaker
@@ -690,7 +690,7 @@ total 144
 -r-xr-xr-x  1 root  wheel   3702 Aug 29 01:22 remote
 ```
 
-资源不多……我们将尝试将 **Dummy** 服务修改为在 FreeBSD 上的 IP 切换器。
+资源不多……我们试着把 **Dummy** 资源改成 FreeBSD 上的 IP 切换器。
 
 ```sh
 root@node1:~ # cp /usr/local/lib/ocf/resource.d/pacemaker/Dummy /usr/local/lib/ocf/resource.d/pacemaker/ifconfig
@@ -699,9 +699,9 @@ root@node1:~ # vi /usr/local/lib/ocf/resource.d/pacemaker/ifconfig
                /* 输入量真大啊…… */
 ```
 
-由于 *WordPress* 博客系统的限制，我不得不将这个 **ifconfig** 资源以图片形式发布……但别担心，文本版本也可在这里下载——[ifconfig.odt](https://vermaden.wordpress.com/wp-content/uploads/2020/09/ifconfig.odt)。
+受 *WordPress* 博客系统所限，这个 **ifconfig** 资源我只能以图片形式发布……不过别担心，文本版也可以在这里下载：[ifconfig.odt](https://vermaden.wordpress.com/wp-content/uploads/2020/09/ifconfig.odt)。
 
-此外，第一个版本的效果并不理想……
+另外，第一版效果并不理想……
 
 ```sh
 root@node1:~ # setenv OCF_ROOT /usr/local/lib/ocf
@@ -727,7 +727,7 @@ usage: /usr/local/lib/ocf/resource.d/pacemaker/ifconfig {start|stop|monitor}
 Tests failed: /usr/local/lib/ocf/resource.d/pacemaker/ifconfig failed 9 tests
 ```
 
-但在为其添加 755 权限并进行了若干（上百次）修改后，它终于可以使用了。
+不过，在给它加上 755 权限、又改了若干次（上百次）之后，它终于能用了。
 
 ```sh
 root@node1:~ # vi /usr/local/lib/ocf/resource.d/pacemaker/ifconfig
@@ -744,14 +744,14 @@ Beginning tests for /usr/local/lib/ocf/resource.d/pacemaker/ifconfig...
 /usr/local/lib/ocf/resource.d/pacemaker/ifconfig passed all tests
 ```
 
-看起来可以使用。
+看起来能用了。
 
-这是 **ifconfig** 资源。目前它相当有限，而且 IP 地址是硬编码的。
+这就是 **ifconfig** 资源。目前它功能相当有限，IP 地址也是硬编码的。
 
 <img width="650" height="1636" alt="image" src="https://github.com/user-attachments/assets/8fd5bab9-9483-48d3-b0b1-efd31f2a6a66" />
 
 
-让我们尝试向 FreeBSD 集群添加新的 **IP** 资源。
+现在试着向 FreeBSD 集群添加新的 **IP** 资源。
 
 ## 测试
 
@@ -761,7 +761,7 @@ root@node1:~ # crm configure primitive IP ocf:pacemaker:ifconfig op monitor inte
 
 已添加。
 
-我们来看现在 **status** 命令显示的情况。
+看看现在 **status** 命令显示的情况。
 
 ```sh
 root@node1:~ # crm status
@@ -784,7 +784,7 @@ Failed Resource Actions:
   * IP_monitor_0 on node2 'not installed' (5): call=24, status='Not installed', exitreason='', last-rc-change='2020-09-02 22:42:53Z', queued=0ms, exec=2ms
 ```
 
-糟糕，我忘了将这个新的 **ifconfig** 资源复制到其他节点。现在来修复它。
+糟糕，我忘了把这个新的 **ifconfig** 资源复制到其他节点。现在补上。
 
 ```sh
 root@node1:~ # rsync -av /usr/local/lib/ocf/resource.d/pacemaker/ node2:/usr/local/lib/ocf/resource.d/pacemaker/
@@ -806,7 +806,7 @@ sent 3,798 bytes  received 38 bytes  1,534.40 bytes/sec
 total size is 128,003  speedup is 33.37
 ```
 
-现在我们先停止、删除，然后重新添加这个重要的资源。
+现在先停止、删除，再重新添加这个重要的资源。
 
 ```sh
 root@node1:~ # crm resource stop IP
@@ -835,7 +835,7 @@ Full List of Resources:
 
 看起来运行正常。
 
-让我们验证它是否确实在应该的节点上启动。
+验证一下它是否确实在预期的节点上启动。
 
 ```sh
 root@node1:~ # ifconfig em0
@@ -867,9 +867,9 @@ em0: flags=8843 metric 0 mtu 1500
         nd6 options=29
 ```
 
-看起来确实在工作。
+看起来确实在正常工作。
 
-现在我们尝试将它移动到集群中的另一台节点。
+现在试着把它移到集群中的另一个节点。
 
 ```sh
 root@node1:~ # crm resource move IP node3
@@ -891,7 +891,7 @@ Full List of Resources:
   * IP  (ocf::pacemaker:ifconfig):       Started node3
 ```
 
-已成功切换到 **node3** 系统。
+已成功切换到 **node3**。
 
 ```sh
 root@node3:~ # ifconfig em0
@@ -914,7 +914,7 @@ em0: flags=8843 metric 0 mtu 1500
         nd6 options=29
 ```
 
-现在我们将 **关闭** **node3** 系统，以检查这个 **IP** 是否真的具备高可用性。
+现在**关闭** **node3**，看看这个 **IP** 是否真的具备高可用性。
 
 ```sh
 root@node2:~ # crm status
@@ -951,14 +951,14 @@ Full List of Resources:
   * IP  (ocf::pacemaker:ifconfig):       Started node1
 ```
 
-看起来故障切换进行得很顺利。
+看起来故障切换很顺利。
 
-**crm** 命令还会对其输出的不同部分进行高亮显示。
+**crm** 命令还会对输出的不同部分高亮显示。
 
 ![failover](https://vermaden.wordpress.com/wp-content/uploads/2020/09/failover.jpg?w=960)
 
 很高兴知道 Pacemaker 和 Corosync 集群在 FreeBSD 上运行良好。
 
-虽然需要一些工作来编写必要的资源文件，但只要有时间和决心，完全可以将 FreeBSD 打造成非常强大的高可用集群。
+虽然编写所需的资源文件要花些功夫，但只要有时间和决心，完全可以把 FreeBSD 打造成非常强大的高可用集群。
 
 

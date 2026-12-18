@@ -5,21 +5,21 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 
 
-这篇文章不会尝试给出 ZFS 的通用解释——我们只会专注于 **ZFS 启动环境**。关于它们存在许多误解和误会——有些人不知道 ZFS 启动环境里面有什么、ZFS 启动环境里面没有什么——但更糟的是——有些人完全不懂。
+本文并不打算全面解释 ZFS，只聚焦 **ZFS 启动环境**。人们对它的误解不少：有人分不清 ZFS 启动环境里包含什么、不包含什么。更糟的是，有人干脆完全不懂。
 
-我假设读者确实了解什么是 ZFS 文件系统的概念和特性 —— 比如 ZFS 池或 ZFS 数据集之类的东西对读者来说是已知的……并且读者能够解释 ZFS 和 LVM 之间的区别。
+我假设读者已经了解 ZFS 文件系统的概念和特性，比如知道 ZFS 池、ZFS 数据集是什么……也能解释 ZFS 与 LVM 的区别。
 
-## ZFS 启动环境里有什么
+## ZFS 启动环境包含什么
 
-这是首先经常被误解的主题……大概是因为没有理解 **canmount=off** 这个 ZFS 属性 —— 你可以在 man [**zfsprops(7)**](https://man.freebsd.org/zfsprops/7) 中获得更多相关内容。
+这是第一个常被误解的话题……多半是因为大家没有理解 **canmount=off** 这个 ZFS 属性。更多内容可查阅 [**zfsprops(7)**](https://man.freebsd.org/zfsprops/7) 手册页。
 
-这是我以前关于 “ZFS 启动环境” 的演讲中的幻灯片 —— 可以在链接 [https://is.gd/BECTL](https://is.gd/BECTL) 获得 —— 那是在 **2018 NLUUG** 会议上做的……颜色并不是随便选的……它们是特地准备成那样，以致敬 NLUUG 会议举办的国家 —— 荷兰。
+这是我早些年做 ZFS 启动环境演讲时用的一张幻灯片，可从 [https://is.gd/BECTL](https://is.gd/BECTL) 获取。那次演讲是在 **2018 年 NLUUG** 大会上做的。颜色也并非随意挑选，而是特意如此，以向 NLUUG 大会的举办国荷兰致敬。
 
 ![](https://vermaden.wordpress.com/wp-content/uploads/2025/11/nluug-zfs-canmount.png)
 
 对 **/var** 和 **/usr** 使用 **canmount=off** 背后的想法是这样的：
 
-**/var** 和 **/usr** 这些 ZFS 数据集的内容确实位于 ZFS 启动环境中 —— 位于安装程序创建的 **zroot/ROOT/default** 这个 ZFS 启动环境中 —— 而其余像下面这些这样的内容：
+**/var** 和 **/usr** 这两个 ZFS 数据集的内容实际存放在 ZFS 启动环境里，也就是安装程序创建的 **zroot/ROOT/default**；而下面这些内容：
 
 ```sh
 zroot/tmp
@@ -33,11 +33,11 @@ zroot/var/mail
 zroot/var/tmp
 ```
 
-这些内容 **被排除在这个 ZFS 启动环境之外**。
+都排除在这个 ZFS 启动环境之外。
 
-因此，在默认情况下，一切都包含在 ZFS 启动环境中 —— 如果你想从 **/usr** 或 **/var** 中排除某些部分 —— 你就为这些需要排除的路径添加相应的 ZFS 数据集。
+所以默认情况下，所有内容都包含在 ZFS 启动环境中。如果想从 **/usr** 或 **/var** 中排除某些部分，只要为这些要排除的路径添加相应的 ZFS 数据集即可。
 
-下面是你在 [**bsdinstall(8)**](https://man.freebsd.org/bsdinstall/8) 安装程序中选择 **Auto（ZFS）** 选项后，FreeBSD 默认的 ZFS 布局。
+在 [**bsdinstall(8)**](https://man.freebsd.org/bsdinstall/8) 安装程序中选择 **Auto（ZFS）** 选项后，FreeBSD 的默认 ZFS 布局如下。
 
 ```sh
 root@freebsd:~ # zfs set mountpoint=none zroot
@@ -77,9 +77,9 @@ zroot/var/mail      canmount  on        default
 zroot/var/tmp       canmount  on        default
 ```
 
-关键点在于，**zroot/usr** 和 **zroot/var** 这两个 ZFS 数据集都具有 **canmount=off** 这个 ZFS 属性。这意味着 **/usr** 文件系统 **并不存放在** **zroot/usr** 这个 ZFS 数据集中……它是存放在 **zroot/ROOT/default** 这个 ZFS 启动环境里的。
+关键在于，**zroot/usr** 和 **zroot/var** 这两个 ZFS 数据集都带有 **canmount=off** 属性。这意味着 **/usr** 文件系统 **并不存放在** **zroot/usr** 中……而是存放在 **zroot/ROOT/default** 这个 ZFS 启动环境里。
 
-你可以用传统的 [**df(1)**](https://man.freebsd.org/df/1) 命令进行验证如下。
+用传统的 [**df(1)**](https://man.freebsd.org/df/1) 命令即可验证：
 
 ```sh
 root@freebsd:~ # df -g /usr
@@ -91,11 +91,11 @@ Filesystem         1G-blocks Used Avail Capacity  Mounted on
 zroot/ROOT/default        18    0    18     2%    /
 ```
 
-如你所见，**/usr** 和 **/var** 都只是 **zroot/ROOT/default** 这个 ZFS 数据集中的目录。数据并 **不** 保存在 **zroot/usr** 或 **zroot/var** 这些 ZFS 数据集中……再次强调，这是因为它们具有 **canmount=off** 这个 ZFS 属性。
+如你所见，**/usr** 和 **/var** 都只是 **zroot/ROOT/default** 这个 ZFS 数据集里的目录。数据**并不**保存在 **zroot/usr** 或 **zroot/var** 中……原因还是它们带有 **canmount=off** 属性。
 
-现在，这个 FreeBSD 默认设置的主要理念是：所有内容都保存在 **zroot/ROOT/default** 这个 ZFS 数据集中，而所有其他 ZFS 数据集都是从它中 **排除（exclude）** 出去的。比如 **zroot/var/audit** 具有 **canmount=on** 这个 ZFS 属性……其他所有的也都是完全相同的情况。
+这个 FreeBSD 默认设置的主要思路是：所有内容都保存在 **zroot/ROOT/default** 里，其他 ZFS 数据集则都 **排除（exclude）** 在它之外。**zroot/var/audit** 的属性是 **canmount=on**，其余数据集也都一样。
 
-说实话，为了让事情变得傻瓜式地简单，我会把 **zroot/usr** 和 **zroot/var** 这两个 ZFS 数据集换成一个能准确说明用途的名称 —— **zroot/exclude**，因为在它下面的所有 ZFS 数据集，本质上都是被排除在 **ZFS 启动环境** 之外的。
+说实话，为了把事情简化到最直白的程度，我会把 **zroot/usr** 和 **zroot/var** 这两个 ZFS 数据集换成一个名字就能说明用途的数据集：**zroot/exclude**。因为放在它下面的所有 ZFS 数据集，都排除在 **ZFS 启动环境** 之外。
 
 ```sh
 root@freebsd:~ # zfs list
@@ -141,9 +141,9 @@ zroot/exclude/var/mail     96K  18.5G    96K  /var/mail
 zroot/exclude/var/tmp      96K  18.5G    96K  /var/tmp
 ```
 
-现在更容易理解了吗？我希望是的……即使在上面进行了所有这些重命名，ZFS 的挂载点也 **没有任何变化**，因为 **mountpoint** 是个独立的 ZFS 属性——所以即使我们对 ZFS 数据集的命名逻辑进行了重新组织，只要没有从上层继承，这个 ZFS **mountpoint** 属性在逻辑重组后依然保持不变。
+现在是不是更容易理解了？希望如此……即使做了上面这一堆重命名，ZFS 挂载点也 **没有任何变化**，因为 **mountpoint** 是独立的 ZFS 属性。也就是说，哪怕我们重新整理了 ZFS 数据集的命名逻辑，重组之后 **mountpoint** 属性依然保持不变——除非某个数据集没有设置该属性，只能从上层继承。
 
-之前使用 **df(1)** 的测试结果与之前完全相同。
+再用 **df(1)** 测试，结果和前面一样。
 
 ```sh
 root@freebsd:~ # df -g /usr
@@ -155,9 +155,9 @@ Filesystem         1G-blocks Used Avail Capacity  Mounted on
 zroot/ROOT/default        18    0    18     2%    /
 ```
 
-**/usr** 和 **/var** 的数据都保存在 **default** ZFS 启动环境内。
+**/usr** 和 **/var** 的数据都保存在 **default** 这个 ZFS 启动环境内。
 
-我们甚至可以移除 **/usr** 和 **/var** 的挂载点，这样会更加清晰。
+我们甚至可以把 **/usr** 和 **/var** 的挂载点去掉，这样会更清楚。
 
 ```sh
 root@freebsd:~ # zfs set -u mountpoint=/var/tmp   zroot/exclude/var/tmp
@@ -209,11 +209,11 @@ zroot/exclude/usr/ports        18    0    18     0%    /usr/ports
 
 ## 新建 ZFS 启动环境时会发生什么
 
-另一个经常被误解的谜题……或者说没有被清楚理解的部分。
+这又是一个常被误解的谜题……或者说，是大家没真正弄明白的部分。
 
-通常，**ZFS 启动环境** 是由某个时间点创建的 ZFS **快照** 克隆出来的可写 ZFS **clone**。
+通常，**ZFS 启动环境** 就是一个可写的 ZFS **克隆（clone）**，来自某一时刻创建的 ZFS **快照**。
 
-让我用我最喜欢的 *Enterprise Architect ASCII Edition* 软件来可视化一下。
+让我用最爱的 *Enterprise Architect ASCII Edition* 软件把它画出来。
 
 ```sh
                                  |
@@ -245,7 +245,7 @@ zroot/exclude/usr/ports        18    0    18     0%    /usr/ports
                                  |
 ```
 
-关于上面的 ASCII 图，**beadm(8)** 命令的输出将显示类似的信息。
+对应上面的 ASCII 图，**beadm(8)** 命令的输出大致如下。
 
 ```sh
 root@freebsd:~ # beadm list
@@ -295,7 +295,7 @@ zdata  bootfs    -                    default
 zroot  bootfs    zroot/ROOT/default   local
 ```
 
-现在……有趣的部分来了——你可以创建任意数量的额外 **ZFS 启动环境**，或者使用 ZFS 的 **send|recv** 功能。
+现在……有意思的来了：你可以随意创建更多 **ZFS 启动环境**，也可以用 ZFS 的 **send|recv** 复制。
 
 下面是这种设置的示例。
 
@@ -322,27 +322,27 @@ zroot  bootfs    zroot/ROOT/default   local
                                         |
 ```
 
-……并且你可以从每一个这些 ZFS dataset 创建额外的 ZFS 启动环境。
+……而且，你还可以从每一个这样的 ZFS 数据集再创建额外的 ZFS 启动环境。
 
 ## 在系统之间传输 ZFS 启动环境
 
-……而且这些系统可以是 **任意** 系统。你可以在笔记本之间传输 ZFS 启动环境，或者从笔记本传到服务器……甚至从 Bhyve VM 传到服务器……随你喜欢。
+……而且目标系统可以是 **任意** 系统。你可以在笔记本之间传输 ZFS 启动环境，也可以从笔记本传到服务器……甚至从 Bhyve VM 传到服务器……随你喜欢。
 
-下面你将看到一些示例，展示如何将现有的 ZFS 启动环境通过网络从一个 FreeBSD UNIX 系统复制到另一个系统。
+下面给出几个示例，说明怎样通过网络，把现有的 ZFS 启动环境从一台 FreeBSD UNIX 系统复制到另一台。
 
-这里的 **mbuffer(1)** 并非关键——它只是通过确保随时有数据可发送来加快传输过程。
+这里的 **mbuffer(1)** 并非关键，它只是保证随时都有数据可发，从而加快传输速度。
 
 ```sh
 root@freebsd:~ # beadm export 14.3 | mbuffer | ssh 10.26 doas beadm import 14.3.w520
 summary: 30.3 GiByte in 34min 04.8sec - average of 15.2 MiB/s
 ```
 
-上面演示的是将我在 **ThinkPad W520** 上的 **14.3** ZFS 启动环境发送到 **ThinkPad T14** 系统——这也是为什么我想在另一端将其命名为 **14.3.w520**，以确保我记得它的来源。
+上面的命令把我 **ThinkPad W520** 上的 **14.3** ZFS 启动环境发送到 **ThinkPad T14** 上。正因如此，我在另一端把它命名为 **14.3.w520**，好让自己记得它来自哪里。
 
-你也可以像我在文章 [Other FreeBSD Version in ZFS Boot Environment](https://vermaden.wordpress.com/2021/10/19/other-freebsd-version-in-zfs-boot-environment/) 中描述的那样，从零创建新的 ZFS 启动环境。
+你也可以像我在 [Other FreeBSD Version in ZFS Boot Environment](https://vermaden.wordpress.com/2021/10/19/other-freebsd-version-in-zfs-boot-environment/) 一文里说的那样，从零开始创建 ZFS 启动环境。
 
 ## 总结
 
-我希望现在 **ZFS 启动环境** 的主要原理更加清晰了。
+希望到现在，**ZFS 启动环境** 的基本原理已经清楚多了。
 
 ……如果还有不明白的地方，欢迎提出你的疑问。

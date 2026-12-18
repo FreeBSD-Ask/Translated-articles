@@ -6,7 +6,7 @@
 
 **今天的主题：许可证**
 
-在决定新项目要使用什么许可证时，有许多许可证可供选择。今天，我们将专注于 Berkeley（伯克利）软件发行（BSD）许可证的 2 条款变体，也被称为 FreeBSD 许可证。对于许多人来说，商业友好的 FreeBSD 许可证提供了他们所寻求的灵活性。为什么呢？首先让我们看一下许可证本身。
+决定新项目用什么许可证时，可选的许可证很多。今天我们专门聊伯克利软件发行版（BSD）许可证的 2 条款版本，也就是 FreeBSD 许可证。对许多人来说，商业友好的 FreeBSD 许可证正好提供了他们想要的灵活性。为什么？先来看看许可证本身。
 
 **FreeBSD 许可证**
 
@@ -22,17 +22,17 @@ Redistribution and use in source and binary forms, with or without modification,
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS “AS IS” AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.”
 ```
 
-换句话说，FreeBSD 许可证不要求派生源代码使用与原始代码相同的许可证条款。这意味着 FreeBSD 可以作为其他项目和专有软件的组件使用，而无需共享派生代码。相比之下，Linux 是根据 GNU 通用公共许可证（GPL）许可的。GPL 也被称为“共享协议”，是相互的，意味着 GPL 项目的派生代码也必须以相同的许可证条款提供。
+换句话说，FreeBSD 许可证不要求衍生源代码沿用与原始代码相同的许可条款。这意味着，FreeBSD 可以作为组件用于其他项目和专有软件，而不必共享衍生代码。相比之下，Linux 采用 GNU 通用公共许可证（GPL）。GPL 又称“相同方式共享”许可证，具有互惠性：GPL 项目的衍生代码也必须按同样的许可条款发布。
 
 FreeBSD 及其组件可以用于构建专有软件，没有任何附加条件。从法律角度来看，这对开发者同样具有吸引力。你可以随心所欲地使用这些代码。
 
-此外，FreeBSD 许可证已被自由软件基金会验证为与 GPL 兼容，也经过了开放源代码促进会【注 1】的审查，被确认为开源许可证。这意味着 FreeBSD 仍然是作为开发产品的参考平台的绝佳选择。FreeBSD 的代码具有最广泛的适用性。你可以从 FreeBSD 入手，然后在任何地方发布。
+此外，自由软件基金会已确认 FreeBSD 许可证与 GPL 兼容，开放源代码促进会【注 1】也审核认定它是开源许可证。这意味着，FreeBSD 依然是开发产品时理想的参考平台。FreeBSD 代码的适用性最广。你可以从 FreeBSD 起步，再发布到任何地方。
 
-例如 Netflix 及其 Open Connect Appliances，正是宽松的许可证最初吸引了 Open Connect 工程师使用 FreeBSD【注 2】。
+以 Netflix 及其 Open Connect Appliances 为例：最初吸引 Open Connect 工程师使用 FreeBSD 的，正是这种宽松的许可证【注 2】。
 
 其他公司，例如 Beckhoff，之所以选择 FreeBSD 和宽松的许可证，部分原因在于没有 GPL 的束缚【注 3】。
 
-简而言之，BSD 许可证，尤其是 FreeBSD 许可证，在构建产品和服务时提供了灵活性和安心感。
+简而言之，BSD 许可证，尤其是 FreeBSD 许可证，让你在构建产品和服务时既灵活又安心。
 
 1.-BSD 许可证维基百科页面-https://en.wikipedia.org/wiki/BSD_licenses
 

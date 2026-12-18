@@ -9,55 +9,55 @@
 - bit-perfect：比特完美，指进入 DAC 解码器的数字信号为原始数据。
 - filters：滤镜，指可以对原始音频进行处理以产生特殊效果（如添加回声）
 
-完整指南：将 FreeBSD 配置为发烧友音频服务器 —— 设置系统及音频子系统参数、实时操作、比特完美信号处理，以及启用和调节系统图形均衡器（equalizer）和使用 FFmpeg 滤镜实现高质量音频均衡的最佳方法。Linux 用户也能从中获得有用信息，尤其是在配置和个性化 MPD 播放器及滤镜方面。
+完整指南：把 FreeBSD 配置成发烧友音频服务器——设置系统及音频子系统参数、实时运行、比特完美信号处理，并介绍启用和调节系统图形均衡器（equalizer）、用 FFmpeg 滤镜实现高质量音频均衡的最佳做法。Linux 用户也能从中找到有用的内容，尤其是在配置和个性化 MPD 播放器及滤镜方面。
 
-出于对音乐的热爱，我对数字音频处理解决方案有着 20 多年的业余兴趣。我曾使用 Linux 及其底层工具作为外部数模转换器（以下简称 DAC）的解码器、播放器和传输工具。直到我开始认真关注 FreeBSD。
+出于对音乐的热爱，我业余琢磨数字音频处理已有 20 多年。我曾把 Linux 及其底层工具用作外置数模转换器（以下简称 DAC）的解码器、播放器和传输端。这一切持续到我开始认真研究 FreeBSD。
 
 
 <img width="1200" height="800" alt="image" src="https://github.com/user-attachments/assets/b2043bf8-da18-4d0e-9390-1b6164ef6eb0" />
 
 ## 作为 HiFi 发烧友音频系统一部分的 FreeBSD
 
-在我看来，使 FreeBSD 优于 Linux 的，正是它那精确追踪音频设备参数、系统内核参数以及对其进行修改的能力。当然，我们这里讨论的仅限于操作系统层面对音频的处理（即在 FreeBSD 中由 OSS/[`sound(4)`](https://man.freebsd.org/cgi/man.cgi?sound%284%29) 驱动完成，Linux 中由 ALSA 完成），并以一种方式配置系统，使得音频数据只在听音设备的硬件层面以 **比特完美** 模式处理，也就是说：在传输到外部 DAC 设备或声卡的过程中，不进行重采样、路由或声道混合。因此，我自然省略了诸如 Jack 服务器、PulseAudio 或 RedHat 旗下令人头疼的 PipeWire 这类额外音频层的使用和配置。当然，软件信号解码器的问题仍存在，后文会详细论述。
+在我看来，FreeBSD 胜过 Linux 的地方，是它能精确追踪音频设备与系统内核的各项参数，并能直接修改。当然，这里只谈操作系统层面的音频处理（FreeBSD 由 OSS/[`sound(4)`](https://man.freebsd.org/cgi/man.cgi?sound%284%29) 驱动负责，Linux 由 ALSA 负责），以及如何配置系统，让音频数据只在听音设备的硬件层面以 [比特完美](https://wiki.jriver.com/index.php/Bit-perfect_Audio) 模式处理：在送往外部 DAC 或声卡的途中，不重采样、不路由、不混声道。因此，Jack 服务器、PulseAudio，以及 RedHat 旗下令人头疼的 PipeWire 这类额外音频层，我都索性不用、不配置。当然，软件信号解码器的问题依然存在，后文再详细讨论。
 
-使用 FreeBSD 的另一个优势是，它对[实时操作系统](https://en.wikipedia.org/wiki/Real-time_operating_system)（RTOS）和实时程序的支持更好。虽然“更好”并不意味着完美，但在这方面 Linux 远远落后。直到 2024 年，实时 Linux（PREEMPT\_RT）才正式成为内核及其主线软件的一部分。
+用 FreeBSD 还有一个好处：它对[实时操作系统](https://en.wikipedia.org/wiki/Real-time_operating_system)（RTOS）和实时程序的支持更好。当然，“更好”不等于完美，可在这方面，Linux 落后得多。直到 2024 年，实时 Linux（PREEMPT\_RT）才正式并入内核主线。
 
 ## 什么是实时系统以及它在音频处理中的重要性
 
-实时操作系统（RTOS）是一类专门设计用来以高精度和高可靠性处理时间敏感任务的操作系统。与通用操作系统不同，实时系统旨在在最严格、最短的时间内响应事件并处理数据。
+实时操作系统（RTOS）是一类专用操作系统，专为高精度、高可靠地处理时间敏感任务而设计。实时系统与通用操作系统不同，目标是在尽可能短而严格的时间限制内响应事件、处理数据。
 
->RTOS 的关键特征是其可预测的运行，这意味着关键任务能够保证在规定的时间内完成。**人们常误以为实时系统运行更快，实际上并非如此，实时系统关注的是可靠性和可预测性。** 正是这些特性使得 RTOS 广泛应用于时间至关重要的领域，比如工业自动化系统、航天设备、医疗器械，当然也包括音频处理领域。
+>RTOS 的关键特征是运行可预测：关键任务保证在规定时间内完成。**人们常误以为实时系统运行得更快，其实不然——实时系统看重的是可靠性和可预测性。** 正因如此，RTOS 才能用于对时间要求极高的领域，例如工业自动化系统、航天设备、医疗器械，当然还有音频处理。
 
-以实时系统模式运行音频服务器和播放器，能够让我们对处理质量有更强的掌控感和信心。因此，如果我们希望构建一款不妥协的发烧友音频系统，FreeBSD 将是个极佳的选择。在我们的方案中，所指的是作为传输端或立体声播放器的系统，而非专业录音室应用——后者涉及混音声道或与 MIDI 接口交互，使用 RTOS 的目的则有所不同。
+让音频服务器和播放器以实时模式运行，我们能意识到处理质量更胜一筹，心里也更有底。因此，若想搭建一套不妥协的发烧友系统，FreeBSD 是极佳的选择。本文所说的是以传输端或立体声播放器身份运行的系统，不涉及录音室应用：在那里，混音或连接 MIDI 接口等用途，决定了使用 RTOS 的目的并不相同。
 
 ## FreeBSD 与 Linux 的音质比较
 
-我进行了大量的听音测试，结果显示，在比特完美模式下配置的 FreeBSD 和 Linux 系统在音频设备性能方面表现相同。然而，FreeBSD 的优势在于它能够精确控制操作系统层面硬件处理流程中的所有参数，并且可以对其进行调整，这赋予了我们几乎极致的掌控和了解能力。
+我做过大量听音测试，结果表明：在比特完美模式下配置的 FreeBSD 和 Linux 系统，音频设备的表现不相上下。不过，FreeBSD 的长处在于：操作系统层面硬件处理流程中的所有参数都能精确控制、随时调整，我们几乎能对每个环节了如指掌。
 
-Linux 的音频处理系统 ALSA 大多自动调整所有参数，因此启用接口（或协议）`hw:0,0` 的比特完美模式是否真如我们所期望的那样，仍值得商榷。而在 FreeBSD 中，不仅有直观的 `sound(4)` 驱动中的 `dev.pcm.%d.bitperfect` 参数，更有其它配置选项和完全透明的操作，提供了更多调控自由度。
+Linux 的音频处理系统 ALSA 大多会自动调整所有参数，所以通过接口（更准确地说，协议）`hw:0,0` 启用的比特完美模式是否真如我们所愿，还很难说。FreeBSD 则不同：`sound(4)` 驱动配置里不仅有直观的 `dev.pcm.%d.bitperfect` 参数，还有其余配置选项，整个过程也完全透明。
 
 <img width="1100" height="745" alt="image" src="https://github.com/user-attachments/assets/5c83a823-c738-4204-99f7-e07488dd0e3b" />
 
 
 ## FreeBSD 与 Linux 的音频硬件支持
 
-不过必须指出，FreeBSD 和 Linux 之间有一个非常重要的区别。在 Linux 中，哪怕是在比特完美模式（`hw:0,0`）下，几乎所有内置声卡或 USB DAC 也都能正常工作；但 FreeBSD 并非如此。启用参数 `dev.pcm.%d.bitperfect=1` 有时会引发问题。例如，设备支持的 PCM 格式描述符无法被正确识别（尤其是针对 XMOS 通信芯片），强制设置该参数，包括使用 `dev.pcm.%d.play.vchanformat=s16le:2.0`，都无法达到预期效果。我测试过的 [Presonus Audiobox iOne](https://m4c.pl/blog/presonus-ione-linux/) 系列设备就是如此。此时需要关闭比特完美模式，系统会自动启用对所有数据源以 48 kHz 的固定重采样。但在 Linux 下，这些设备运行正常。
+不过必须指出，FreeBSD 和 Linux 有一个很重要的区别。在 Linux 中，哪怕在比特完美模式（`hw:0,0`）下，几乎所有板载声卡或 USB DAC 都能正常工作；FreeBSD 却不然。启用参数 `dev.pcm.%d.bitperfect=1` 有时反而会出问题。例如，系统无法正确识别设备支持的 PCM 格式描述符（XMOS 通信芯片尤其如此），此时无论怎么强制设置参数，包括设置 `dev.pcm.%d.play.vchanformat=s16le:2.0`，都达不到预期效果。我测试过的 [Presonus Audiobox iOne](https://m4c.pl/blog/presonus-ione-linux/) 系列设备就是这样。这时应关闭比特完美模式，系统会自动对所有数据源按 48 kHz 固定重采样。但在 Linux 下，这些设备一切正常。
 
-此外，还应提及一个长期存在的问题，特别是针对使用 USB DAC 的硬件配置——播放过程中偶尔出现的干扰声和点击声，大约每十几分钟出现一次。虽然这没有固定规律——某些硬件规格完全正常，而某些则问题频出。此问题值得另写文章详细探讨，尽管尝试了不同的延迟参数、缓冲区调整、PCM 设备调试和各个组件间的干扰分析，至今仍未找到解决方案。
+另外，有个老问题不得不提，使用 USB DAC 的硬件配置尤其容易碰到：播放时偶尔会冒出干扰杂音和咔哒声，大约十几分钟一次。这也没什么规律——有的硬件完全正常，有的却毛病不断。这值得另写一篇文章；不过就我而言，尽管试过不同的延迟参数、调整缓冲区、调试 PCM 设备、分析各组件之间的相互干扰，至今仍未找到解决办法。
 
-**幸运的是，在大多数情况下，FreeBSD 中仍能按预期配置音频设备。简单来说，大部分参数系统默认已作出合理选择。**
+**好在大多数情况下，FreeBSD 里的音频设备还是能按预期配置好。说白了，大部分参数系统默认就选得挺合理。**
 
 ## FreeBSD 与音频子系统配置
 
-接下来介绍 FreeBSD 及其音频子系统的参数配置。本文所述设置基于最新版本 FreeBSD 14.2，自 2024 年起，经过数年停滞后，FreeBSD 的音频栈迎来了许多新特性。按 FreeBSD 基金会的说法，[相关工作仍在持续推进](https://www.freebsd.org/status/report-2024-01-2024-03/#_audio_stack_improvements)。
+接下来讲 FreeBSD 及其音频子系统的参数配置。本文的设置针对最新版本 FreeBSD 14.2。音频栈停滞多年之后，从 2024 年起新增了许多特性；据 FreeBSD 基金会说，[相关工作仍在继续](https://www.freebsd.org/status/report-2024-01-2024-03/#_audio_stack_improvements)。
 
-音频服务器和播放器由 [MPD](https://www.musicpd.org/)（音乐播放器守护进程，Linux 中命名为 `mpd`，FreeBSD 中为 `musicpd(1)`）承担。MPD 服务器的接口工具包括 `ncmpcpp(1)` 和 `mpc`（FreeBSD 中为 `musicpc(1)`）。
+[MPD](https://www.musicpd.org/)（Music Player Daemon，音乐播放器守护进程；Linux 中名为 `mpd`，FreeBSD 中为 `musicpd(1)`）既充当音频服务器，也充当播放器。MPD 服务器的接口工具是 `ncmpcpp(1)` 和 `mpc`（FreeBSD 中为 `musicpc(1)`）。
 
 **听音系统规格：**
 
 - **电脑**：HP t540 瘦客户机，AMD Ryzen，4GB DDR4 内存，16GB SSD
 - **存储**：Seagate Expansion 2TB USB SSD
-- **DAC**：Cambridge Audio DacMagic Plus（新电容线路：松下 FM，ELNA 音频专用；Tomanek 电源），Presonus AudioBox iOne，Focusrite Scarlet Solo 4th Gen
+- **DAC**：Cambridge Audio DacMagic Plus（新电容线路：松下 FM、ELNA 音频专用；Tomanek 电源），Presonus AudioBox iOne，Focusrite Scarlet Solo 4th Gen
 - **USB 线缆**：WireWorld ULTRAVIOLET 8
 - **耳机放大器**：Forum608 IV 双单声道（A 类）
 - **RCA 连接线**：Audioquest Goldengate 0.6 米
@@ -75,7 +75,7 @@ Linux 的音频处理系统 ALSA 大多自动调整所有参数，因此启用�
 
 ### FreeBSD 配置文件
 
-FreeBSD 系统配置的主要且最重要的部分基于三个配置文件：`/boot/loader.conf`、`/etc/sysctl.conf`、`/etc/rc.conf`。以下是在比特完美音频和实时操作系统（RTOS）角色下系统运行相关的配置项。
+FreeBSD 系统配置的主要部分，也是最关键的部分，都落在三个配置文件里：`/boot/loader.conf`、`/etc/sysctl.conf`、`/etc/rc.conf`。下面列出与比特完美音频以及系统以实时操作系统（RTOS）角色运行相关的配置项。
 
 #### /boot/loader.conf
 
@@ -85,11 +85,11 @@ mac_priority_load="YES" ②
 #hint.pcm.5.eq=1 ③
 ```
 
-① 添加模块 `sysctlinfo(4)`，该模块负责与各个内核 sysctl 状态和 MIB 树组件进行扩展的进程通信。此模块非必需，但部分应用程序（例如 `mixertui(8)`）会使用该接口。
+① 加载模块 `sysctlinfo(4)`，它负责扩展进程与各内核 sysctl 状态及 MIB 树组件之间的通信。此模块并非必需，但部分应用程序（如 `mixertui(8)`）会用到这个接口。
 
-② 模块 `mac_priority(4)` 用于建立权限调度规则，使得特权用户可以让工具 [`rtprio(1)`](https://man.freebsd.org/cgi/man.cgi?query=rtprio) 以实时优先级运行进程。
+② 模块 `mac_priority(4)` 建立调度权限规则，让特权用户可以用 [`rtprio(1)`](https://man.freebsd.org/cgi/man.cgi?query=rtprio) 工具以实时优先级运行进程。
 
-③该参数负责启用 `dev.pcm.5` 设备的图形均衡器（equalizer）（上述规格中指的是 USB DAC 设备）。在比特完美配置中我们省略此项，具体内容详见后文 **FreeBSD 中的图形均衡器** 一节。
+③ 该参数用于启用 `dev.pcm.5` 设备的图形均衡器（equalizer）（即上述规格中的 USB DAC 设备）。比特完美配置中不启用此项，详见后文 **FreeBSD 中的图形均衡器** 一节。
 
 
 #### /etc/sysctl.conf
@@ -105,11 +105,11 @@ hw.snd.default_unit=5 ⑥
 #dev.pcm.5.eq_preamp=-5 ⑧
 ```
 
-①这是个非常重要的参数，**它表示提高用于同步进程唤醒的软件时钟的精度，从而最小化处理器因进入和退出空闲状态而执行相对高开销操作的次数**。
+① 这是个非常重要的参数：**它提高用于同步进程唤醒的软件时钟精度，从而尽量减少处理器在进入和退出空闲状态时所做的开销相对较高的操作**。
 
-如果想更深入了解进程唤醒延迟及系统时钟频率对该延迟的影响，推荐阅读 [Paul Herman 的文章](https://www.dragonflybsd.org/presentations/nanosleep/)，文中除了测试结果，还提供了[基准测试源码](https://www.dragonflybsd.org/presentations/nanosleep/wakeup_latency.c)。
+想深入了解进程唤醒延迟以及系统时钟频率对它的影响，推荐阅读 [Paul Herman 的文章](https://github.com/m4c/nanosleep)；文中除测试结果外，还附有基准测试源码。
 
-为了直观展示参数 `kern.timecounter.alloweddeviation` 对延迟的影响，下面是我在系统上的测试结果：
+为直观说明参数 `kern.timecounter.alloweddeviation` 对延迟的影响，下面是我在自己系统上的测试结果：
 
 ```sh
 # ./wakeup_latency
@@ -135,19 +135,19 @@ kern.timecounter.alloweddeviation: 5 -> 0
 ...
 ```
 
-② 驱动参数 `snd_uaudio(4)` 适用于 USB 音频设备（系统在检测到兼容设备时会加载该模块）。该参数定义了处理过程中以毫秒为单位报告的数据时间范围。时间越短，数据延迟越低，但建议根据实际情况进行参数调试和试验。
+② 驱动参数 `snd_uaudio(4)` 适用于 USB 音频设备（系统检测到兼容设备时会自动加载该模块）。它定义处理时报告的数据时间范围，单位为毫秒。时间越短，数据延迟越低，但具体取值值得反复试验。
 
-③ 数据传输延迟，除非软件（例如播放器）因某些原因将此值修改为更合适的数值。
+③ 数据传输延迟；除非软件（例如播放器）出于某种原因把它改成了更合适的值。
 
-④ 虚拟播放/录音通道数。我们只关注单一音源的播放，因此禁用虚拟通道。此外，启用比特完美模式也需要设置此选项为禁用。
+④ 虚拟播放/录音通道数。这里只关心单一音源的播放，因此禁用虚拟通道。另外，启用比特完美模式也要求将其禁用。
 
-⑤ 启用比特完美模式并禁用虚拟通道后，系统会绕过数字信号处理（DSP）、频率变换/重采样、均衡器等处理。纯净的 PCM 数据流将直接传输到音频终端设备。
+⑤ 启用比特完美模式并禁用虚拟通道后，系统会绕过数字信号处理（DSP）、频率变换/重采样、均衡器均衡等环节，纯净的 PCM 数据流直接送往音频终端设备。
 
-⑥ 在上述硬件规格中，音频设备为 USB DAC，系统中显示为 `dev.pcm.5` —— 我们将其设置为默认设备。
+⑥ 上述硬件规格中，音频设备是 USB DAC，在系统中显示为 `dev.pcm.5`，我们把它设为默认设备。
 
-⑦ 音频驱动的相对音量级别参数，默认值为 45。这在比特完美模式下影响微乎其微，但在系统图形均衡器（equalizer）配置中则较为重要；在配置和比特完美模式下影响可忽略不计。
+⑦ 音频驱动的相对音量级别参数，默认值为 45。它在比特完美模式下影响微乎其微，但在配置系统图形均衡器（equalizer）时相当重要；就配置和比特完美模式而言，其影响可以忽略不计。
 
-⑧与上述参数类似，此为相对音量级别参数，但针对系统图形均衡器的操作（默认 +0.0dB），在比特完美模式下影响可忽略不计。关于参数 `dev.pcm.%d.eq_preamp` 和 `hw.snd.vpc_0db` 的详细含义，请参见 **FreeBSD 中的图形均衡器** 一节。
+⑧ 与上一条类似，也是相对音量级别参数，不过针对的是系统图形均衡器的工作（默认 +0.0dB），在比特完美模式下影响可忽略不计。关于 `dev.pcm.%d.eq_preamp` 和 `hw.snd.vpc_0db` 两个参数的详细含义，请参见 **FreeBSD 中的图形均衡器** 一节。
 
 #### /etc/rc.conf
 
@@ -155,17 +155,17 @@ kern.timecounter.alloweddeviation: 5 -> 0
 musicpd_enable="YES" ①
 ```
 
-①在我们的配置中，使用 Music Player Daemon（MPD，音乐播放器守护进程）服务器作为播放器——在系统启动时以普通模式启动它。在其余配置中，我们以实时优先级启动 `musicpd(1)`。
+① 本配置用 Music Player Daemon（MPD，音乐播放器守护进程）服务器作为播放器，开机时以普通模式启动。其余配置中，我们再以实时优先级启动 `musicpd(1)`。
 
-## FreeBSD 命令：帮助检查驱动程序、内核参数（sysctl）及音频子系统状态
+## 用于检查驱动、内核参数（sysctl）和音频子系统状态的 FreeBSD 命令
 
-通过以下命令，可以列出已加载的内核模块，确认我们添加的组件是否存在：
+用下面的命令可以列出已加载的内核模块，确认我们添加的组件是否已加载：
 
 ```sh
 # kldstat
 ```
 
-执行结果应类似如下：
+执行结果大致如下：
 
 ```sh
 Id Refs Address                Size Name
@@ -184,7 +184,7 @@ Id Refs Address                Size Name
 13    1 0xffffffff83042000    1aec0 ext2fs.ko
 ```
 
-以下命令将显示计算机上安装的音频设备：
+下面的命令显示计算机上已安装的音频设备：
 
 ```sh
 # cat /dev/sndstat
@@ -203,14 +203,14 @@ pcm5: <Cambridge Audio Cambridge Audio USB Audio 2.0> (play) default
 No devices installed from userspace.
 ```
 
-内核参数 `hw.snd.verbose` 默认值为 `0`。将其设置为更高的值，可通过 ioctl 接口获得更多详细信息：
+内核参数 `hw.snd.verbose` 默认值为 `0`。把它调高，就能通过 ioctl 接口获得更多详细信息：
 
 ```sh
 # sysctl hw.snd.verbose=4
 # cat /dev/sndstat
 ```
 
-接下来的命令会显示音频设备的更多详细信息（列表中仅显示感兴趣的设备）：
+下面的命令会显示音频设备的更多细节（这里只列出相关设备）：
 
 ```sh
 ...
@@ -224,13 +224,13 @@ pcm5:  on uaudio0 (1p:0v/0r:0v) default
 ...
 ```
 
-特定 USB 设备的通信接口状态可通过命令 `usbconfig(8)` 调用（此处物理地址 `ugen0.3` 对应系统中的 `dev.pcm.5`）：
+用 `usbconfig(8)` 命令可以查看特定 USB 设备通信接口的状态（此处物理地址 `ugen0.3` 对应系统中的 `dev.pcm.5`）：
 
 ```sh
 # usbconfig -d ugen0.3 dump_device_desc
 ```
 
-以下是该 USB 设备的详细接口数据：
+该 USB 设备的详细接口数据如下：
 
 ```sh
 ugen0.3:  at usbus0, cfg=0 md=HOST spd=HIGH (480Mbps) pwr=ON (2mA)
@@ -251,13 +251,13 @@ ugen0.3:  at usbus0, cfg=0 md=HOST spd=HIGH (480Mbps) pwr=ON (2mA)
   bNumConfigurations = 0x0002
 ```
 
-连接 `sound(4)` 驱动与音频设备 PCM 驱动的 sysctl 接口参数：
+`sound(4)` 驱动与音频设备 PCM 驱动之间的 sysctl 接口参数：
 
 ```sh
 # sysctl hw.snd
 ```
 
-结果应类似如下：
+结果大致如下：
 
 ```sh
 hw.snd.maxautovchans: 16
@@ -293,7 +293,7 @@ hw.snd.report_soft_formats: 1
 # sysctl dev.pcm.5
 ```
 
-以下输出确认了多项信息，其中包括比特完美模式已明确启用（该模式的正确参数为：`dev.pcm.%d.bitperfect=1`、`dev.pcm.%d.play.vchans=0`），且当前处理的数据频率为 44098 MHz（译注：原文如此，据上下文及日志应为 44098 Hz）：
+下面的输出确认了多项信息：比特完美模式确已启用（该模式的正确参数为：`dev.pcm.%d.bitperfect=1`、`dev.pcm.%d.play.vchans=0`），且当前处理的数据频率为 44098 MHz（译注：原文如此，据上下文及日志应为 44098 Hz）：
 
 ```sh
 dev.pcm.5.feedback_rate: 44098
@@ -313,7 +313,7 @@ dev.pcm.5.%desc: Cambridge Audio Cambridge Audio USB Audio 2.0
 
 ## 在 FreeBSD 中以实时模式运行 MPD 音乐播放器
 
-在 **FreeBSD 与音频子系统配置** 一节中，我们已准备好系统以实时系统模式运行，即加载了模块 `mac_priority(4)`，并通过调整参数 `kern.timecounter.alloweddeviation` 将进程延迟降至最低。通过命令 `rtprio(1)`，可在系统实时调度器中启动服务器和 MPD。但在此之前，需先关闭系统启动时自动启动的服务 `musicpd(1)`：
+在 **FreeBSD 与音频子系统配置** 一节中，我们已经把系统准备好，可按实时模式运行：加载了模块 `mac_priority(4)`，又通过调整 `kern.timecounter.alloweddeviation` 把进程处理延迟降到最低。用 `rtprio(1)` 命令，就能让服务器和 MPD 在系统的实时调度器中启动。不过在此之前，要先停掉开机自动启动的 `musicpd(1)` 服务：
 
 ```sh
 # service musicpd stop
@@ -322,7 +322,7 @@ dev.pcm.5.%desc: Cambridge Audio Cambridge Audio USB Audio 2.0
 
 在 FreeBSD 中，最高实时优先级为 0。优先级编号从 0 到 RTP\_PRIO\_MAX（通常为 31），数值越低优先级越高。
 
-要验证 MPD 服务器是否以实时且正确的优先级运行，可使用命令 `ps` 查看进程列表，并筛选出 `musicpd(1)` 进程：
+要确认 MPD 服务器是否以正确的实时优先级运行，可以用 `ps` 查看进程列表，筛出 `musicpd(1)` 进程：
 
 ```sh
 # ps -o rtprio -axl | grep [m]usicpd
@@ -334,7 +334,7 @@ dev.pcm.5.%desc: Cambridge Audio Cambridge Audio USB Audio 2.0
 real:0 137 1146 1 0 -52 0 415080 214420 select I<s - 0:06.55 musicpd /usr/local/etc/musicpd.conf
 ```
 
-另一种通过命令 `top(1)` 检查 `musicpd(1)` 是否正确以实时模式启动的方法：
+另一种方法是用 `top(1)` 检查 `musicpd(1)` 是否已正确以实时模式启动：
 
 ```sh
 # top -p `pgrep -d "," musicpd`
@@ -404,7 +404,7 @@ Jan 21 21:53:48 freebsd kernel: uaudio_chan_play_sync_callback: Comparing 44099 
 
 ## FreeBSD 中的图形均衡器
 
-FreeBSD 系统的声音驱动（`sound(4)`）中实现了一款简单的软件图形均衡器（equalizer），支持实时调节低音和高音。内核默认编译时，均衡器调节频率为 62 Hz 和 16 kHz，也可以通过编译内核时指定其他参数进行更改。要启用均衡器，需要在文件 `/boot/loader.conf` 中设置参数 `hint.pcm.%d.eq`（启用后需重启系统）：
+FreeBSD 的声音驱动（`sound(4)`）内置了一款简单的软件图形均衡器（equalizer），可实时调节低音和高音。内核默认按 62 Hz 和 16 kHz 两个频率进行调节；编译内核时指定其他参数即可更改。要启用均衡器，在文件 `/boot/loader.conf` 中设置 `hint.pcm.%d.eq` 参数（设置后需重启系统）：
 
 ```sh
 #/boot/loader.conf
@@ -412,13 +412,13 @@ FreeBSD 系统的声音驱动（`sound(4)`）中实现了一款简单的软件�
 hint.pcm.5.eq=1
 ```
 
-启用 `hint.pcm.%d.eq` 后，混音器应用中会出现额外的低音和高音调节控件。我们可以使用图形界面应用 `mixertui(1)` 或系统命令 `mixer(1)` 来设置这些参数，例如：
+启用 `hint.pcm.%d.eq` 后，混音器应用中会多出低音和高音调节控件。可以用图形界面程序 `mixertui(1)` 或系统命令 `mixer(1)` 来设置，例如：
 
 ```sh
 mixer -f /dev/mixer5 vol=0.75 pcm=0.75 bass=0.82 treble=0.76
 ```
 
-系统会返回设置的数值及其状态：
+系统会回显所设数值及其状态：
 
 ```sh
 vol.volume: 0.75:0.75 -> 0.75:0.75
@@ -435,7 +435,7 @@ pcm5:mixer:  on uaudio0 (play)
 <img width="738" height="410" alt="image" src="https://github.com/user-attachments/assets/136a312d-a4be-486d-a70f-df5f748a8c2d" />
 
 
-开启并使用图形均衡器参数显然会对音频信号产生干扰。因此，**当均衡器开启时，音频驱动会自动关闭比特完美模式**：
+启用并调节图形均衡器参数，显然会干预音频信号。因此，**均衡器一旦开启，音频驱动就会自动关闭比特完美模式**：
 
 ```sh
 # sysctl dev.pcm.5 | grep bitperfect
@@ -447,12 +447,12 @@ pcm5:mixer:  on uaudio0 (play)
 dev.pcm.5.bitperfect: 0
 ```
 
->音频均衡有可能引入一定的失真或音质劣化风险，尤其是在过度使用时。为防止这种情况，FreeBSD 声音驱动提供了两个参数：`hw.snd.vpc_0db` 和 `dev.pcm.%d.eq_preamp`（官方文档尚未详细描述）。这两个参数分别设置声卡驱动和均衡器的相对“零”音量级别，通常能为均衡计算留出更大的余量以避免失真：
+>音频均衡可能引入失真，也有劣化音质的风险，过度使用尤其如此。为防止这种情况，FreeBSD 声音驱动提供了两个参数：`hw.snd.vpc_0db` 和 `dev.pcm.%d.eq_preamp`（官方文档尚未详细说明）。这两个参数分别为声卡驱动和均衡器设定相对的“零”音量电平，一般来说，能让均衡运算有更大的余量，避免失真：
 >
->- `hw.snd.vpc_0db` —— 默认启用，值为 `45`。增大该参数（即降低音量级别）会为经过均衡校正后的频率处理提供更大的动态范围。
->- `dev.pcm.%d.eq_preamp` —— 默认值为 `0`，范围为 -9 dB 至 +9 dB。例如，设置为 `-5` 表示先将整个音频流整体衰减 5 dB（相对于最大增益），后续的放大均基于该点（0 dB）进行。这样听感音量会降低，但如上所述，可以更好地补偿因均衡放大某些频率产生的失真。
+>- `hw.snd.vpc_0db` —— 默认启用，值为 `45`。增大该值（即降低音量电平），可为均衡校正后处理的频率留出更大的范围。
+>- `dev.pcm.%d.eq_preamp` —— 默认值为 `0`，范围为 -9 dB 至 +9 dB。例如设为 `-5`，就是先把整个音频流衰减 5 dB（相对于最大增益），之后的放大都以这一点（0 dB）为基准。听感音量因此变小，但如上所述，能更好地补偿均衡放大某些频率而产生的失真。
 >
->这两个参数建议交替使用，通常配置到文件 `/etc/sysctl.conf`，也可以在运行时直接设置。
+>这两个参数最好交替使用，一般写入文件 `/etc/sysctl.conf`，也可以在运行时直接设置。
 
 示例：
 
@@ -474,25 +474,25 @@ dev.pcm.5.eq_preamp: +0.0dB -> -5.0dB
 
 ## 高品质均衡器——FFmpeg 滤镜
 
-在发烧友圈里，是否使用音频均衡器一直存在着不同的看法。一方面，纯粹主义者主张尽可能自然、不做任何修改地还原声音；另一方面，实用主义者建议使用图形均衡器，根据个人喜好、房间声学条件或音响设备的缺陷进行调节。
+在发烧友圈里，是否使用音频均衡器一向众说纷纭。纯粹派主张尽可能自然地还原声音，不做任何修饰；实用派则建议使用图形均衡器，按个人喜好、房间声学条件来调音，或补偿音响设备的缺陷。
 
-也可以折中，即适度使用均衡器，寻找自然音质与个性化调音之间的平衡点。合适的图形均衡器能在不引入明显失真的情况下提升听感质量。
+也可以折中：适度使用均衡器，在自然音质与个性化调音之间寻找平衡。合适的图形均衡器能在不明显失真的前提下提升听感。
 
-FFmpeg 项目中的 [libavfilter](https://ffmpeg.org/ffmpeg-filters.html) 库提供了极佳的高级滤镜。我们可以在 MPD 播放器中轻松使用它们，FFmpeg 同时承担信号解码角色。FreeBSD ports 仓库中的 MPD 已内置了 libavfilter 库，而 Debian 12 需要从 `backports` 仓库更新 MPD 以支持该功能。
+[FFmpeg 项目](https://ffmpeg.org/)的 [libavfilter](https://ffmpeg.org/ffmpeg-filters.html) 库就提供了这样出色的高级滤镜。我们可以在 MPD 播放器中轻松用上它们，FFmpeg 同时充当信号解码器。FreeBSD ports 仓库中的 MPD 已内置 libavfilter，Debian 12 则需从 `backports` 仓库更新 MPD 才能支持。
 
-当然，使用均衡器时无法实现完全的比特完美模式，但在我们的配置中，比特完美信号传递到 FFmpeg 解码器，并通过 libavfilter 送达 DAC 设备或声卡。**这种图形均衡器在音质上远胜于 FreeBSD `sound(4)` 驱动实现的系统均衡器和 Linux 中的 `alsaequal` 插件。**
+当然，用均衡器就谈不上完全的比特完美模式；不过在本配置中，比特完美信号会在数据链中送入 FFmpeg 解码器，再经 libavfilter 送到 DAC 设备或声卡。**这类图形均衡器的音质，远胜 FreeBSD `sound(4)` 驱动实现的系统均衡器，以及 Linux 的 `alsaequal` 插件。**
 
-在 FreeBSD 和 Linux 上启用 FFmpeg 滤镜前，也应先关闭系统均衡器。
+在 FreeBSD 和 Linux 上启用 FFmpeg 滤镜之前，也别忘了先关闭系统均衡器。
 
 ## 使用 FFmpeg 滤镜配置 MPD
 
-利用 FFmpeg 及其 libavfilter 库作为 MPD 播放器的图形均衡器，我们主要关注以下滤镜：[bass](https://ffmpeg.org/ffmpeg-filters.html#bass_002c-lowshelf)、[treble](https://ffmpeg.org/ffmpeg-filters.html#treble_002c-highshelf) 和 [anequalizer](https://ffmpeg.org/ffmpeg-filters.html#anequalizer)。这样不仅能在 FreeBSD 实现高品质的软件均衡器，也能在 Linux 中同样使用。此外，FFmpeg 滤镜还适合基于 MPD 的流媒体系统。
+用 FFmpeg 及其 libavfilter 库充当 MPD 播放器的图形均衡器时，我们主要关注以下滤镜：[bass](https://ffmpeg.org/ffmpeg-filters.html#bass_002c-lowshelf)、[treble](https://ffmpeg.org/ffmpeg-filters.html#treble_002c-highshelf) 和 [anequalizer](https://ffmpeg.org/ffmpeg-filters.html#anequalizer)。这样，不仅 FreeBSD，Linux 上也能实现高品质的软件均衡器。此外，FFmpeg 滤镜在基于 MPD 的流媒体系统中同样好用。
 
-启用滤镜时，需要在 MPD 配置文件 `musicpd.conf` 中添加一个新的 `filter {}` 区块，用于定义滤镜（或多个滤镜），并在 `audio_output {}` 区块中添加滤镜。同时确保 `mixer_type` 和 `replay_gain_handler` 参数设置正确，适合比特完美模式。系统配置方面保持之前 **FreeBSD 与音频子系统配置** 中描述的方案。
+启用滤镜时，在 MPD 配置文件 `musicpd.conf` 中新增 `filter {}` 区块，在其中定义滤镜（可定义多个），再在 `audio_output {}` 区块中引用该滤镜。同时要确保 `mixer_type` 和 `replay_gain_handler` 两个参数适合比特完美模式。系统配置则仍沿用 **FreeBSD 与音频子系统配置** 一节所述的方案。
 
 ### FFmpeg —— bass 与 treble 滤镜示例
 
-示例组合了 `bass` 和 `treble` 滤镜：
+下面的示例组合了 `bass` 和 `treble` 滤镜：
 
 ```sh
 filter {
@@ -512,10 +512,10 @@ audio_output {
 
 滤镜说明：
 
-- `bass` —— 在 62 Hz 频率处以 120 Hz 带宽提升 10 个点，使用 64 位数据的浮点精度运算；
-- `treble` —— 在 16 kHz 频率处以 8 kHz 带宽提升 3 个点，使用 64 位数据的浮点精度运算。
+- `bass` —— 以 120 Hz 带宽在 62 Hz 处提升 10 个点，采用针对 64 位数据的浮点精度运算；
+- `treble` —— 以 8 kHz 带宽在 16 kHz 处提升 3 个点，同样采用针对 64 位数据的浮点精度运算。
 
->这两个滤镜中非常重要的参数是 `n`，它负责对信号进行归一化。简单来说，`n` 会实时自动降低信号振幅（音量），从而扩展计算范围，避免失真和杂音的产生。
+>这两个滤镜中，`n` 参数非常重要，它负责对信号做归一化。简单来说，`n` 会实时自动降低信号振幅（音量），为运算留出更大范围，从而避免失真和杂音。
 
 基于上述滤波器的频率响应可视化：
 
@@ -524,9 +524,9 @@ audio_output {
 
 ### FFmpeg – 滤镜 anequalizer
 
-FFmpeg 库中还有一个值得注意的滤镜，即 `anequalizer`。它是一个多通道参数均衡器，基于模拟的切比雪夫（Chebyshev）和巴特沃斯（Butterworth）滤波器（由于通带信号失真较小，建议用于音频应用）。`anequalizer` 滤镜的系数可以根据中心频率、峰值增益、带宽和带宽增益来计算。
+FFmpeg 库中还有一个值得注意的滤镜：`anequalizer`。它是多通道参数均衡器，基于切比雪夫（Chebyshev）和巴特沃斯（Butterworth）模拟滤波器（通带内信号失真较小，因此推荐用于音频）。`anequalizer` 滤镜的系数可按中心频率、峰值增益、带宽和带宽增益计算。
 
-上述通过 `anequalizer` 构建的用于 MPD 的 `bass` 和 `treble` 滤波器的特性定义如下：
+上述用 `anequalizer` 为 MPD 构建 `bass` 和 `treble` 滤波器的特性，其定义如下：
 
 ```sh
 filter {
@@ -536,9 +536,9 @@ filter {
 }
 ```
 
-正如你所见，使用滤镜 `anequalizer`，我们几乎可以构建任意图形均衡器的特性。但有一个注意点——它缺少对处理后信号进行归一化的选项，无法消除滤波处理带来的失真。而这种失真在 `g` 参数增益值为 3 时就能听出来。音频驱动的参数，比如 `hw.snd.vpc_0db`，在这里不起作用，因为信号振幅仅在滤波之后才被驱动程序降低。唯一的解决办法是使用 MPD 中的软件音量混合器。设置为 40% 时，即使 `g=10`，也不会听到失真，虽然这并不是获得理想音质的最佳方式。
+正如所见，用 `anequalizer` 滤镜几乎可以构建任意图形均衡器的特性。但有一点要注意：它没有对处理后信号做归一化的选项，无法消除滤波处理带来的失真。`g` 参数增益刚到 3，这种失真就能听出来。`hw.snd.vpc_0db` 之类的音频驱动参数在这里不管用，因为驱动是在滤波之后才降低信号振幅的。唯一的办法是使用 MPD 的软件音量混合器。设为 40% 时，即使 `g=10` 也听不到失真，不过这并不是获得理想音质的最佳方式。
 
-我们通过设置 MPD 的 `mixer_type` 参数来启用软件音量混合器，配置如下：
+在 MPD 中设置 `mixer_type` 参数，即可启用软件音量混合器：
 
 ```ini
 mixer_type "software"
@@ -546,7 +546,7 @@ mixer_type "software"
 
 ### 设计 anequalizer 滤镜的特性
 
-可以通过 [Intona fima 的 DSP 编辑器](https://intona.eu/lpi/index.html) 设计和可视化 `anequalizer` 滤镜特性波形及其参数。
+用 [Intona fima 的 DSP 编辑器](https://intona.eu/lpi/index.html)，可以设计和可视化 `anequalizer` 滤镜的特性曲线及其参数。
 
 下面这个滤镜定义的等效表达：
 
@@ -561,17 +561,27 @@ peq 62Hz q0.51 10dB
 peq 16kHz q2 3dB
 ```
 
-定义中给出的 `w` 参数所对应的 `q` 参数（[Q 因子](https://en.wikipedia.org/wiki/Q_factor)）由以下关系确定：
+定义中给出的 `w` 参数，与 `q` 参数（[Q 因子](https://en.wikipedia.org/wiki/Q_factor)）的对应关系如下：
 
-<img width="172" height="88" alt="~4WTCG370H5}1%QEL 750 U" src="https://github.com/user-attachments/assets/0d57c3cd-c885-4a08-a758-4c0365a6612d" />
+``` math
+\left. q = \frac{f}{w}\Longrightarrow w = \frac{f}{q} \right.
+```
 
 
-我建议你设计一个符合自己喜好的图形均衡器。
+不妨按自己的喜好设计一款图形均衡器。
 
 ## 总结
 
-本文涵盖了如何配置 FreeBSD 系统及其音频子系统以获得最佳音质，讨论了进程架构的多个方面，包括 FreeBSD 系统的实时调度器、比特完美信号模式，以及如何启用系统均衡器并正确配置以提升音频处理质量。最后，我展示了如何在 MPD 播放器中使用 FFmpeg 滤镜实现高质量的图形均衡器（这部分内容也推荐给 Linux 用户）。音频轨道的最终阶段及其产生的音质，更多地取决于硬件规格：声卡、DAC、耳机、功放、音箱等。所以可以说，真正的音频冒险才刚刚重新开始 😉
+本文介绍了如何配置 FreeBSD 系统及其音频子系统以获得最佳音质，也讨论了音频处理架构的几个方面：FreeBSD 的实时调度器、比特完美信号模式，以及如何启用并正确配置系统均衡器以提升音频处理质量。最后，我演示了如何在 MPD 播放器中使用 FFmpeg 滤镜实现高品质的图形均衡器（这一部分也推荐 Linux 用户阅读）。音频链路的最后一段和最终音质，更多取决于硬件规格：声卡、DAC、耳机、功放、音箱等。所以可以说，音频的冒险才刚刚重新开始 😉
+
+我还推荐我的下一篇文章：**[FreeBSD audio diagnostics and optimization](https://m4c.pl/blog/freebsd-audio-diagnostics-and-optimization/)**，它是一份全面的指南，尤其适合以比特完美模式和实时方式运行的 USB DAC 设备与音乐接口。文中对音响系统分析与校准的实用解决方案做了扎实的记录。
+
+译注：以下更新节来自原文后续版本。
+
+### 更新（2026 年 1 月 29 日）
+
+我推荐 Christos Margiolis 在季刊“FreeBSD Journal”上发表的 **[Vox FreeBSD: How Sound Works](https://freebsdfoundation.org/our-work/journal/browser-based-edition/freebsd-15-0/vox-freebsd-how-sound-works/)** 一文：它全面讨论了 FreeBSD 的声音子系统架构——从 1993 年 VoxWare 驱动的历史，到 sound(4) 架构与 OSS API，再到虚拟通道实现、音频处理和比特完美支持的细节。文中还介绍了 FreeBSD 15.0 的最新改进，包括 USB 音频设备的热插拔、对 qqueue(2) 的支持，以及 sndctl(8)、mixer(8) 和 virtual_oss(8) 等工具，并展望了将这套系统用于音乐制作的前景。
 
 ---
 
-作者简介：我的名字是 Marcin Szewczyk-Wilgan，我是一名全栈设计师。专业从事排版、出版设计和视觉传播。作为认证的 UX 设计师，我还基于 WordPress 和 Woocommerce 创建可用性高、排名靠前的网站和网店。此外，我管理着 Linux 和 FreeBSD 系统，提供主机托管、存储和安全服务。联系邮箱：contact@m4c.pl。
+作者简介：我叫 Marcin Szewczyk-Wilgan，是一名全栈设计师，专业从事排版、出版设计和视觉传播。作为认证的 UX 设计师，我还基于 WordPress 和 Woocommerce 制作易用、排名靠前的网站和网店。此外，我管理 Linux 和 FreeBSD 系统，主要负责主机托管、数据存储、备份和安全。联系邮箱：contact@m4c.pl。

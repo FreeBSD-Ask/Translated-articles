@@ -4,11 +4,11 @@
 - 发布时间：2021/10/19
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 
-FreeBSD 12.3-PRERELEASE 的首批快照终于 [可用](https://lists.freebsd.org/archives/freebsd-snapshots/2021-October/000005.html) 了。这意味着我们能在一个新的 ZFS 启动环境中尝试它们，而无需打扰当前运行的 13.0-RELEASE 系统。我们无法像平常那样从当前 ZFS 启动环境创建新的启动环境并将其升级到新版本，因为 12.3 的主版本比 13.0 还要旧（译注：旧版 FreeBSD 不识别新版的 ZFS）。
+FreeBSD 12.3-PRERELEASE 的首批快照终于 [可用](https://lists.freebsd.org/archives/freebsd-snapshots/2021-October/000005.html) 了。这意味着我们可以在新的 ZFS 启动环境里试用它们，而不必动当前正在运行的 13.0-RELEASE 系统。由于 12.3 的主版本比 13.0 还旧，我们没法走平常的路子：从当前启动环境建一个新的启动环境，再把它升级到新版本（译注：旧版 FreeBSD 不识别新版的 ZFS）。
 
-在 FreeBSD 发布流程中，这有点悖论：当 12.3-RELEASE 发布时，它可能包含一些比今年早些时候发布的 13.0-RELEASE 更新的提交和功能。当然，并非所有提交到 HEAD 的内容都会自动进入 12-STABLE 或 13-STABLE，但大多数都会。只有最大的变更会被限制在 14.0-RELEASE，当然，这大概会在 2022 年中期其发布流程进行时出现。
+FreeBSD 的发布流程说来有点矛盾：12.3-RELEASE 发布时，其中一些提交和功能会比今年早些时候发布的 13.0-RELEASE 还新。当然，提交到 HEAD 的内容并非都会自动进入 12-STABLE 或 13-STABLE，但大多数会。只有最大的改动才会仅限于 14.0-RELEASE；当然，那大概要等到 2022 年中期、14.0 走发布流程的时候。
 
-关于 FreeBSD 上的 ZFS 文件系统，有一点需要注意。人们常常将“真正的” ZFS 启动环境与它的替代品混淆，比如 Btrfs 快照或 Ubuntu 使用 **zsysctl(8)** 命令管理的快照。不幸的是，它们只是快照，并非完整的可写克隆（或完整独立的 ZFS 数据集）。它们可以冻结系统状态，从而在更新软件包后能够恢复到工作配置，但你无法像创建另一个独立的 ZFS 启动环境那样，安装其他独立版本的系统作为新的 ZFS 数据集。
+关于 FreeBSD 上的 ZFS 文件系统，有一点需要注意。人们常常把“真正的” ZFS 启动环境与它的所谓替代品混淆，比如 Btrfs 快照，或 Ubuntu 用 **zsysctl(8)** 命令管理的快照。不幸的是，它们只是快照，并非完整的可写克隆（或完整独立的 ZFS 数据集）。它们能把系统状态定格在某一时刻，比如更新软件包之后，你还能回到正常工作的配置；但你无法把另一个独立版本的系统装成另一个 ZFS 数据集，使它成为独立的 ZFS 启动环境。
 
 ## 创建新的 ZFS 数据集
 
@@ -89,9 +89,9 @@ host # exa -ld /var/tmp/12.3/usr/lib32
 drwxr-xr-x - root 2021-10-18 13:45 /var/tmp/12.3/usr/lib32
 ```
 
-## 安装与主机相同的 Packages
+## 安装与主机相同的软件包
 
-使用 **pkg prime-list**，我们可以获取当前运行系统上手动安装的所有 **pkg(8)** 软件包。你也可以省略此步骤，或者只安装你需要的软件包，而不是全部安装。
+使用 **pkg prime-list**，我们可以获取当前运行系统上手动安装的所有 **pkg(8)** 软件包。你也可以跳过这一步，或者只装需要的软件包，不必全部安装。
 
 ```sh
 host # pkg prime-list > /var/tmp/12.3/pkg.prime-list
@@ -123,9 +123,9 @@ pkg: No packages available to install matching 'ramspeed' have been found in the
 pkg: No packages available to install matching 'vim-console' have been found in the repositories
 ```
 
-如我们所见，在 FreeBSD 13.0-RELEASE 系统中安装的一些软件包，目前在 FreeBSD 12.3-PRERELEASE 系统的 **pkg(8)** “**latest**” 分支中不可用。这种情况有时会发生，例如某些软件包构建失败——但你可以假设这些软件包在一周左右会重新可用，因为 **pkg(8)** 软件包会在 “**latest**” 分支中进行重建。
+可以看到，我们在 FreeBSD 13.0-RELEASE 上装的一些软件包，目前在 FreeBSD 12.3-PRERELEASE 的 **pkg(8)** “**latest**” 分支中不可用。这种情况有时是因为某个软件包构建失败，但可以认为，这些软件包大约一周后就会恢复可用，因为 “**latest**” 分支的 **pkg(8)** 软件包就是按这个周期重建的。
 
-接下来我们将移除缺失的软件包，并重命名一些在 FreeBSD 12.x 版本中名称可能不同的软件包。
+接下来我们移除缺失的软件包，并给一些软件包改名，它们在 FreeBSD 12.x 中可能另有名称。
 
 ```sh
 BE # sed -i '' \
@@ -152,7 +152,7 @@ The process will require 11 GiB more space.
 BE # rm pkg.prime-list
 ```
 
-一个小时左右后，我们的软件包已经安装完成。
+大约一小时后，软件包就装好了。
 
 ```sh
 BE # pkg stats
@@ -169,7 +169,7 @@ Remote package database(s):
 
 ## 复制配置文件
 
-现在你可以重启到一个干净且未配置的 FreeBSD 系统，但你也可以从当前正在使用的安装中复制配置文件。以下是我复制的文件。
+现在你可以重启进入一个纯净、尚未配置的 FreeBSD 系统，也可以从当前正在使用的安装里复制配置文件。以下是我复制的文件。
 
 首先是来自基本系统 **/etc** 和 **/boot** 目录的文件。
 
@@ -227,7 +227,7 @@ host # for I in /boot/loader.conf        \
 /var/cron/tabs/root
 ```
 
-接下来是已安装包在 **/usr/local/etc** 目录下的配置文件。
+接下来是已安装软件包在 **/usr/local/etc** 下的配置文件。
 
 ```sh
 host # for I in /usr/local/etc/X11/xdm/Xresources \
@@ -286,7 +286,7 @@ host # for I in /usr/local/etc/X11/xdm/Xresources \
 
 ## 添加用户并设置密码
 
-现在你应该添加常规用户，并为该用户和 root 账户设置密码。
+现在应该添加普通用户，并为该用户和 root 账户设置密码。
 
 ```sh
 BE # pw useradd vermaden -u 1000 -d /home/vermaden -G wheel,operator,video,network,webcamd,vboxusers
@@ -319,7 +319,7 @@ host # shutdown -r now
 
 ## 测试新系统
 
-12.3-PRERELEASE 系统对我来说启动正常。我能够登录并像平常一样使用系统。需要注意的一点是 ZFS 池。我有另一个启用了 **zstd** 压缩的新 ZFS 池，但我无法导入该 ZFS 池，因为 FreeBSD 12.3-PRERELEASE 使用的不是 OpenZFS 2.0，而是 FreeBSD 内部的旧版本 ZFS。
+12.3-PRERELEASE 系统对我来说启动正常。我能够登录并像平常一样使用系统。需要注意的一点是 ZFS 池。我还有一个较新的 ZFS 池，启用了 **zstd** 压缩，但我无法导入它，因为 FreeBSD 12.3-PRERELEASE 用的不是 OpenZFS 2.0，而是 FreeBSD 内部的旧版 ZFS。
 
 ```sh
 # zpool import data
@@ -331,7 +331,7 @@ This pool uses the following feature(s) not supported by this system:
 cannot import 'data': unsupported version or feature
 ```
 
-请记住这一点……但你也可以从 FreeBSD Ports 安装更新的 OpenZFS，这正是我们接下来要做的。
+记住这一点……不过你也可以从 FreeBSD Ports 安装较新的 OpenZFS，这正是我们接下来要做的。
 
 ```sh
 # pkg install -y openzfs openzfs-kmod
@@ -406,19 +406,19 @@ BE # diff -u /boot/loader.conf.ZFS /boot/loader.conf
 BE # shutdown -r now
 ```
 
-重启并再次尝试后，我成功导入了那个更新的 ZFS 池。
+重启并再次尝试后，我成功导入了那个较新的 ZFS 池。
 
 希望你会觉得这篇指南有用。
 
 欢迎随时提出你的建议。
 
-## 更新 1 – 安装更新版本时的注意事项
+## 更新 1 – 安装较新版本时的注意事项
 
-本指南撰写时，我尝试在之前使用 FreeBSD 13.0 的系统上安装 FreeBSD 12.3，因此无需更新 *bootcode*。我刚在同一台 13.0 系统上尝试安装 13.1，这时需要执行以下两个步骤来更新 *bootcode*。
+本指南撰写时，我是在一台之前跑 FreeBSD 13.0 的系统上安装 FreeBSD 12.3，所以无需更新 *bootcode*。我刚在同一台 13.0 系统上试了 13.1，这次则需要以下两个步骤来更新 *bootcode*。
 
 ### UEFI
 
-对于 UEFI 分区，你需要从 13.1 安装中复制 **/boot/loader.efi** 文件，即 **/var/tmp/13.1** 目录。使用的命令如下。
+对于 UEFI 分区，你需要从 13.1 的安装中复制 **/boot/loader.efi** 文件，也就是 **/var/tmp/13.1** 目录。命令如下。
 
 ```sh
 host # gpart show -p ada1
@@ -437,7 +437,7 @@ host # cp /var/tmp/13.1/boot/loader.efi /mnt/efi/boot/bootx64.efi
 
 ### BIOS
 
-对于以传统 BIOS 模式启动的系统，你需要使用以下 **gpart(8)** 命令。
+对于以传统 BIOS 模式启动的系统，则需要改用以下 **gpart(8)** 命令。
 
 ```sh
 host # cd /var/tmp/13.1/boot
@@ -448,4 +448,4 @@ partcode written to ada1p2
 bootcode written to ada1
 ```
 
-由于 FreeBSD 通常安装为 **BIOS+UEFI** 启动模式兼容，因此这两个步骤都需要执行。
+FreeBSD 通常以兼容 **BIOS+UEFI** 的方式安装，因此这两个步骤都需要执行。

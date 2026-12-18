@@ -7,21 +7,21 @@
 
 ## 1、开始
 
-我想在 Bhyve 的 Windows 虚拟机中使用主机设备，所以尝试进行了 PCI 直通的设置。作为管理软件，我使用了 vm-bhyve，因此在这个前提下我会提供以下说明。关于 vm-bhyve 的内容在搜索时可以找到相当多的解释，请参考那些资料。
+我想在 Bhyve 的 Windows 虚拟机中使用主机设备，于是试着配置了 PCI 直通。管理软件用的是 vm-bhyve，所以下面的说明都以它为前提。vm-bhyve 搜一下就有不少说明，请参考那些资料。
 
-硬件是我去年购买的，就是这篇文章里写到的那台。[https://qiita.com/yshdsnd/items/e8ba8d417851ae56f2fc](https://qiita.com/yshdsnd/items/e8ba8d417851ae56f2fc) 只不过内存已经增加到了 128GB。FreeBSD 使用的是 13.1-STABLE。
+硬件是去年买的，就是这篇文章里写到的那台。[https://qiita.com/yshdsnd/items/e8ba8d417851ae56f2fc](https://qiita.com/yshdsnd/items/e8ba8d417851ae56f2fc) 不过内存已经加到 128GB。FreeBSD 用的是 13.1-STABLE。
 
 ## 2. 物理机（硬件）设置
 
-PCI 直通需要使用 VT-d 功能。由于默认情况下通常被禁用，因此请进入 UEFI 菜单并启用 VT-d。
+PCI 直通需要 VT-d 功能。这项功能默认通常是关闭的，请进入 UEFI 菜单把它打开。
 
 ![image](https://github.com/FreeBSD-Ask/Translated-articles/assets/10327999/c905e5b1-2890-41e3-80af-0917bce19556)
 
-虽然本次不会使用，但我们也一并启用了 SR-IOV。
+这次用不到，但我们也顺手启用了 SR-IOV。
 
 ## 3. 物理机（软件）设置
 
-首先，我们需要查找所需设备的 ID。虽然你可以使用 `pciconf`，但是 vm-bhyve 的 `vm passthru` 命令更加简便。
+首先，查一下要用设备的 ID。用 `pciconf` 也行，不过 vm-bhyve 的 `vm passthru` 命令更简单。
 
 ```
 # vm passthru
@@ -49,9 +49,9 @@ none0       3/0/0       No           Killer E3000 2.5GbE Controller
 xhci1       4/0/0       No           -
 ```
 
-这里的最后一个 NIC（Killer E3000 2.5GbE 控制器）和 xhci1 设备我想在 Windows 中使用。
+我想在 Windows 中使用列表最后的 NIC（Killer E3000 2.5GbE 控制器）和 xhci1 设备。
 
-然后，在/boot/loader.conf 中，将要预留为直通设备的设备进行记录。
+接着，在 /boot/loader.conf 中登记要预留作直通的设备。
 
 `/boot/loader.conf`：
 
@@ -64,7 +64,7 @@ vmm_load="YES"
 pptdevs="3/0/0 4/0/0"
 ```
 
-在 pptdevs 中，写入之前使用 `vm passthru` 显示的 ID。同时，在这里必须明确加载 vmm 模块。这是因为如果不这样做，xhci 驱动程序会首先识别设备，导致无法将其预留为直通设备。如果你只想使用没有 FreeBSD 驱动程序的 Killer E3000 2.5GbE 控制器，则无需显式写入 vmm 模块。它会在启动 bhyve 时自动加载。
+把刚才 `vm passthru` 显示的 ID 写进 pptdevs。另外，这里一定要显式加载 vmm 模块。因为不这样做的话，xhci 驱动会先认出设备，就没法再把它预留成直通设备了。如果你只想用 FreeBSD 没有驱动的 Killer E3000 2.5GbE 控制器，就不必显式写 vmm 模块，启动 bhyve 时它会自动加载。
 
 编辑 `loader.conf` 后，重新启动操作系统，然后再次运行 `vm passthru`。
 
@@ -94,12 +94,12 @@ ppt0       3/0/0        Yes          Killer E3000 2.5GbE Controller
 ppt1       4/0/0        Yes          -
 ```
 
-指定的设备已被注册为 ppt0、ppt1 等直通设备。
+指定的设备已经注册为 ppt0、ppt1 等直通设备。
 
 ## 4. 虚拟机启动设置
 
-将直通设备注册到 vm-bhyve 的配置文件中。
-由于已经创建了名为 "windows" 的虚拟机，因此可以通过执行 `vm config windows` 来编辑配置文件。
+把直通设备登记到 vm-bhyve 的配置文件中。
+由于已经建好了名为“windows”的虚拟机，执行 `vm config windows` 即可编辑配置文件。
 
 ```
 loader="uefi"
@@ -133,7 +133,7 @@ passthru0="3/0/0"
 passthru1="4/0/0"
 ```
 
-使用 `passthruX="BUS/SLOT/FUNC"` 的格式进行记录。只需将 vm passthru 显示的内容直接复制到这里即可。虽然与 passthru 无关，但是在最近的-STABLE 版本中，添加了通过 VNC 连接时指定键盘映射的选项（-K），这样即使通过日语键盘使用，也不再出现无法正确输入符号的情况。这个选项已经被添加到了 `bhyve_options` 中。
+按 `passthruX="BUS/SLOT/FUNC"` 的格式填写。把 vm passthru 显示的内容原样抄过来就行。另外，和 passthru 无关：最近的 -STABLE 版本新增了一个选项（-K），用于指定通过 VNC 连接时的键盘映射。这样即使用日语键盘，也不会再出现符号输不进去的情况。我们在 `bhyve_options` 里指定了这个选项。
 
 ## 5. 尝试启动虚拟机
 
@@ -143,15 +143,15 @@ passthru1="4/0/0"
 # vm start windows
 ```
 
-确认在 Windows 的设备管理器中是否已添加。如果需要，安装所需的驱动程序。
+在 Windows 的设备管理器中确认设备已经出现。需要的话，安装驱动程序。
 
-如果一切顺利，你将看到以下情况：ASMedia USB 3.1 eXtensible Host Controller 是直通的设备，下面的 Intel xhci 控制器是 Bhyve 的虚拟设备。再往下的 Killer E3100G 也是直通的设备。
+顺利识别的话就是这样：ASMedia USB 3.1 eXtensible Host Controller 是直通过来的设备，其下的 Intel xhci 控制器是 Bhyve 的虚拟设备。再下面的 Killer E3100G 同样是直通设备。
 
 ![image](https://github.com/FreeBSD-Ask/Translated-articles/assets/10327999/d199ff5a-427d-43cf-9540-c4a3c7e88115)
 
 ## 6. 但是遇到了问题
 
-在 Windows 侧安装驱动程序并重新启动后，bhyve 进程异常终止了。无论尝试多少次都无效。查看日志，显示为 status 4 终止。
+在 Windows 一侧装好驱动并重启后，bhyve 进程异常终止了。试多少次都不行。看日志，是以 status 4 退出的。
 
 日志内容如下：
 
@@ -167,10 +167,10 @@ passthru1="4/0/0"
 12月 16 19:13:18: stopped
 ```
 
-从配置文件中删除 passthru 后，可以顺利启动。此外，如果重新启动主机后再启动，也可以正常工作。然而，如果重新启动虚拟机，它又无法启动了。
+从配置文件中删除 passthru 后，就能顺利启动。另外，重启主机后再启动，也能正常工作。然而，重启虚拟机后，它又启动不了了。
 
-我认为可能是由于需要重新初始化直通设备，但由于某种问题而未能成功。尽管如此，我仍无法找到解决方法。每次重启虚拟机都需要重启主机，那虚拟机就没什么意义了，实在令人困扰……如果有人知道解决方法，请告诉我。
+我想，也许是直通设备需要重新初始化，但出了什么问题没做成，不过我没能解决。每次重启虚拟机都得重启主机，那虚拟机就没意义了，真让人头疼……有谁知道解决办法，请告诉我。
 
 ## ※2023 年 1 月 27 日 更新
 
-由于 13-STABLE 的源代码对 bhyve 命令和内核的 vmm 相关部分进行了重大更改，因此我尝试了一下更新到最新的 13-STABLE 版本。令人欣慰的是，现在虚拟机可以正常重新启动了。现在可以放心大胆地使用了。
+13-STABLE 源码树中 bhyve 命令和内核 vmm 相关部分有大幅改动，我抱着试试看的心态更新到了最新的 13-STABLE。结果虚拟机终于能正常重启了。这下可以放心大胆地用了。

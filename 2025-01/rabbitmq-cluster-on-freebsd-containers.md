@@ -4,21 +4,21 @@
 - 作者：𝚟𝚎𝚛𝚖𝚊𝚍𝚎𝚗
 - 2019/06
 
-我真的很喜欢那种小而简单、专注做好一件事并且做得非常好的专用解决方案——也许是因为我太喜欢 UNIX 了。这种理念的好例子是 Minio 对象存储，它实现了 S3 协议，支持分布式集群、纠删码，并内置了 Web 界面，还有许多其他特性——我曾在[《Distributed Object Storage with Minio on FreeBSD》](https://vermaden.wordpress.com/2018/04/16/distributed-object-storage-with-minio-on-freebsd/)一文中介绍过。
+我很喜欢那种小而简单的专用方案：只专心做好一件事，而且做得很好——也许是因为我太喜欢 UNIX 了。Minio 对象存储就是一个好例子：它实现了 S3 协议，支持分布式集群和纠删码，内置 Web 界面，还有许多其他特性。我曾在[《Distributed Object Storage with Minio on FreeBSD》](https://vermaden.wordpress.com/2018/04/16/distributed-object-storage-with-minio-on-freebsd/)一文中介绍过。
 
-RabbitMQ 是又一个这样的例子——它大概是目前最流行的 AMQP 协议实现之一——同样带有小巧、精致的 Web 界面。但它和 Minio 的区别在于“力量”。Minio 的 Web 界面非常基础、面向用户，大多数管理和配置任务都需要通过 CLI 完成。Minio 的 Web 界面主要提供创建/删除 buckets、上传/下载文件等功能。而 RabbitMQ 的 Web 界面则非常强大，一旦启用，你几乎不再需要命令行了，所有事情都可以通过 Web 界面完成。
+RabbitMQ 是又一个这样的例子——它大概是目前最流行的 AMQP 协议实现——同样带有小巧精致的 Web 界面。区别就在于强大程度。Minio 的 Web 界面非常基础、面向用户，大多数管理和配置任务还得靠命令行完成。它允许在界面上创建/删除 buckets，也能上传/下载文件。RabbitMQ 的 Web 界面则完善得多：一旦启用，你不再需要命令行，所有事情都能在界面上完成。
 
 ![rabbitmq-logo.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/rabbitmq-logo-1.png?w=960)
 
-和 ActiveMQ、Apache Kafka 等其它消息系统相比，根据 Google Trends 的趋势来看，RabbitMQ 非常流行。
+与 ActiveMQ、Apache Kafka 等其他消息系统相比，从 Google Trends 的趋势看，RabbitMQ 非常流行。
 
 ![rabbitmq-trends.jpg](https://vermaden.wordpress.com/wp-content/uploads/2019/06/rabbitmq-trends.jpg?w=960)
 
-今天我想向你展示在 FreeBSD 容器上构建一个带有镜像队列的高度冗余 RabbitMQ 集群的消息系统。
+今天我想向你演示一套 RabbitMQ 消息系统：在 FreeBSD 容器上搭建带镜像队列、冗余度相当高的集群。
 
-在 FreeBSD 提供的所有虚拟化方式中（VirtualBox / Bhyve / QEMU / Jail / Docker），我选择了最轻量的 FreeBSD 容器 —— Jail :🙂:
+在 FreeBSD 支持的各种虚拟化方案中（VirtualBox / Bhyve / QEMU / Jail / Docker），我选择了轻量的 FreeBSD 容器方案——Jail 🙂
 
-图例依旧保持不变。
+图例还是老样子。
 
 在 **host** 系统上以 **root** 用户执行的命令：
 
@@ -40,7 +40,7 @@ rabbitX # command
 
 ## Jail 配置
 
-首先我们将创建用于本次部署的基础 Jail。host 系统与这些 *Jail 容器* 都使用 FreeBSD 11.2-RELEASE 系统。
+首先，为本次部署创建基础 Jail。host 系统和这些 *Jail 容器* 都使用 FreeBSD 11.2-RELEASE。
 
 
 ```sh
@@ -52,11 +52,11 @@ host # for I in 1 2; do echo ${I}; mkdir -p /jail/rabbit${I}; tar --unlink -xpJf
 host #
 ```
 
-我们现在已经有了 2 个空的、干净的 Jail。
+现在我们有了 2 个干净的空 Jail。
 
-接下来要把这些 Jail 的配置加入 **`/etc/jail.conf`** 文件中。
+接下来把这些 Jail 的配置写进 **`/etc/jail.conf`**。
 
-因为我使用的是笔记本作为 Jail 的宿主机，所以 Jails 将会绑定无线网卡 **`wlan0`**，并使用 **`192.168.43.10X`** 这些地址。同时我也添加了 **`10.0.0.10X`** 这组地址，主要是为了撰写本文时操作更方便。
+我用笔记本做 Jail 的宿主机，所以这些 Jail 使用无线网卡 **`wlan0`** 和 **`192.168.43.10X`** 这组地址。另外还加了 **`10.0.0.10X`** 网段，主要是为了写本文时操作方便。
 
 ```sh
 host # for I in 1 2
@@ -80,7 +80,7 @@ done
 host #
 ```
 
-这就是配置完成后的 **/etc/jail.conf** 文件的样子。
+配置完成后，**/etc/jail.conf** 的样子如下。
 
 ```ini
 host # cat /etc/jail.conf
@@ -119,7 +119,7 @@ Starting jails: rabbit1.
 Starting jails: rabbit2.
 ```
 
-Jail 已正常运行。
+Jail 运行正常。
 
 
 ```sh
@@ -129,7 +129,7 @@ Jail 已正常运行。
      2  192.168.43.102  rabbit2.local                 /jail/rabbit2
 ```
 
-现在是时候给 Jail 添加 DNS 服务器，以便它们能够访问互联网。
+接下来给这些 Jail 配置 DNS 服务器，让它们能上网。
 
 
 ```sh
@@ -138,7 +138,7 @@ nameserver 1.1.1.1
 nameserver 1.1.1.1
 ```
 
-现在我们将把软件包源从 **“quarterly”** 切换到 **“latest”**。
+现在把软件包源从 **“quarterly”** 切换到 **“latest”**。
 
 ```sh
 host # for I in 1 2; do sed -i '' s/quarterly/latest/g /jail/rabbit${I}/etc/pkg/FreeBSD.conf; done
@@ -150,7 +150,7 @@ host # for I in 1 2; do grep latest /jail/rabbit${I}/etc/pkg/FreeBSD.conf; done
 
 ## 安装 RabbitMQ
 
-现在我们可以安装 RabbitMQ 包了。
+现在可以安装 RabbitMQ 软件包了。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} env ASSUME_ALWAYS_YES=yes pkg install -y rabbitmq; echo; done
@@ -201,7 +201,7 @@ its binary path ("/usr/local/lib/erlang19/bin") to your PATH variable.
 // 对于另一个 rabbit2 Jail，同样执行相同的操作。 //
 ```
 
-让我们验证包 RabbitMQ 是否安装成功。
+我们来验证 RabbitMQ 软件包是否安装成功。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} which rabbitmqctl; done
@@ -211,7 +211,7 @@ host # for I in 1 2; do jexec rabbit${I} which rabbitmqctl; done
 
 ## 配置 RabbitMQ
 
-接下来我们将在 Jail 中配置 **/etc/hosts** 文件。
+接下来配置这些 Jail 里的 **/etc/hosts** 文件。
 
 ```sh
 host # for I in 1 2; do cat >> /jail/rabbit${I}/etc/hosts << __EOF
@@ -222,7 +222,7 @@ __EOF
 done
 ```
 
-……再简单验证。
+……再快速验证一下。
 
 ```sh
 host # cat /jail/rabbit?/etc/hosts | grep 192.168.43 | sort -n | uniq -c
@@ -230,7 +230,7 @@ host # cat /jail/rabbit?/etc/hosts | grep 192.168.43 | sort -n | uniq -c
 2 192.168.43.102 rabbit2
 ```
 
-由于已经安装了 RabbitMQ 包，现在需要启用并启动它。
+RabbitMQ 软件包已经装好，现在需要启用并启动服务。
 
 ```sh
 host # jexec rabbit1 /usr/local/etc/rc.d/rabbitmq rcvar
@@ -240,7 +240,7 @@ rabbitmq_enable="NO"
 #   (default: "")
 ```
 
-如我们所见，需要在每个 Jail 的 **/etc/rc.conf** 文件中设置 **rabbitmq_enable=YES**。
+可以看到，需要在每个 Jail 的 **/etc/rc.conf** 中设置 **rabbitmq_enable=YES**。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} sysrc rabbitmq_enable=YES; done
@@ -256,7 +256,7 @@ Starting rabbitmq.
 Starting rabbitmq.
 ```
 
-现在我们有四个 RabbitMQ 实例已经启动并运行。
+现在有四个 RabbitMQ 实例在运行了。
 
 默认启用的插件列表：无。
 
@@ -301,7 +301,7 @@ rabbit1 # rabbitmq-plugins list
 [  ] rabbitmq_web_stomp_examples       3.7.15
 ```
 
-现在是时候启用 Web 界面插件了。
+接下来启用 Web 界面插件。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} rabbitmq-plugins enable rabbitmq_management; done
@@ -323,9 +323,9 @@ started 3 plugins.
 ```
 
 
-现在我们已经在每个 RabbitMQ FreeBSD Jail 中启用了 Web 界面插件。
+现在，每个 RabbitMQ FreeBSD Jail 中的 Web 界面插件都已启用。
 
-大写的 “**E**” 表示这是我们主动启用的插件，而小写的 “**e**” 表示该插件仅作为其他我们请求启用的插件的“依赖”而被启用。
+大写“**E**”表示这是我们主动启用的插件；小写“**e**”表示它只是作为依赖，随我们启用的其他插件一并启用。
 
 ```sh
 rabbit1 # rabbitmq-plugins list
@@ -366,7 +366,7 @@ rabbit1 # rabbitmq-plugins list
 [  ] rabbitmq_web_stomp_examples       3.7.15
 ```
 
-现在——为了创建集群——我们需要这些 RabbitMQ 实例共享相同的 ERLANG cookie。在 FreeBSD 系统上，ERLANG cookie 位于 **/var/db/rabbitmq/.erlang.cookie**。
+接下来要建集群，这些 RabbitMQ 实例就必须共享同一个 ERLANG cookie。在 FreeBSD 上，ERLANG cookie 位于 **/var/db/rabbitmq/.erlang.cookie**。
 
 ```sh
 rabbot1 # cat /var/db/rabbitmq/.erlang.cookie; echo
@@ -374,7 +374,7 @@ NOEVQNXJDNLAJOSVWNIW
 rabbot1 #
 ```
 
-我们需要先停止 RabbitMQ，以便更改 ERLANG cookie。
+要修改 ERLANG cookie，得先停掉 RabbitMQ。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} service rabbitmq stop; done
@@ -393,7 +393,7 @@ __EOF
 done
 ```
 
-……现在我们需要再次启动它们。
+……然后再把它们启动起来。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} service rabbitmq start; done
@@ -411,7 +411,7 @@ RABBITMQFREEBSDJAILS
 
 ## RabbitMQ 管理用户
 
-现在我们将在 RabbitMQ 实例中创建管理用户 **admin**。
+现在，为这些 RabbitMQ 实例创建管理用户 **admin**。
 
 ```sh
 host # for I in 1 2; do jexec rabbit${I} rabbitmqctl add_user admin ADMINPASSWORD; done
@@ -427,17 +427,17 @@ Setting permissions for user "admin" in vhost "/" ...
 Setting permissions for user "admin" in vhost "/" ...
 ```
 
-我们现在应该可以登录 **[http://192.168.43.101:15672/](http://192.168.43.101:15672/)**（或者 **[http://10.0.0.101:15672/](http://10.0.0.101:15672/)**）的 RabbitMQ 管理页面了。
+现在应该能登录 RabbitMQ 管理页面了：**[http://192.168.43.101:15672/](http://192.168.43.101:15672/)**（或 **[http://10.0.0.101:15672/](http://10.0.0.101:15672/)**）。
 
 ![01-rabbitmq-login.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/01-rabbitmq-login.png?w=960)
 
-登录后，将显示给你实用的 RabbitMQ 仪表板。
+登录后，你会看到一个实用的 RabbitMQ 仪表板。
 
 ![02-rabbitmq-dashboard.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/02-rabbitmq-dashboard.png?w=960)
 
 ## RabbitMQ 集群设置
 
-接下来我们将创建 RabbitMQ 集群。
+接下来创建 RabbitMQ 集群。
 
 ```sh
 rabbit1 # rabbitmqctl cluster_status
@@ -461,7 +461,7 @@ Usage
 rabbitmqctl [--node ] [--longnames] [--quiet] join_cluster [--disc|--ram]
 ```
 
-首先，我们需要停止 RabbitMQ 的“应用程序”，以便加入集群。
+要加入集群，得先停掉 RabbitMQ 的“应用程序”。
 
 ```sh
 rabbit2 # rabbitmqctl stop_app
@@ -491,7 +491,7 @@ Cluster status of node rabbit@rabbit1 ...
  {alarms,[{rabbit@rabbit2,[]},{rabbit@rabbit1,[]}]}]
 ```
 
-现在我们已经形成了两节点的 RabbitMQ 集群。接下来我们将其重命名为 **cluster**。
+现在两节点 RabbitMQ 集群已经建好。接下来把它重命名为 **cluster**。
 
 ```sh
 rabbit1 # rabbitmqctl set_cluster_name rabbit@cluster
@@ -506,13 +506,13 @@ Cluster status of node rabbit@rabbit1 ...
  {alarms,[{rabbit@rabbit2,[]},{rabbit@rabbit1,[]}]}]
 ```
 
-下面是在 Web 界面中查看我们集群的样子。
+下面是集群在 Web 界面中的样子。
 
 ![08-rabbitmq-cluster.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/08-rabbitmq-cluster-1.png?w=960)
 
 ## RabbitMQ 高可用策略
 
-要在 RabbitMQ 中实现 [高可用（镜像）队列](https://www.rabbitmq.com/ha.html)，需要创建 *Policy*（策略）。我们将声明 *Policy* **ha**，它匹配名称以 **ha-** 前缀开头的队列，从而将这些队列配置为在集群中的两个节点上镜像。
+要在 RabbitMQ 中使用 [高可用（镜像）队列](https://www.rabbitmq.com/ha.html)，需要创建 *Policy*（策略）。我们将声明一个名为 **ha** 的 *Policy*，用它匹配名称以 **ha-** 开头的队列，把这些队列镜像到集群的两个节点上。
 
 创建该 *Policy* 的命令如下：
 
@@ -521,15 +521,15 @@ rabbit1 # rabbitmqctl set_policy ha "^ha-\.*" '{"ha-mode":"all","ha-sync-mode":"
 Setting policy "ha-mirror" for pattern "^ha-\." to "{"ha-mode":"all","ha-sync-mode":"automatic"}" with priority "0" for vhost "/" ...
 ```
 
-……或者，你也可以使用 Web 界面来创建该策略。
+……你也可以改用 Web 界面创建。
 
-无论使用哪种方法，最终都会得到所需的 *Policy* **ha**，如下所示。
+无论用哪种方法，最终都会得到所需的 **ha** *Policy*，如下图所示。
 
 ![03-rabbitmq-policy.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/03-rabbitmq-policy-1.png?w=960)
 
 ## 发送消息到队列
 
-现在我们已经有了两节点的 RabbitMQ 集群，并且为名称以 **ha-** 前缀开头的队列启用了高可用功能。接下来我们将测试 RabbitMQ 设置，使用 **send.go** 脚本创建并发送消息到队列——正如你可能猜到的，这个脚本是用 Go 语言编写的。我们需要在 **host** 系统上安装 Go 语言。
+现在两节点 RabbitMQ 集群已经就绪，以 **ha-** 开头的队列也启用了高可用。接下来测试这套 RabbitMQ 设置：用 **send.go** 脚本创建队列并发送消息——正如你可能猜到的，这个脚本是用 Go 写的。我们需要先在 **host** 系统上安装 Go。
 
 ### 安装 Go 语言
 
@@ -555,7 +555,7 @@ host % go version
 go version go1.12.5 freebsd/amd64
 ```
 
-这是 **send.go** 脚本——我们将使用它向 **ha-default** 队列发送 10 条消息。它基于教程 [RabbitMQ Hello World](https://www.rabbitmq.com/tutorials/tutorial-one-go.html)。
+这是 **send.go** 脚本，我们将用它向 **ha-default** 队列发送 10 条消息。它基于 [RabbitMQ Hello World](https://www.rabbitmq.com/tutorials/tutorial-one-go.html) 教程编写。
 
 ```go
 host % cat send.go
@@ -610,7 +610,7 @@ func main() {
 }
 ```
 
-接下来我们将运行它。
+接下来运行它。
 
 ```sh
 host % go run send.go
@@ -619,9 +619,9 @@ send.go:5:3: cannot find package "amqp" in any of:
         /home/vermaden/.gopkg/src/amqp (from $GOPATH)
 ```
 
-我们缺少 Go 语言的包 **amqp**。
+我们还缺 Go 语言的 **amqp** 包。
 
-需要从页面 [https://github.com/streadway/amqp](https://github.com/streadway/amqp) 下载。我们将通过下载整个 ZIP 包的方式获取它。
+需要从 [https://github.com/streadway/amqp](https://github.com/streadway/amqp) 页面下载。我们直接下载整个 ZIP 包来获取它。
 
 ```sh
 host % mkdir -p ~/.gopkg/src
@@ -654,7 +654,7 @@ channel.go         CONTRIBUTING.md     go.mod                  return.go
 client_test.go     delivery.go         integration_test.go     shared_test.go     
 ```
 
-我们还需要确保 **PATH** 和 **GOPATH** 配置正确。为此，需要将它们写入你的交互式 shell 配置文件中。
+还需要确保 **PATH** 和 **GOPATH** 配置正确。为此，把它们写进你的交互式 shell 配置文件。
 
 ```sh
 # GO SHELL SETUP
@@ -663,7 +663,7 @@ export GOPATH=~/.gopkg
 export PATH="${PATH}:~/.gopkg"
 ```
 
-现在我们可以继续向队列发送消息了。
+现在可以继续向队列发送消息了。
 
 ```sh
 host % go run send.go
@@ -680,11 +680,11 @@ host % go run send.go
 %
 ```
 
-**ha-default** 队列已创建并发送了 10 条消息。
+**ha-default** 队列已经创建，并收到了 10 条消息。
 
 ![04-rabbitmq-queue](https://vermaden.wordpress.com/wp-content/uploads/2019/06/04-rabbitmq-queue-1.png?w=960)
 
-现在我们需要从队列中“接收”这些消息，这时 **receive.go** 脚本就派上用场了。它同样基于教程 [RabbitMQ Hello World](https://www.rabbitmq.com/tutorials/tutorial-one-go.html) 。
+现在需要从队列中“接收”这些消息，这就要靠 **receive.go** 脚本了。它同样基于 [RabbitMQ Hello World](https://www.rabbitmq.com/tutorials/tutorial-one-go.html) 教程。
 
 ```go
 host % cat receive.go
@@ -746,7 +746,7 @@ func main() {
 ```
 
 
-这是运行后的输出。该程序会一直运行，直到你使用 **CTRL-C** 快捷键手动结束它。
+下面是运行后的输出。程序会一直运行，直到你用 **CTRL-C** 手动结束它。
 
 ```sh
 host % go run receive.go
@@ -766,11 +766,11 @@ host % go run receive.go
 %
 ```
 
-如果你仔细查看源码，你可能已经注意到，我是在 **rabbit1** 节点（**10.0.0.101**）“发送”消息，而在 **rabbit2** 节点（**10.0.0.102**）“接收”这些消息的。
+如果你仔细看过源码，可能会注意到：我是向 **rabbit1** 节点（**10.0.0.101**）“发送”消息，而在 **rabbit2** 节点（**10.0.0.102**）“接收”的。
 
 ### 简单基准测试
 
-接下来我们将进行简单的基准测试：保持 **receive.go** 脚本运行，同时修改 **send.go** 脚本的 **for** 循环，发送 **100000** 条消息。
+接下来做个简单基准测试：让 **receive.go** 脚本保持运行，把 **send.go** 的 **for** 循环改成发送 **100000** 条消息。
 
 ```sh
 host % go run receive.go
@@ -797,13 +797,13 @@ host % go run send.go
 
 ![05-rabbitmq-benchmark.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/05-rabbitmq-benchmark-1.png?w=960)
 
-在两个 FreeBSD Jails 内，这个 RabbitMQ 集群实例大约可以处理每秒 4000-5000 条消息。
+这套运行在两个 FreeBSD Jail 里的 RabbitMQ 集群，每秒大约能处理 4000-5000 条消息。
 
 ## 高可用性测试
 
-现在我们将测试 RabbitMQ 集群的高可用性。
+接下来测试 RabbitMQ 集群的高可用性。
 
-目前 **ha-default** 队列在 **rabbit1** 节点上。接下来我们将停止 **rabbit1** Jail，观察 RabbitMQ Web 界面的反应。
+目前 **ha-default** 队列位于 **rabbit1** 节点。现在我们终止 **rabbit1** Jail，看看 RabbitMQ Web 界面会有什么反应。
 
 ```sh
 host # jls
@@ -816,11 +816,11 @@ host # killall -9 -j 1
 host # umount /jail/rabbit1/dev
 ```
 
-我们的 **ha-default** 队列在几秒钟内切换到了 **rabbit2** 节点 —— 高可用功能按预期工作。
+我们的 **ha-default** 队列几秒钟内就切换到了 **rabbit2** 节点——高可用功能按预期工作。
 
 ![06-rabbitmq-ha-node-fail.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/06-rabbitmq-ha-node-fail-1.png?w=960)
 
-接下来启动 **rabbit1** Jail，以恢复冗余。
+接下来启动 **rabbit1** Jail，恢复冗余。
 
 ```sh
 host # service jail onestart rabbit1
@@ -830,16 +830,16 @@ host #
 
 ![07-rabbitmq-ha-node-back.png](https://vermaden.wordpress.com/wp-content/uploads/2019/06/07-rabbitmq-ha-node-back-1.png?w=960)
 
-**ha-default** 队列恢复了冗余，显示 **+1** 标记，但仍然位于 **rabbit2** 节点。
+**ha-default** 队列恢复了冗余，带有 **+1** 标记，但仍然位于 **rabbit2** 节点。
 
-……最后一点小庆祝——这是我博客的第 50 篇文章（不包含 **Valuable News** 系列） :🙂:
+……最后还有个小纪念：这是我博客的第 50 篇文章（不计 **Valuable News** 系列）🙂
 
 ## 更新 1 – 本月 RabbitMQ 动态
 
-文章 [RabbitMQ Cluster on FreeBSD Containers](https://vermaden.wordpress.com/2019/06/05/rabbitmq-cluster-on-freebsd-containers/) 被收录在 [This Month in RabbitMQ – July 2019](https://www.rabbitmq.com/blog/2019/07/09/this-month-in-rabbitmq-july-2019/) 中。
+[This Month in RabbitMQ – July 2019](https://www.rabbitmq.com/blog/2019/07/09/this-month-in-rabbitmq-july-2019/) 收录了 [RabbitMQ Cluster on FreeBSD Containers](https://vermaden.wordpress.com/2019/06/05/rabbitmq-cluster-on-freebsd-containers/) 一文。
 
 感谢提及！
 
 ## 更新 2 – 降低 RabbitMQ CPU 使用率
 
-如 **Felix Ehlers** 在 [Twitter](https://twitter.com/FelixEhlers/status/1157769492870717440) 所报告，设置变量 **RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+sbwt none"** ，可以降低 RabbitMQ 的 CPU 使用率。
+据 **Felix Ehlers** 在 [Twitter](https://twitter.com/FelixEhlers/status/1157769492870717440) 上报告，设置 **RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS="+sbwt none"** 变量可以减少 RabbitMQ 的 CPU 占用。

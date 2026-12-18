@@ -3,31 +3,31 @@
 - 作者：Anne Dickison
 - 译者：ykla/chatgpt
 
-2023 年 5 月的 [FreeBSD 开发者峰会](https://wiki.freebsd.org/DevSummit/202305) 和 [BSDCan](https://www.bsdcan.org/2023/) 标志着许多 FreeBSD 社区成员（包括我自己）重返线下活动。能够再次亲眼见到每个人是一次非常美妙的经历。线下活动，特别是像开发者峰会这样的活动，是 FreeBSD 社区不可或缺的一部分。面对面交流，讨论面临的问题，以及新版本的进展，这些都对推动项目的发展至关重要。从宣传的角度来看，这个活动是与使用 FreeBSD 的公司交流的机会，了解他们的使用情况，以及发现其中的问题和不足之处。这是更多了解人们选择 FreeBSD 的原因的机会，也是招募其他人帮助我们传播消息的机会。今年的 5 月份开发者峰会更加令人兴奋，因为我们能够庆祝 FreeBSD 的 30 周年。稍后会详细谈到这个。
+2023 年 5 月的 [FreeBSD 开发者峰会](https://wiki.freebsd.org/DevSummit/202305) 和 [BSDCan](https://www.bsdcan.org/2023/)，让许多 FreeBSD 社区成员（包括我自己）重返线下活动。能再次和大家面对面，感觉太好了。线下活动，尤其是开发者峰会这类活动，是 FreeBSD 社区不可或缺的一部分。能面对面聊聊自己遇到的问题、讨论新版本的进展，这些对推动项目前进都至关重要。从宣传角度看，这次活动是与使用 FreeBSD 的公司交流的机会，可以了解哪些做法有效、哪些无效，也能更深入地了解人们为什么选择 FreeBSD，并招募其他人帮我们做宣传。今年 5 月的开发者峰会格外令人兴奋，因为我们得以庆祝 FreeBSD 的 30 周年。这个稍后再细说。
 
-作为组织委员会的一员，自 1 月份以来，基金会团队成员一直在开会，为我们两年来的首次线下会议做准备。在整理众多活动筹划细节时，当我抵达会场并看到摆放着 T 恤和 FreeBSD 杂志的盒子时，我感到非常欣慰。如果没有 BSDCan 的 Dan Langille 提供的宝贵帮助，组织委员会就会遗漏一些重要事情。与 BSDCan 共同举办使得开发者峰会的举办变得更加可控。
+基金会团队成员也是组织委员会的一部分，从 1 月起就一直在开会，筹备我们两年来的首次线下会议。要打理的活动细节很多，抵达会场时看到等着我的成箱 T 恤和 FreeBSD 杂志，我着实松了一口气。组织委员会也得提一句 BSDCan 的 Dan Langille 提供的宝贵帮助，不然就是我们的疏忽。与 BSDCan 同场举办，让开发者峰会的筹办轻松了许多。
 
-组织委员会成员和出色的主持人 John Baldwin 首先介绍了当天的日程安排，并向我们的赞助商表示感谢。[Tarsnap](https://www.tarsnap.com/) 以金牌赞助商的身份与 FreeBSD 基金会一起参与，让 Colin Percival 继续设计开发者峰会 T 恤的背面，这是他长期以来的工作。iX Systems [TrueNAS](https://www.truenas.com/) 和 [Linux Professional Institute](https://www.lpi.org/) 以铜牌赞助商的身份赞助了峰会。当 FreeBSD 生态系统内的公司能够支持面向开发者的活动时，我们总是非常感激。
+活动由组织委员会成员、出色的主持人 John Baldwin 开场，他介绍了当天的日程，并向赞助商致谢。[Tarsnap](https://www.tarsnap.com/) 与 FreeBSD 基金会一起以金牌赞助商身份加入，让 Colin Percival 得以延续他为开发者峰会 T 恤设计背面的老传统。iX Systems [TrueNAS](https://www.truenas.com/) 和 [Linux Professional Institute](https://www.lpi.org/) 以铜牌赞助商身份赞助了峰会。FreeBSD 生态内的公司愿意支持面向开发者的活动，我们总是心怀感激。
 
-活动开始时，FreeBSD 基金会进行了一次更新报告。尽管演讲不是我的强项，但我很高兴能与我的同事们一起分享我们在宣传方面今年到目前为止的工作情况。
+活动以 FreeBSD 基金会的进展报告开场。演讲不是我的强项，但我很高兴能和同事一起，介绍今年以来我们在宣传方面做了哪些工作。
 
-接下来的一天包括 FreeBSD 核心团队的更新报告，由 Mark Johnston 主持的代码阅读指导环节（根据参与者之后的讨论来看，非常受欢迎），以及专注于谷歌代码之夏和外部工具链的小组工作会议。
+当天余下的日程包括核心团队的进展报告、Mark Johnston 主持的引导式代码阅读（从会后讨论看，参与者很喜欢），以及围绕谷歌代码之夏和外部工具链的分组工作会议。
 
-在下一个休息时间，我们庆祝了 FreeBSD 项目的 30 周年，还有一个带有时间线的蛋糕！能够邀请到 FreeBSD 的原创成员 Kirk McKusick 和 Mike Karels 参与我们的庆祝活动是非常棒的。
+到了下一次休息，我们庆祝了 FreeBSD 项目的 30 周年，还配了个时间线蛋糕！有 FreeBSD 元老 Kirk McKusick 和 Mike Karels 到场一起庆祝，太好了。
 
-第一天以继续进行的“FreeBSD by the Fire”系列活动结束。Mike Karels 上台与大家分享了 FreeBSD 早期的故事并回答问题。
+第一天在“FreeBSD by the Fire”系列活动的延续中结束。Mike Karels 上台分享 FreeBSD 早期的故事，并回答大家的问题。
 
-接下来，基金会在大学宿舍楼下的“黑客休息室”举办了一个披萨派对。返回线下方式的最大好处之一就是可以与他人并肩坐在一起解决问题和学习新知识。黑客休息室还为基金会团队成员提供了另一个机会，可以与开发人员和企业代表坐下来了解他们的需求，以及我们可能需要填补的空白。
+接下来，基金会在大学宿舍一层的“黑客休息室”办了场披萨派对。重回线下形式，最大的好处之一就是有地方让大家笔记本挨着笔记本，一起解决问题、学新东西。黑客休息室还给了基金会团队另一个机会：与开发者、企业代表坐下来聊聊，了解他们的需求，看我们可能需要补上哪些空白。
 
-开发者峰会的第二天以基金会向 Colin Percival 颁发奖项开始，以表彰他在组织 13.2 RELEASE 发布方面的努力。在 FreeBSD 发布工程师 Glen Barber 不在时，Colin 挺身而出，成功地保持了项目的进展。他的努力没有被忽视。
+开发者峰会第二天，基金会首先向 Colin Percival 颁奖，表彰他在组织 13.2 RELEASE 发布方面的努力。当时 FreeBSD 发布工程师 Glen Barber 不在，Colin 挺身而出，让工作保持正轨。他的付出大家看在眼里。
 
-随后，John 主持了一场关于 14.0 RELEASE 的总结会议，与大家共同确保新版本在今年秋季如期发布。因为创新从未停止，John 随后又组织了一场关于 15.0 RELEASE 计划的会议。峰会以工作小组会议结束，重点关注基金会的技术路线图、文档和工作流程/ GitHub PR。所有会议的幻灯片可以在 2023 年 5 月 FreeBSD 开发者峰会 [WIKI](https://wiki.freebsd.org/DevSummit/202305) 上找到。感谢 Allan Jude 和 ScaleEngine、Patrick McEvoy 和 Andrew Fengler 的支持，会议还进行了实时直播，视频可以在 FreeBSD Project 的 [YouTube 频道](https://www.youtube.com/c/FreeBSDProject) 上找到。
+随后，John 主持了 14.0 RELEASE 收尾会议，和大家一起确认新版本今年秋季发布的一切都已就绪。创新永不停歇，John 接着又主持了一场 15.0 RELEASE 规划会议。峰会最后是分组工作会议，聚焦基金会的技术路线图、文档以及工作流程/GitHub PR。所有会议的幻灯片见 2023 年 5 月 FreeBSD 开发者峰会 [wiki](https://wiki.freebsd.org/DevSummit/202305)。多亏 Allan Jude 和 ScaleEngine、Patrick McEvoy 和 Andrew Fengler 的支持，会议还做了直播，视频见 FreeBSD Project 的 [YouTube 频道](https://www.youtube.com/c/FreeBSDProject)。
 
-BSDCan 的开始也意味着基金会的展台开放。我的同事 Drew Gurkowski、Deb Goodkin 和我早早就到了那里进行准备。在 BSDCan 的展台是我最喜欢的地方之一。这使得 Drew 和我有机会与社区交流，了解人们如何使用 FreeBSD，并找到推广项目的其他途径。今年的展台特别令人兴奋，因为我们能够展示新的 30 周年纪念品、时间线海报和 [特刊](https://freebsdfoundation.org/past-issues/freebsd-30th-anniversary-special-edition/) 的印刷版。
+BSDCan 一开幕，基金会的展台也开张了。同事 Drew Gurkowski、Deb Goodkin 和我早早就到场布置。BSDCan 的展台是我最喜欢待的地方之一。Drew 和我可以借此与社区交流，了解大家如何使用 FreeBSD，同时发掘更多推广项目的渠道。今年的展台特别令人兴奋，因为我们得以展示新出的 30 周年纪念品、时间线海报，以及 [《FreeBSD Journal》特刊](https://freebsdfoundation.org/past-issues/freebsd-30th-anniversary-special-edition/)的印刷版。
 
-BSDCan 的最后一天，Drew 和我还邀请了一些人进行采访，作为我们庆祝 [FreeBSD 日](https://freebsdfoundation.org/national-freebsd-day/) 的一部分。Drew 就人们使用 FreeBSD 的原因和方式提出了很好的问题，甚至请教了 Kirk McKusick 关于 30 年后的 FreeBSD 的看法。你也可以在该项目的 [YouTube 频道](https://www.youtube.com/c/FreeBSDProject) 上找到这些采访。
+BSDCan 最后一天，Drew 和我还拉了一些人做采访，作为我们庆祝 [FreeBSD 日](https://freebsdfoundation.org/national-freebsd-day/)的一部分。Drew 问了很好的问题：人们为什么用 FreeBSD、怎么用；甚至还问了 Kirk McKusick 怎么看 30 年后的 FreeBSD。这些采访也能在项目的 [YouTube 频道](https://www.youtube.com/c/FreeBSDProject) 上看到。
 
-从宣传的角度来看，FreeBSD 开发者峰会和 BSDCan 对基金会的营销工作至关重要。我们有机会向从事这项工作的人们学习。社区的意见帮助我们形成关于使用 FreeBSD 益处的具体表述。它帮助我们制定新的活动策略，也有助于我们评估整体宣传路线图中哪些做法有效、哪些无效。对于基金会团队来说，这是一个非常繁忙而充实的一周，我们不希望有其他的方式。感谢所有来访展台、参与采访、在峰会上发表演讲的人们，使我们在渥太华度过了一个成功的一周。我期待明年再见。
+从宣传角度看，FreeBSD 开发者峰会和 BSDCan 对基金会的营销工作至关重要。我们有机会向实际做事的人学习。社区的意见帮我们提炼出关于使用 FreeBSD 益处的具体表述，也帮我们想出新活动策略，并评估整个宣传路线图中哪些做法有效、哪些无效。对基金会团队来说，这一周忙碌不堪、累得痛快，我们乐在其中。感谢所有来展台、参与采访、在峰会上演讲的人，是你们让我们在渥太华的这一周如此成功。明年见。
 
 ---
 

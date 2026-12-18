@@ -4,9 +4,9 @@
 - 发布日期：2023 年 4 月 17 日
 - 译者：ykla & ChatGPT
 
-在我努力使 WireGuard 正常运行的过程中，我碰到了许多指南和教程。但它们都缺少关键信息，或者依赖于过时的信息。通常只是微妙的指示出现了问题。当与其他潜在故障点一起出现时，这很快就会变成一个令人沮丧的打地鼠游戏，让人走入很多死胡同。
+为了把 WireGuard 跑起来，我翻过许多指南和教程。但它们要么缺少关键信息，要么依赖过时的信息，往往只是说明里有细微的错误。再叠加其他潜在故障点，很快就会变成一场令人沮丧的打地鼠游戏，走出一堆死胡同。
 
-话虽如此，以下是一个最小化的设置，截止到今天，在运行 FreeBSD 13.2 的具有单个以太网连接的树莓派 3 上有效。
+话虽如此，下面是一套最小化配置。截至今天，它在运行 FreeBSD 13.2、只有单个以太网接口的树莓派 3 上有效。
 
 首先，安装所需的软件：
 
@@ -14,14 +14,14 @@
 pkg install wireguard wireguard-tools libqrencode
 ```
 
-开启 Wireguard 服务：
+开启 WireGuard 服务：
 
 ```
 service wireguard enable
 sysrc wireguard_interfaces="wg0"
 ```
 
-启用 IP 转发并立即激活：
+启用 IP 转发并立即生效：
 
 ```
 sysrc gateway_enable=YES
@@ -58,7 +58,7 @@ umask 077
 wg genkey | tee /usr/local/etc/wireguard/server_private.key | wg pubkey | tee /usr/local/etc/wireguard/server_public.key
 ```
 
-你还需要客户端密钥。这个示例假设使用 `iPhone` 作为名称，但对于任何客户端，流程都是相同的：
+你还需要客户端密钥。这个示例以 `iPhone` 为名，但对任何客户端，流程都一样：
 
 ```
 cd /usr/local/etc/wireguard/
@@ -101,15 +101,15 @@ Endpoint = your-external-ip-or-host:51820
 PersistentKeepalive = 30
 ```
 
-对于额外的客户端，使用不同的文件名重复密钥生成。然后在服务器配置中添加另一个 `[Peer]` 部分，其中包含唯一的 IP 和客户端密钥内容。还要创建相应的客户端配置。在更改了服务器配置之后重新启动 WireGuard。
+对于额外的客户端，用不同的文件名重复生成密钥。然后在服务器配置中再加一个 `[Peer]` 部分，填入唯一的 IP 和客户端密钥。别忘了创建对应的客户端配置。改完服务器配置后，重启 WireGuard。
 
-为了方便传输到 iPhone，在 WireGuard 应用程序中生成一个二维码，并通过摄像头导入：
+为了方便传到 iPhone，可以用下面的命令生成二维码，再用 WireGuard 应用的摄像头扫描导入：
 
 ```
 qrencode -t ansi < wg_iphone.conf
 ```
 
-启动 Wireguard 服务：
+启动 WireGuard 服务：
 
 ```
 service wireguard start
@@ -117,12 +117,12 @@ service wireguard start
 
 ---
 
-现在，你应该能够成功地使用 iPhone 进行连接，并且能够访问你的内部网络以及互联网了。
+现在，你应该能用 iPhone 成功连接，既能访问内部网络，也能上网了。
 
 几点注意事项：
 
-- 在家中进行此操作时，请不要忘记在路由器中设置端口转发。WireGuard 专门使用 UDP。
-- 可以使用本地 DNS 服务器，比如 Adguard Home。我就是这么做的。这样你就可以在任何地方实现全面的广告拦截。
-- 如果遇到问题，首先重新启动机器。如果问题仍然存在，请使用 `tcpdump -n -e -i pflog0` 检查连接日志。
-- 在几乎所有连接无法工作的情况下，要么你忘记设置 IP 转发，要么有其他干扰的防火墙规则，要么 NAT 规则错误。
-- 我发现握手可靠性不稳定。你可能需要多次停止和启动客户端连接才能使其正常工作。
+- 在家里做这件事时，别忘了在路由器上设置端口转发。WireGuard 只用 UDP。
+- 可以用本地 DNS 服务器，比如 Adguard Home，我就是这么做的。这样在任何地方都能全面拦截广告。
+- 遇到问题，先重启机器。如果还不行，用 `tcpdump -n -e -i pflog0` 查看连接日志。
+- 几乎所有连不上的情况，原因无非三种：忘了设置 IP 转发，有其他防火墙规则干扰，或者 NAT 规则写错了。
+- 我发现握手有时不太可靠，可能要反复停止、启动客户端连接几次才能成功。

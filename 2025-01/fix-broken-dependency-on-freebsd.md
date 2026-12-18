@@ -11,11 +11,11 @@
     1051
 ```
 
-……不过这没什么，大多数都是我使用软件的依赖包。
+……不过也不算多，其中大多数是我所用软件的依赖包。
 
-例如，我需要 Openbox 和 X11，但为了使用它们，我需要 300 多个库和协议依赖，这很正常，这就是它的工作方式……不过有时升级之后，一两个应用程序会因为缺失依赖而无法启动。我会说这种情况大约每二十到三十次更新发生一次（1/20 – 1/30），非常罕见，而且即便发生，也很容易解决。我在 Linux 系统上也遇到过很多次，所以这不仅仅是 FreeBSD 的问题，这就是开源桌面/笔记本生态的运作方式 🙂。
+例如，我需要 Openbox 和 X11，但为了使用它们，还得装上 300 多个库和协议依赖。这很正常，本来就是这样运作的……不过升级之后，偶尔会有一两个应用程序因为缺少依赖而无法启动。要我说，大约每二十到三十次更新才会碰上一次（1/20 – 1/30），非常罕见；即便碰上了，也很容易解决。我在 Linux 系统上也遇到过很多次，所以这不是 FreeBSD 独有的问题，开源桌面/笔记本生态本来就是这样运作的 🙂。
 
-今天的受害者是 Chromium。我平时一般使用 Firefox，但有时当某个页面在 Firefox 上表现异常时，我会用 Chromium 验证这个行为。我也把 Chromium 用作本地 ***.htm**/***.html**/***.chm** 文件的文件打开器（或者说文件浏览器）。但这次它无法启动，于是我去命令行检查出了什么问题。
+今天遭殃的是 Chromium。我平时主要用 Firefox，但偶尔某个页面在 Firefox 上表现异常，我会用 Chromium 验证一下。我还用 Chromium 打开本地的 ***.htm**/***.html**/***.chm** 文件（或者该说是文件浏览器？）。但这次它启动不了，于是我跑到命令行，查看到底出了什么问题。
 
 ```sh
 % chrome
@@ -26,11 +26,11 @@ Shared object "libx264.so.155" not found, required by "libavcodec.so.58"
 
 ## 鲁莽的符号链接
 
-这种方法被认为是危险的，或者说是一种快速且粗糙的修复方式——它本身也可能引入其他问题——但在很多情况下，它可以暂时解决问题。
+人们认为这种方法很危险，或者说是种快而糙的应急手段——它本身也可能带来别的问题——但在很多情况下确实能暂时解决问题。
 
-……而这正是它的作用——一个临时修复，直到 **ffmpeg** 包完成重建——这比执行 **pkg upgrade** 命令需要更长时间，但当我现在需要 Chromium 时，就是“现在”，而不是等 **ffmpeg** 包重建完成之后再说。这个问题的根源在于 FreeBSD 项目缺乏提供 **lame** 包的勇气。OpenBSD 的开发者没有这个问题，但 FreeBSD 的开发者有。因此，要在 **ffmpeg** 中支持 MP3，你必须先手动编译 **lame** 包，然后在 **ffmpeg** 中选择该选项，再将其重新构建为包……而且每次执行 **pkg upgrade** 命令都要重复这一过程……至少可以说这是非常麻烦的。
+……而这正是它的意义所在——一个临时修复，撑到 **ffmpeg** 包重建完成。重建比执行 **pkg upgrade** 命令耗时更长，但我现在就要用 Chromium，“现在”就是现在，不能等到 **ffmpeg** 包重建完再说。这个问题的根源在于 FreeBSD 项目没胆量提供 **lame** 包。OpenBSD 那边没这个问题，FreeBSD 这边却有。所以要给 **ffmpeg** 加上 MP3 支持，你得先手动编译 **lame** 包，在 **ffmpeg** 里选中它，再重新打成包……而且每次运行 **pkg upgrade** 都得重来一遍……至少可以说相当折腾。
 
-这就是我使用 **[pkg-recompile.sh](https://github.com/vermaden/scripts/blob/master/pkg-recompile.sh)** 脚本的原因——为了避免每次更新包（大约每周两次）都手动重复上述操作。如果可以称之为“工作流程”，它大致是这样的：
+这就是我用 **[pkg-recompile.sh](https://github.com/vermaden/scripts/blob/master/pkg-recompile.sh)** 脚本的原因：不必每次更新包（大约每周两次）都手动重来一遍。如果这也能叫“工作流程”，大致是这样的：
 
 ```sh
 # pkg upgrade
@@ -47,7 +47,7 @@ Shared object "libx264.so.155" not found, required by "libavcodec.so.58"
 ldd: /usr/local/bin/chrome: not a dynamic executable
 ```
 
-所以 **/usr/local/bin/chrome** 只是一个包装脚本，让我们看看它的内容。
+所以 **/usr/local/bin/chrome** 只是个包装器，看看它的内容。
 
 ```sh
 % cat /usr/local/bin/chrome
@@ -72,7 +72,7 @@ ulimit -c 0
 exec /usr/local/share/chromium/chrome ${1+"$@"}
 ```
 
-所以我们的真正二进制文件是 **/usr/local/share/chromium/chrome**，接下来用 **ldd(8)** 检查它。
+所以真正的二进制文件是 **/usr/local/share/chromium/chrome**，接下来用 **ldd(8)** 检查它。
 
 ```sh
 % ldd /usr/local/share/chromium/chrome
@@ -210,7 +210,7 @@ exec /usr/local/share/chromium/chrome ${1+"$@"}
         libepoll-shim.so.0 => /usr/local/lib/libepoll-shim.so.0 (0x81ee28000)
 ```
 
-依赖很多，我们直接用 **grep(1)** 筛选，示例如下。
+依赖太多，直接切入正题，用 **grep(1)** 筛选，如下所示。
 
 ```sh
 % ldd /usr/local/share/chromium/chrome | grep found
@@ -261,7 +261,7 @@ lrwxr-xr-x  1 root  wheel       10 2019.03.21 15:26 libx264.so.155 -> libx264.so
 
 ## 使用 `/etc/libmap.conf` 文件
 
-与其创建符号链接——这种方法会全局生效——你也可以为二进制文件 **/usr/local/share/chromium/chrome** 单独创建一个合适的 **[libmap.conf](https://man.freebsd.org/libmap.conf)** 配置文件。
+你也可以不创建符号链接（那样会全局生效），改为给二进制文件 **/usr/local/share/chromium/chrome** 单独创建一份合适的 **[libmap.conf](https://man.freebsd.org/libmap.conf)** 配置。
 
 下面是仅针对 Chromium 浏览器的修复方法。
 
@@ -272,7 +272,7 @@ lrwxr-xr-x  1 root  wheel       10 2019.03.21 15:26 libx264.so.155 -> libx264.so
 libx264.so.155 libx264.so
 ```
 
-……与之等效、可全局生效的解决方案是使用符号链接，如下所示。
+……与之等效、能像符号链接那样全局生效的方案如下。
 
 ```sh
 # cat /etc/libmap.conf
@@ -280,17 +280,17 @@ libx264.so.155 libx264.so
 libx264.so.155 libx264.so
 ```
 
-这种方法也更方便迁移或批量应用这些修改，而不需要复制符号链接。
+而且迁移或批量套用这些改动也更方便，不必复制符号链接。
 
 ## 修复 pkg(8) 数据库中的破损依赖
 
-我在 **[Less Known pkg(8) Features](https://vermaden.wordpress.com/2019/01/17/less-known-pkg8-features/)** 一文中已经写过，但为了选项的完整性，这里值得再提一次。
+我在 **[Less Known pkg(8) Features](https://vermaden.wordpress.com/2019/01/17/less-known-pkg8-features/)** 一文中已经写过，但为了把各种办法讲全，这里值得再提一次。
 
-曾经有一次，缺失的依赖——涉及易受攻击的 **www/libxul19** 包——折磨了我一段时间。
+曾经有段时间，一个缺失的依赖一直折磨着我，问题出在有漏洞的 **www/libxul19** 包上。
 
-我甚至已经绝望到想用 **portmaster** 重新编译所有东西。
+我甚至一度绝望到想用 **portmaster** 把所有东西重新编译一遍。
 
-我一开始使用了 **portmaster --check-depends** 命令，但在提示是否修复时选择了‘**n**’，因为那会不必要地降级很多包。
+我起初运行 **portmaster --check-depends** 命令，但在提示是否修复时选了“**n**”，因为那会无谓地降级很多包。
 
 ```sh
 # portmaster --check-depends
@@ -394,7 +394,7 @@ origin        name        version     package_id
 www/libxul19  libxul      1.9.2.28_1  104
 ```
 
-现在我们已经定位到这个“有问题”的依赖条目，让我们稍微修改它，使其与实际已安装的包状态一致。
+现在这个“有问题”的依赖条目已经定位到了，稍微改一改，让它和实际安装的包对上。
 
 ```sh
 # sqlite3 /var/db/pkg/local.sqlite "update deps set origin='www/libxul' where name='libxul';"
@@ -419,7 +419,7 @@ www/libxul  libxul      10.0.12     104
 sqlite> .quit
 ```
 
-现在 **portmaster** 已经不再抱怨缺失依赖，一切正常。
+现在 **portmaster** 满意了，也不再抱怨缺失依赖。
 
 ```sh
 # portmaster --check-depends
@@ -462,7 +462,7 @@ Checking dependencies: zsh
 
 ## 使用 bsdadminscripts2 包中的 pkg_libchk
 
-还有另一种方法可以修复或检查此类问题——那就是使用 **bsdadminscripts2** 包中的 **pkg_libchk**。请注意，这里有两个名称中带有 **bsdadminscripts** 的冲突包，需要区分清楚。
+还有另一种方法可以修复或检查此类问题——那就是使用 **bsdadminscripts2** 包中的 **pkg_libchk**。请注意，有两个名字里都带 **bsdadminscripts** 的包，而且它们互相冲突（！）。
 
 
 ```
@@ -471,7 +471,7 @@ bsdadminscripts-6.1.1_8        Collection of administration scripts
 bsdadminscripts2-0.2.1         BSD Administration Scripts 2
 ```
 
-……只要你安装了 **bsdadminscripts2**，就无法再安装 **bsdadminscripts**，因为它们存在冲突。我之前已经安装了 **bsdadminscripts2**，但想在系统中添加 **bsdadminscripts**。
+……一旦装了 **bsdadminscripts2**，就装不了 **bsdadminscripts**，因为两者冲突。我之前已经装了 **bsdadminscripts2**，却又想在系统里加上 **bsdadminscripts**。
 
 ```sh
 # pkg install bsdadminscripts
@@ -557,4 +557,4 @@ Filename: /usr/local/lib/libx264.so.155
 
 ## 更新 1 – 重新整理整篇文章
 
-古罗马哲学家塞涅卡曾说过——**“在教别人的同时，我们也在学习。”**——这句话非常正确——尤其是对本文而言。在我将文章发布到各处后，大家提醒我，仅仅创建符号链接并不是最好的方法。对此我接受指正，并增加了额外章节和方法，介绍如何在 FreeBSD（或 Linux/Illumos）系统上修复破损依赖。
+古罗马哲学家塞涅卡曾说过——**“在教别人的同时，我们也在学习。”**——这句话非常正确——尤其是对本文而言。文章发到各处之后，大家提醒我，仅仅创建符号链接并不是最好的方法。我接受指正，并补了几节，介绍了更多在 FreeBSD（或 Linux/Illumos）系统上修复破损依赖的方法。

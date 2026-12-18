@@ -5,7 +5,7 @@
 - 译者：飞鱼
 - 校对整理：ykla【】部分为 ykla 注解。
 
-## 使用 Python 3.8 和 Pipenv 管理虚拟环境并通过 pip 安装软件包
+## 获取 Python 3.8 和 Pipenv，用来管理虚拟环境并通过 pip 安装软件包
 
 ```
 sudo pkg install -y python38
@@ -14,21 +14,21 @@ sudo -H pip3.8 install --upgrade pip setuptools
 sudo -H pip3.8 install pipenv
 ```
 
-【`-H` 参数将环境变数中的 HOME（家目录）指定为要变更身份的使用者家目录，在上述中即 `/root`。】
+【`-H` 参数会把环境变量 HOME（家目录）设为切换身份后用户的家目录，上面的命令中就是 `/root`。】
 
-## 最后一个配置步骤是在 FreeBSD 上设置 UTF-8。如果你还没有这样做，请查看下面链接的 FreeBSD Workshop 简介中的说明
+## 最后一步配置是在 FreeBSD 上设置 UTF-8。如果还没做，请查看下面链接的 FreeBSD Workshop 简介中的说明
 
 [FreeBSD 简介](https://github.com/possnfiffer/bsd-pw/blob/gh-pages/docs/Intro_to_FreeBSD_Workshop.md#iocage)
 
-## 使用带有 pipenv 命令的 Python
+## 使用 pipenv 操作 Python 的命令
 
 ```
 pipenv install b2
 ```
 
-（或者任何包名称在此处都可以代替 b2）
+（这里换成任何包名都可以，不一定是 b2）
 
-pipenv 将为你创建虚拟环境，并可在其中安装软件包。
+pipenv 会替你创建虚拟环境，并把相应的软件包装进去。
 
 或者，你可以使用
 
@@ -36,21 +36,21 @@ pipenv 将为你创建虚拟环境，并可在其中安装软件包。
 pipenv shell
 ```
 
-创建一个虚拟环境并打开其中的 shell，这样你就可以键入一些正常的内容，如：
+创建一个虚拟环境并打开其中的 shell，这样就可以像平常一样输入命令，比如：
 
 ```
 pip install b2
 ```
 
-这将安装 BackBlaze B2 的 b2 客户端，我用它来做异地备份，但它不会把这些保存到 Pipfile 中，所以我推荐使用 pipenv 安装的方式，以方便使用，而常规的 venv 模块则用于自动化部署的情况。
+这会安装 BackBlaze B2 的 b2 客户端，我用它做异地备份。不过这样装不会记进 Pipfile，所以图省事时我推荐用 pipenv 安装，自动化部署则用普通的 venv 模块。
 
-另外，pipenv 使用 Pipfile 而非 `requirements.txt`，所以你可以导入 `requirements.txt` 文件，例如
+另外，pipenv 用的是 Pipfile 而不是 `requirements.txt`，所以你也可以导入 `requirements.txt` 文件，比如：
 
 ```
 pipenv install -r requirements.txt
 ```
 
-## 常规的 Python venv 模块使用命令
+## 普通 Python venv 模块的常用命令
 
 ```
 python3.8 -m venv venv
@@ -61,7 +61,7 @@ pip install -r requirements.txt
 deactivate to exit virtualenv
 ```
 
-### 如果你有安装的需求
+### 装好依赖之后……
 
 日常使用情况是这样的
 
@@ -75,9 +75,9 @@ pipenv shell
 python
 ```
 
-你将看到你的 >> Python，尽情享受吧！
+你就会看到 `>>>` Python 交互解释器，尽情享受吧！
 
-### 这对一些有 setup.py 的项目也有效
+### 对某些带 setup.py 的项目也同样适用
 
 ```
 pipenv install -e project_dir/

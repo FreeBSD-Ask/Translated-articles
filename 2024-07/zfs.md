@@ -8,21 +8,21 @@
 
 在上一篇文章 [试着破坏了 ZFS 池](https://qiita.com/belgianbeer/items/477de8ddc64787442c0b) 中，我们确认了 ZFS 能够正确地检测出磁盘上的非法数据。
 
-能够检测出非法数据这一点，比起那些无法检测到非法数据而可能在读取时引发错误行为的文件系统，要好得多。但既然能检测到非法数据，自然而然就会想到：那是否可以将其恢复呢？
+比起那些检测不到非法数据、读进去还可能出错的文件系统，要好得多。但既然能检测到非法数据，自然而然就会想到：那是否可以将其恢复呢？
 
 在 ZFS 中，如果构建了具备冗余性的池，即使存在非法数据，也可以获取到正确的数据。具体来说，可以使用镜像（mirror）、RAID-Z 或 RAID-Z2 等池结构。
 
-本文将基于与 [试着破坏了 ZFS 池](https://qiita.com/belgianbeer/items/477de8ddc64787442c0b) 相同的实验，在镜像结构的 ZFS 池上进行测试。
+本文将沿用 [试着破坏了 ZFS 池](https://qiita.com/belgianbeer/items/477de8ddc64787442c0b) 中的实验，在镜像结构的 ZFS 池上再试一次。
 
 **2022 年 12 月 26 日补充了执行 scrub 后的磁盘状态**
 
 ## 准备 ZFS 镜像池
 
-为了实验，准备了 2 台通过 USB 连接的 HDD，并在每台硬盘上创建了 4GB 的分区，用于构建镜像结构的 ZFS 池。
+为了实验，准备了两块 USB 连接的 HDD，并在每块硬盘上创建 4GB 分区，用来构建镜像结构的 ZFS 池。
 
 [![DSCF2553.JPG](https://qiita-user-contents.imgix.net/https%3A%2F%2Fqiita-image-store.s3.ap-northeast-1.amazonaws.com%2F0%2F130638%2F789a1ff3-ea8a-ab11-3f7b-f3db1c5364cb.jpeg?ixlib=rb-4.0.0\&auto=format\&gif-q=60\&q=75\&s=5c42c540ecb2ec6b7b329fb3bb1e565b)](https://qiita-user-contents.imgix.net/https%3A%2F%2Fqiita-image-store.s3.ap-northeast-1.amazonaws.com%2F0%2F130638%2F789a1ff3-ea8a-ab11-3f7b-f3db1c5364cb.jpeg?ixlib=rb-4.0.0&auto=format&gif-q=60&q=75&s=5c42c540ecb2ec6b7b329fb3bb1e565b)
 
-这两块 HDD 分别是 `/dev/da1` 和 `/dev/da2`，使用 GPT 创建分区表，并在每块硬盘上创建了带有 tt1 和 tt2 标签的分区。
+这两块 HDD 分别是 `/dev/da1` 和 `/dev/da2`，用 GPT 创建分区表，并分别创建了标签为 tt1、tt2 的分区。
 
 ```sh
 $ gpart create -s gpt da1
@@ -57,7 +57,7 @@ $ gpart show -l da2
 $
 ```
 
-至此，镜像所需的两个 HDD 各自的分区已创建完成。
+至此，镜像所需的两块 HDD 的分区都已创建完成。
 
 接下来，将这两个分区组合成一个 ZFS 镜像池。当然和 [上次的实验](https://qiita.com/belgianbeer/items/477de8ddc64787442c0b) 一样，不启用 ZFS 压缩。
 
@@ -123,9 +123,9 @@ $ ls -l /ztest/dummy
 
 ## 破坏写入的数据
 
-接着像上次一样，强行写入垃圾数据，使其在 ZFS 中触发错误。由于是为了验证镜像冗余性和 ZFS 的修复功能，因此只向 da1 这一侧写入垃圾数据。
+接着像上次一样，强行写入垃圾数据，让 ZFS 报错。由于是为了验证镜像冗余性和 ZFS 的修复功能，因此只向 da1 这一侧写入垃圾数据。
 
-通常，从构成镜像的磁盘中读取数据时，为了分散负载和提升性能，会交替访问两个磁盘。ZFS 的镜像结构也有类似行为。因此，如果像上次一样仅破坏一个区块，读取时可能会正好绕过被破坏的区块，访问正常的磁盘。因此，这次将写入几十 MB 的数据，以制造更大范围的错误。刚好内核有将近 30MB，就用它来破坏数据。
+通常，从镜像磁盘读取数据时，为了分摊负载、提高速度，会轮流访问两块磁盘，ZFS 的镜像也有同样的行为。因此，像上次那样只破坏一个区块，读取时可能恰好访问到正常的那块盘，根本碰不到被破坏的区块。所以这次写入几十 MB 的数据，制造更大范围的错误。内核正好有近 30MB，就拿它来写坏试试。
 
 ```sh
 $ zpool export ztest
@@ -141,7 +141,7 @@ $
 
 ## 读取被破坏的数据部分
 
-为了确认是否发生错误，仅使用 da1 这一侧进行导入。因为是 USB 接口的 HDD，把 da2 实体移除是最简单的方法。
+为了确认是否发生错误，仅使用 da1 这一侧导入。因为是 USB 接口的 HDD，直接把 da2 拔掉最简单。
 
 [![DSCF2555.JPG](https://qiita-user-contents.imgix.net/https%3A%2F%2Fqiita-image-store.s3.ap-northeast-1.amazonaws.com%2F0%2F130638%2Fbd2d7cd7-fc2f-2fd1-4389-d554d26c438d.jpeg?ixlib=rb-4.0.0\&auto=format\&gif-q=60\&q=75\&s=ba0b5066b66b10ea7f44067b1ef43c30)](https://qiita-user-contents.imgix.net/https%3A%2F%2Fqiita-image-store.s3.ap-northeast-1.amazonaws.com%2F0%2F130638%2Fbd2d7cd7-fc2f-2fd1-4389-d554d26c438d.jpeg?ixlib=rb-4.0.0&auto=format&gif-q=60&q=75&s=ba0b5066b66b10ea7f44067b1ef43c30)
 
@@ -190,7 +190,7 @@ $ ls /ztest
 dummy
 ```
 
-虽然只有一侧的驱动器，但 `/ztest/dummy` 确实存在。那么现在尝试实际读取它的内容。为了确认数据内容，这里使用 `hd` 命令进行读取。
+虽然只剩一侧的磁盘，但 `/ztest/dummy` 确实还在。那么现在实际读取一下它的内容。为了看清数据内容，这里用 `hd` 命令读取。
 
 ```
 $ hd /ztest/dummy
@@ -205,7 +205,7 @@ $
 
 ## 镜像结构下的读取
 
-现在重新恢复镜像结构，再次进行同样的操作。
+现在把镜像结构恢复回来，再做一遍同样的操作。
 
 ```sh
 $ zpool export ztest
@@ -246,7 +246,7 @@ errors: No known data errors
 $
 ```
 
-成功地导入了 ztest。接下来就像之前一样，尝试读取 `/ztest/dummy` 文件。
+成功导入了 ztest。接下来像之前一样，读取 `/ztest/dummy` 文件。
 
 ```sh
 $ hd /ztest/dummy
@@ -256,7 +256,7 @@ e7ee0000
 $
 ```
 
-正如所见，文件已被正常读取，并且可以确认其内容全部为 0。
+正如所见，文件可以正常读出，并确认内容全部为 0。
 
 接着确认一下 ztest 的状态，可以看到一切正常，没有问题。
 
@@ -277,9 +277,9 @@ errors: No known data errors
 $
 ```
 
-# 通过 scrub 检查磁盘一致性
+## 通过 scrub 检查磁盘一致性
 
-ZFS 理论上应该存在无法读取的损坏块，因此执行了 `scrub` 操作来进行一致性检查。
+从 ZFS 的角度看，应该存在读不出来的部分，因此执行 `scrub` 检查一致性。
 
 ```sh
 $ zpool scrub ztest
@@ -300,7 +300,7 @@ config:
 errors: No known data errors
 ```
 
-经过一段时间后，确认 scrub 完成后的状态如下：
+等 scrub 结束后，再查看状态：
 
 ```sh
 $ zpool status ztest
@@ -323,12 +323,12 @@ config:
 errors: No known data errors
 ```
 
-从该结果可以看出，`gpt/tt1`（da1 一侧）发生了 130 次校验和错误。但由于镜像（mirror）结构，从健康的 `gpt/tt2` 一侧获取了正确的数据，并在 scrub 过程中修复了损坏的数据。
+从结果可以看出，`gpt/tt1`（da1 一侧）出现了大量校验和错误（CKSUM 为 130）。
 
 
 ## 重新读取数据
 
-为了排除操作系统磁盘缓存的影响，先将池导出再重新导入，并重新进行读取操作：
+为了排除操作系统磁盘缓存的影响，先把池导出再重新导入，然后重新读取一次：
 
 ```sh
 $ zpool export ztest
@@ -340,7 +340,7 @@ e7ee0000
 $
 ```
 
-如上所示，尽管存在发生错误的磁盘，但由于镜像结构的作用，依然成功读取到了正确的数据。
+如上所示，尽管磁盘出了错，但多亏镜像结构，仍然读出了正确的数据。
 
 ```sh
 $ zpool create -O atime=off ztest mirror gpt/tt1 gpt/tt2
@@ -378,7 +378,7 @@ errors: No known data errors
 $ zpool export ztest
 ```
 
-已经成功导出，因此现在物理上移除 da2 一侧，只使用 da1 一侧进行导入并尝试读取数据。
+已经成功导出，现在把 da2 一侧拔掉，只用 da1 一侧导入并读取数据。
 
 ```sh
 $ zpool import
@@ -403,9 +403,9 @@ e7ee0000
 $ zpool export ztest
 ```
 
-成功读取了损坏侧 da1 上的所有数据，完全没有问题。也就是说，通过 scrub 操作，数据被写回并得到了修复。而且实际在导入之后通过 `status` 确认，CKSUM 的值也确实是 0（可惜没来得及截图……）。
+被破坏一侧（da1）的数据全部成功读出，完全没有问题。也就是说，scrub 把数据写回并完成了修复。另外，导入后用 `status` 确认，CKSUM 的值确实为 0（可惜没来得及截图……）。
 
-接下来，再次为已经导出的 ztest 连接上 da2，并尝试导入。
+接下来，给已导出的 ztest 重新接上 da2，再尝试导入。
 
 ```sh
 $ zpool import ztest
@@ -425,7 +425,7 @@ errors: No known data errors
 $
 ```
 
-如上所示，错误已经被清除。
+如上所示，错误已经清除。
 
 ## 总结
 

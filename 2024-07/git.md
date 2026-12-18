@@ -7,16 +7,16 @@
 ## 前言
 
 本文介绍了 [Got](https://gameoftrees.org/)，这是源自 OpenBSD 项目的 [Git](https://git-scm.com/) 替代工具。
-这是一种所谓的 `git` 命令的替代品，但如果你对 `git` 命令的使用以及其许可证完全没有疑问的话，那就 [完全没有必要](https://gameoftrees.org/faq.html#pointless) 使用这个工具。由于开发者的立场，这个工具的使用场景也具有独特性。
+这是一种所谓的 `git` 命令替代品，但如果你对 `git` 命令的用法及其许可证完全没有疑问，那就 [完全没必要](https://gameoftrees.org/faq.html#pointless) 用这个工具。毕竟开发方就是 OpenBSD 项目，它的使用场景也很独特。
 
-据称 Got 旨在实现对 Git 裸仓库的兼容 [1]。它在针对裸仓库的操作方面具有兼容性。相对地，在所谓的工作区（包括索引）层面上则不兼容。在工作流程中需要根据命令加以区分使用。
+据说 Got 的目标是与 Git 裸仓库兼容 [1]。对裸仓库的操作是兼容的，但在所谓的工作树（包括索引）层面则不兼容。工作流中需要按用途区分命令。
 
-虽然开篇是以通用视角进行介绍的，但说实话，是因为最近 FreeBSD 中移除了 `portsnap` 命令，所以大家看到了一些提示说“请改用 Git”[2]。本文正是面向那些觉得“为了替代 portsnap 而引入 Git 实在有点……”的人所写的内容。
+开头我写得比较泛，不过说白了：最近 FreeBSD 移除了 `portsnap` 命令，官方提示说“请改用 Git”[2]。本文面向的就是那些觉得“为了替代 portsnap 而引入 Git 实在有点……”的人。
 
-由于 Got 以实现 OpenBSD 开发工作流为目标进行开发，因此其代码量极少，依赖项也几乎没有。可以毫不夸张地称其为“轻量紧凑”。不过至于运行是否轻快……这一点暂且不予置评。
-此外，由于它要求用户接受其独特的使用体验，因此如果你打算“用得很 Git”，那还是不建议使用 Got。
+Got 的目标就是实现 OpenBSD 开发所用的工作流，因此代码量极少，依赖也几乎没有。说它“轻量紧凑”一点也不过分，甚至到了同义反复的程度。不过运行起来是否轻快……这一点暂且不予置评。
+另外，它要求用户适应独特的使用方式，所以如果你打算“用得很 Git”，那还是别用 Got 为好。
 
-后续的使用案例将以替代 `portsnap` 为目标进行说明。
+下文的使用案例都以替代 `portsnap` 为目标。
 
 ## 试着安装一下
 
@@ -38,7 +38,7 @@ $ pkg install got
 - 不支持 shallow clone（浅克隆）
 - 有镜像模式（无法向克隆的仓库提交）
 - 支持的协议（schema）较少 ※[后述](https://qiita.com/nanorkyo/items/f7d2d796b8303eb656f2#%E5%AF%BE%E5%BF%9C%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E3%82%B9%E3%82%AD%E3%83%BC%E3%83%9E)
-- 总之就是很慢（不会多线程进行 Resolving deltas） [后述](https://qiita.com/nanorkyo/items/f7d2d796b8303eb656f2#gitclone%E3%81%A8gotclone%E3%81%AE%E5%AE%9F%E8%A1%8C%E6%99%82%E9%96%93)
+- 总之就是很慢（Resolving deltas 不会多线程处理） [后述](https://qiita.com/nanorkyo/items/f7d2d796b8303eb656f2#gitclone%E3%81%A8gotclone%E3%81%AE%E5%AE%9F%E8%A1%8C%E6%99%82%E9%96%93)
 
 ## 克隆示例
 
@@ -46,20 +46,20 @@ $ pkg install got
 $ git clone https://git.freebsd.org/ports.git /usr/ports
 ```
 
-对应的 `got` 命令如下。首先需要一个目录用于放置裸仓库。
-另外这个操作会非常慢（[后述](https://qiita.com/nanorkyo/items/f7d2d796b8303eb656f2#%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%B3%E3%81%AB%E3%81%8B%E3%81%8B%E3%82%8B%E6%99%82%E9%96%93%E3%81%AE%E8%A8%88%E6%B8%AC)），如果条件允许，还是建议使用 `git` 命令来完成。
+对应的 `got` 命令如下。需要一个目录来存放裸仓库。
+另外这个操作非常慢（[后述](https://qiita.com/nanorkyo/items/f7d2d796b8303eb656f2#%E3%82%AF%E3%83%AD%E3%83%BC%E3%83%B3%E3%81%AB%E3%81%8B%E3%81%8B%E3%82%8B%E6%99%82%E9%96%93%E3%81%AE%E8%A8%88%E6%B8%AC)），如果条件允许，还是直接用 `git` 命令为好。
 
 ```sh
 $ got clone -am ssh://anongit@git.freebsd.org/ports.git /home/ports.git
 $ got checkout /home/ports.git /usr/ports
 ```
 
-## 支持的协议（スキーマ）
+## 支持的协议（schema）
 
 - `git://`
 - `git+ssh://`（或者 `ssh://`）
 
-## 不支持的协议（スキーマ）
+## 不支持的协议（schema）
 
 - `git+http://`（或者 `http://`）※ 错误（因为政策原因，未来不打算支持）
 - `https://` ※ 尚未实现的错误（TODO）
@@ -105,9 +105,9 @@ got clone ssh://anongit@git.freebsd.org/ports.git
 660.88s user 75.82s system 87% cpu 14:00.91 total
 ```
 
-- 执行环境约为 5 分 37 秒 与 14 分 1 秒之间的差异，差距为 2.5 倍。
-- 另外，Git 的 CPU 使用率较高，处理效率偏向 CPU 绑定（通过多线程处理实现）。
-- 相反，Got 的系统使用率较高，瓶颈主要集中在 I/O 绑定上。
+- 执行时间约为 5 分 37 秒对 14 分 1 秒，后者约为前者的 2.5 倍。
+- 另外，Git 的 CPU 使用率更高，说明处理效率偏重 CPU（多线程处理的效果）。
+- 相反，Got 的系统占用率更高，说明瓶颈往往在 I/O 上。
 
 ## 克隆时的选项指定对容量的影响
 
@@ -119,7 +119,7 @@ got clone ssh://anongit@git.freebsd.org/ports.git
 - 单分支：`git clone --single-branch` 或 `got clone`
 - 多分支：`git clone` 或 `got clone -a`
 
-这里确认了不同选项指定时的容量差异。`git` 和 `got` 之间的差异较大，但为何会产生这种差异尚不明确，可能是某种开销造成的。
+这里顺便确认了选项不同带来的容量变化。`git` 和 `got` 之间的差异也不小，但为何会产生这种差异尚不明确，可能是某种开销造成的。
 
 ## 工作树更新
 
@@ -127,23 +127,23 @@ got clone ssh://anongit@git.freebsd.org/ports.git
 $ cd /usr/ports && git pull
 ```
 
-上面执行的命令，相当于 `got` 命令如下：
+与上述命令对应的 `got` 命令如下：
 
 ```sh
 $ cd /usr/ports && got fetch && got update
 ```
 
-这个是典型的使用方式。关于开发流程中需要的使用方法，请参考 [命令对照表](https://gameoftrees.org/comparison.html) 等参考资料。
+本例中大致就这么用。开发流程中需要怎么用，请参考 [命令对照表](https://gameoftrees.org/comparison.html) 等资料。
 
 ## 附加的 `tog` 命令
 
-`tog` 是一款基于 ncurses 的日志查看器。它显示一行日志，当按下回车键时，会显示详细日志和修正内容，这是个非常方便的工具。它相当于 Git 的第三方工具 `tig`。
+`tog` 是一款基于 ncurses 的日志查看器。它列出一行行日志，选中某行按回车，就会显示详细日志和修改内容，非常方便。据说相当于 Git 第三方工具中的 `tig` 命令。
 
 ## 信息展示
 
 `Got` 中用于管理仓库和工作树的命令不同。具体来说，分别是 `gotadmin` 和 `got`。
 
-不过，安全使用的子命令大概只有 `info`。根据仓库或工作树的状态，显示不同的信息。
+不过，看起来能放心用的子命令大概只有 `info`。它会根据仓库或工作树的状态显示不同信息。
 
 ```sh
 $ gotadmin info -r /home/ports.git
@@ -157,7 +157,7 @@ loose objects: 0
 
 如果在通过 `git clone --bare` 克隆的目录内运行 `gotadmin info`，会看到 `remote` 行显示了更多的信息。
 
-查看仓库下的文件时，发现 `config` 文件中的 `remote "origin"` 配置被 `got.conf` 中的 `remote "origin"` 配置所替代。如果创建了 `got.conf` 文件，`remote` 行便会显示出来。
+查看仓库目录下的文件后发现，它参照的似乎不是 `config` 里的 `remote "origin"`，而是 `got.conf` 中的 `remote "origin"` 设置。实际创建 `got.conf` 后，`remote` 行就显示出来了。
 
 另外，在工作树上执行 `gotadmin info` 时，会显示仓库的状态。而执行 `got info` 则会显示工作树相关的信息。
 
@@ -189,7 +189,7 @@ repository: /home/ports.git
 
 答：尚未研究。估计与 Git 中的用法相同。
 
-### 问：`got clone ... /usr/ports/.git`，不是就能创建与 `git clone` 完全相同的情况吗？
+### 问：`got clone ... /usr/ports/.git`，不就能造出和 `git clone` 完全一样的状态吗？
 
 答：经过验证，`got clone` 可以成功执行，但 `got checkout` 会失败。
 
@@ -208,27 +208,27 @@ got: work tree and repository paths may not overlap: /usr/ports/.git: bad path
 
 ### 问：运行 `git status` 后看到惊人的结果
 
-答：关于 `.gitignore` 文件的处理，~~有一个 bug~~ 这是设计上的特性。本来 `.gitignore` 文件中指定的目录和文件是不应显示的。根据略微的研究，它并不是完全没有处理 `.gitignore` 文件。所以这是 ~~一个 bug~~ 设计上的特性。
+答：关于 `.gitignore` 文件的处理，~~有一个 bug~~ 这是设计上的特性。本来 `.gitignore` 中指定的目录和文件是不应显示的。稍微查了一下，它也不是完全没有处理 `.gitignore`。所以这是 ~~一个 bug~~ 设计上的特性。
 
 ### 问：有没有别名功能？
 
 答：没有。这个功能确实很需要，真希望有人能实现它。
 
-### 问：既然能这么做，为什么不把它加入到基本系统中？
+### 问：既然它已经能这样正常工作，放进基本系统里不也挺好吗？
 
-答：在彻底使用并报告其效果之前，不能肯定它的质量是否足够达到基本系统的要求。至少在我使用的范围内，它似乎还没有达到那个质量标准。
+答：先好好用起来，然后写报告吧。目前还不能断言它的质量是否足以进入基本系统。至少在我接触过的范围内，它看起来还没达到那个水准。
 
 ## 参考文献
 
 - [git](https://git-scm.com/)
 - [got](https://gameoftrees.org/)
-- [got、cvs、svn、git との 比較](https://gameoftrees.org/comparison.html)
-- [よくある 質問 とその 答 え](https://gameoftrees.org/faq.html)
-- [FOSDEM 2023 での 発表資料](https://www.openbsd.org/papers/fosdem2023-gotd.pdf)
-- [EuroBSDcon 2019 での 発表資料](https://www.openbsd.org/papers/eurobsdcon2019-gameoftrees.pdf)
-- [FreeBSD の 入手方法（Git の 利用）](https://docs.freebsd.org/ja/books/handbook/mirrors/#git)
+- [got、cvs、svn、git 的比较](https://gameoftrees.org/comparison.html)
+- [常见问题与解答](https://gameoftrees.org/faq.html)
+- [FOSDEM 2023 的演讲资料](https://www.openbsd.org/papers/fosdem2023-gotd.pdf)
+- [EuroBSDcon 2019 的演讲资料](https://www.openbsd.org/papers/eurobsdcon2019-gameoftrees.pdf)
+- [FreeBSD 的获取方法（使用 Git）](https://docs.freebsd.org/ja/books/handbook/mirrors/#git)
 
 ---
 
-1. [Game of Trees Goals](https://gameoftrees.org/goals.html) より
-2. [Ports Collection のインストール](https://docs.freebsd.org/ja/books/handbook/ports/#ports-using-installation-methods)
+1. 摘自 [Game of Trees Goals](https://gameoftrees.org/goals.html)
+2. [安装 Ports Collection](https://docs.freebsd.org/ja/books/handbook/ports/#ports-using-installation-methods)
