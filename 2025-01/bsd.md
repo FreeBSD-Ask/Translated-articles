@@ -1,4 +1,4 @@
-# FreeBSD：原始操作系统发行版的火炬手
+# FreeBSD：原始操作系统发行版的火炬传承者
 
 - 原文链接：[FreeBSD: The torchbearer of the original operating system distribution](https://freebsdfoundation.org/blog/freebsd-the-torchbearer-of-the-original-operating-system-distribution/?utm_source=chatgpt.com)
 - 发布时间：2024 年 4 月 25 日

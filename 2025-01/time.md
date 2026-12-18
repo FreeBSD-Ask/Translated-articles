@@ -1,4 +1,4 @@
-# 解读 FreeBSD 新的季度与两年发布计划
+# 浏览 FreeBSD 新的季度和两年一次发布计划
 
 - 原文链接：[Navigating FreeBSD’s New Quarterly and Biennial Release Schedule](https://freebsdfoundation.org/blog/navigating-freebsds-new-quarterly-and-biennial-release-schedule/)
 - 发布时间：2024 年 7 月 16 日

@@ -1,4 +1,4 @@
-# FreeBSD 爱好者力挺新秀 zVault——社区分支从 TrueNAS CORE 停下的地方继续
+# FreeBSD 爱好者团结起来支持新兴项目 zVault——社区分支继 TrueNAS CORE 之后继续发展
 
 - 原文：[FreeBSD fans rally round zVault upstart](https://www.theregister.com/2025/05/12/second_preview_zvault/)
 - 作者：Liam Proven

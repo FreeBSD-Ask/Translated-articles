@@ -1,4 +1,4 @@
-# FreeBSD 发布计划与支持周期的调整
+# 关于对 FreeBSD 发布计划和生命周期的修订
 
 - 邮件原文地址：<https://lists.freebsd.org/archives/freebsd-announce/2024-July/000143.html>
 

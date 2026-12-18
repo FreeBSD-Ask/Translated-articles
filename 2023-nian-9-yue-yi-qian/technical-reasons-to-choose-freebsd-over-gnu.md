@@ -1,4 +1,4 @@
-# 选择 FreeBSD 而非 GNU/Linux 的技术原因
+# 选择 FreeBSD 而非 GNU/Linux 的技术性原因
 
 - 原文：<https://unixsheikh.com/articles/technical-reasons-to-choose-freebsd-over-linux.html>
 - 最后更新日期：2023-10-27
