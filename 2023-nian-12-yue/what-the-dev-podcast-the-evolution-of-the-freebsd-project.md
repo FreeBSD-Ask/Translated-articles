@@ -1,4 +1,4 @@
-# What the Dev 播客：FreeBSD 项目的演变
+# 什么是开发播客？FreeBSD 项目的演变
 
 - 原文链接：<https://freebsdfoundation.org/news-and-events/latest-news/what-the-dev-podcast-the-evolution-of-the-freebsd-project/>
 - 译者：Canvis-Me & ChatGPT
